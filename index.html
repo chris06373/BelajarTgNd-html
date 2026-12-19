@@ -6,17 +6,18 @@
   <title>Kuis Lagu Natal</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #0b1220;
+      --bg: #0b1914;
+      --surface: #12261f;
+      --surface-2: #08130f;
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #ef4444;
-      --gold: #f59e0b;
+      --muted: #b7c9c2;
+      --crimson: #c81e3a;
+      --pine: #14532d;
+      --gold: #eab308;
       --green: #10b981;
       --red: #f43f5e;
-      --border: rgba(255, 255, 255, 0.12);
-      --radius: 16px;
+      --border: rgba(234, 179, 8, 0.24);
+      --radius: 18px;
     }
 
     * { box-sizing: border-box; }
@@ -24,9 +25,11 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
-      background: radial-gradient(circle at top right, rgba(239, 68, 68, 0.18), transparent 45%),
-                  radial-gradient(circle at top left, rgba(16, 185, 129, 0.16), transparent 45%),
-                  var(--bg);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(200, 30, 58, 0.26), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(234, 179, 8, 0.18), transparent 42%),
+        radial-gradient(circle at 50% 100%, rgba(20, 83, 45, 0.45), transparent 55%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
       padding: 20px;
@@ -43,11 +46,12 @@
       gap: 16px;
       align-items: center;
       justify-content: space-between;
-      background: var(--surface);
+      background: linear-gradient(145deg, rgba(18, 38, 31, 0.96), rgba(8, 19, 15, 0.96));
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px 24px;
-      margin-bottom: 20px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
     }
 
     .title-group h1 {
@@ -71,7 +75,7 @@
 
     button, input {
       font: inherit;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--border);
     }
 
@@ -80,12 +84,12 @@
       color: var(--text);
       padding: 10px 14px;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     button:hover:not(:disabled) {
       transform: translateY(-1px);
-      border-color: rgba(255, 255, 255, 0.28);
+      border-color: var(--gold);
     }
 
     button:disabled {
@@ -94,22 +98,23 @@
     }
 
     button.primary {
-      background: linear-gradient(135deg, #dc2626, #b91c1c);
-      border-color: transparent;
+      background: linear-gradient(135deg, var(--crimson), #991b1b);
+      border-color: rgba(250, 204, 21, 0.45);
       font-weight: 600;
     }
 
-    button.success {
-      background: linear-gradient(135deg, #059669, #047857);
+    button.gold {
+      background: linear-gradient(135deg, #ca8a04, #eab308);
+      color: #0b1914;
       border-color: transparent;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .meta-bar {
       display: grid;
       grid-template-columns: 1.5fr repeat(3, 1fr);
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .card {
@@ -121,11 +126,11 @@
 
     .card label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
       margin-bottom: 6px;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
 
     .card input {
@@ -142,17 +147,18 @@
     }
 
     .progress-wrap {
-      height: 8px;
+      height: 9px;
       background: var(--surface-2);
+      border: 1px solid var(--border);
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .progress-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--green), var(--gold));
+      background: linear-gradient(90deg, var(--crimson), var(--gold), var(--green));
       transition: width 0.25s ease;
     }
 
@@ -161,7 +167,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 24px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .q-header {
@@ -176,7 +182,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       font-size: 0.8rem;
       background: var(--surface-2);
@@ -200,15 +206,6 @@
       text-align: left;
       padding: 14px 16px;
       line-height: 1.4;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .option-btn.selected {
-      border-color: var(--gold);
-      background: rgba(245, 158, 11, 0.14);
     }
 
     .option-btn.correct {
@@ -236,15 +233,63 @@
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
-    .scoreboard-table-wrap {
-      overflow-x: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
+    /* Area hasil yang dicetak saja */
+    .result-sheet {
+      background: linear-gradient(160deg, rgba(18, 38, 31, 0.98), rgba(11, 25, 20, 0.98));
+      border: 2px solid var(--gold);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .result-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px dashed rgba(234, 179, 8, 0.45);
+    }
+
+    .result-banner h2 {
+      margin: 0 0 6px;
+      font-size: 1.3rem;
+      color: #fde047;
+    }
+
+    .result-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .summary-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .summary-box span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-box strong {
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
     }
 
     table {
@@ -260,81 +305,92 @@
     }
 
     th {
-      color: var(--muted);
+      color: #fde047;
       font-weight: 600;
     }
 
-    .print-only-header {
-      display: none;
-    }
-
     @media (max-width: 780px) {
-      .meta-bar { grid-template-columns: repeat(2, 1fr); }
+      .meta-bar, .result-summary-grid { grid-template-columns: repeat(2, 1fr); }
       .options { grid-template-columns: 1fr; }
     }
 
+    /* Cetak HANYA blok #resultSheet */
     @media print {
+      body * {
+        visibility: hidden !important;
+      }
+
+      #resultSheet,
+      #resultSheet * {
+        visibility: visible !important;
+      }
+
       body {
-        background: #fff;
-        color: #111827;
-        padding: 0;
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
-      .no-print, .controls, .nav-row, .progress-wrap {
-        display: none !important;
+
+      #resultSheet {
+        position: fixed;
+        inset: 0;
+        margin: 0;
+        border-radius: 0;
+        border: 3px solid #991b1b;
+        background: #fffdf7 !important;
+        color: #111827 !important;
+        box-shadow: none !important;
+        padding: 28px;
       }
-      .print-only-header {
-        display: block;
-        border-bottom: 2px solid #111827;
-        padding-bottom: 12px;
-        margin-bottom: 16px;
+
+      .result-banner {
+        border-bottom: 2px solid #ca8a04;
       }
-      header, .card, .question-card, .scoreboard-table-wrap {
-        background: #fff;
-        color: #111827;
-        border: 1px solid #d1d5db;
-        box-shadow: none;
+
+      .result-banner h2,
+      th {
+        color: #7f1d1d !important;
       }
-      .stat-value, .badge, .feedback {
-        color: #111827;
-        background: #f3f4f6;
+
+      .summary-box,
+      th,
+      td {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border-color: #d1d5db !important;
       }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="print-only-header">
-      <h2 id="printTitle">Official Quiz Report / Laporan Hasil Kuis</h2>
-      <p id="printMeta"></p>
-    </div>
-
     <header>
       <div class="title-group">
         <h1 id="appTitle">🎄 Bilingual Christmas Songs Quiz</h1>
-        <p id="appSubtitle">10 populer songs (English &amp; Mandarin) • Per-question scoring &amp; printable report</p>
+        <p id="appSubtitle">10 popular songs (English & Mandarin)</p>
       </div>
       <div class="controls">
         <button id="langBtn" type="button">🌐 EN / ID</button>
-        <button id="printBtn" type="button" class="success">🖨️ Print / Cetak</button>
+        <button id="printResultBtn" type="button" class="gold">🖨️ Print Results Only</button>
         <button id="resetBtn" type="button">↺ Reset</button>
       </div>
     </header>
 
     <section class="meta-bar">
       <div class="card">
-        <label for="participantName" id="nameLabel">Participant Name / Nama Peserta</label>
-        <input id="participantName" type="text" placeholder="Enter your name / Masukkan nama" autocomplete="name" />
+        <label for="participantName" id="nameLabel">Nama Peserta / Participant Name</label>
+        <input id="participantName" type="text" autocomplete="name" />
       </div>
       <div class="card">
-        <label id="progressLabel">Progress</label>
+        <label id="progressLabel">Progres</label>
         <div class="stat-value" id="progressStat">0 / 10</div>
       </div>
       <div class="card">
-        <label id="scoreLabel">Total Score</label>
+        <label id="scoreLabel">Total Skor</label>
         <div class="stat-value" id="scoreStat">0 / 100</div>
       </div>
       <div class="card">
-        <label id="accuracyLabel">Accuracy</label>
+        <label id="accuracyLabel">Akurasi</label>
         <div class="stat-value" id="accuracyStat">0%</div>
       </div>
     </section>
@@ -346,200 +402,79 @@
     <main id="quizContainer"></main>
 
     <div class="nav-row">
-      <button id="prevBtn" type="button">← Previous</button>
+      <button id="prevBtn" type="button">← Sebelumnya</button>
       <div class="controls">
-        <button id="finishBtn" type="button" class="primary">✓ Calculate Final Report</button>
-        <button id="nextBtn" type="button">Next →</button>
+        <button id="finishBtn" type="button" class="primary">✓ Fokus ke Hasil Akhir</button>
+        <button id="nextBtn" type="button">Berikutnya →</button>
       </div>
     </div>
 
-    <section class="scoreboard-table-wrap">
-      <h2 id="breakdownTitle" style="margin: 0 0 12px; font-size: 1.1rem;">Score Breakdown per Quiz / Rincian Skor per Soal</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th id="thSong">Song / Language</th>
-            <th id="thAnswer">Your Answer</th>
-            <th id="thStatus">Status</th>
-            <th id="thPoints">Score</th>
-          </tr>
-        </thead>
-        <tbody id="breakdownBody"></tbody>
-      </table>
+    <section class="result-sheet" id="resultSheet" aria-live="polite">
+      <div class="result-banner">
+        <div>
+          <h2 id="sheetTitle">✨ Christmas Quiz Result Certificate / Hasil Kuis Natal</h2>
+          <div id="sheetSubtitle" style="color: var(--muted); font-size: 0.9rem;"></div>
+        </div>
+        <div id="sheetTimestamp" class="badge"></div>
+      </div>
+
+      <div class="result-summary-grid">
+        <div class="summary-box">
+          <span id="sumNameLbl">Peserta</span>
+          <strong id="sumNameVal">-</strong>
+        </div>
+        <div class="summary-box">
+          <span id="sumScoreLbl">Skor Diperoleh</span>
+          <strong id="sumScoreVal">0 / 100</strong>
+        </div>
+        <div class="summary-box">
+          <span id="sumAccLbl">Akurasi</span>
+          <strong id="sumAccVal">0%</strong>
+        </div>
+        <div class="summary-box">
+          <span id="sumRankLbl">Predikat</span>
+          <strong id="sumRankVal">-</strong>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th id="thSong">Lagu / Bahasa</th>
+              <th id="thAnswer">Jawaban</th>
+              <th id="thStatus">Status</th>
+              <th id="thPoints">Skor</th>
+            </tr>
+          </thead>
+          <tbody id="breakdownBody"></tbody>
+        </table>
+      </div>
     </section>
   </div>
 
   <script>
     const QUESTIONS = [
-      {
-        id: 1,
-        lang: "EN",
-        points: 10,
-        song: "All I Want for Christmas Is You",
-        prompt: {
-          en: "Who originally released the 1994 hit 'All I Want for Christmas Is You'?",
-          id: "Siapa penyanyi yang merilis lagu hit tahun 1994 'All I Want for Christmas Is You'?"
-        },
-        options: ["Mariah Carey", "Whitney Houston", "Celine Dion", "Ariana Grande"],
-        answerIndex: 0,
-        explanation: {
-          en: "Mariah Carey co-wrote and released it on her album Merry Christmas (1994).",
-          id: "Mariah Carey ikut menulis dan merilisnya di album Merry Christmas (1994)."
-        }
-      },
-      {
-        id: 2,
-        lang: "EN",
-        points: 10,
-        song: "Last Christmas",
-        prompt: {
-          en: "Which British pop duo released 'Last Christmas' in 1984?",
-          id: "Duo pop Inggris mana yang merilis 'Last Christmas' pada tahun 1984?"
-        },
-        options: ["Eurythmics", "Wham!", "Pet Shop Boys", "Tears for Fears"],
-        answerIndex: 1,
-        explanation: {
-          en: "Wham! (George Michael and Andrew Ridgeley) released 'Last Christmas' in December 1984.",
-          id: "Wham! (George Michael dan Andrew Ridgeley) merilis 'Last Christmas' pada Desember 1984."
-        }
-      },
-      {
-        id: 3,
-        lang: "EN",
-        points: 10,
-        song: "Jingle Bell Rock",
-        prompt: {
-          en: "In 'Jingle Bell Rock', what kind of time is the song famously riding in?",
-          id: "Dalam lagu 'Jingle Bell Rock', suasana waktu apa yang terkenal dinyanyikan?"
-        },
-        options: ["Jingle bell time", "Midnight train time", "Summer breeze time", "Harvest moon time"],
-        answerIndex: 0,
-        explanation: {
-          en: "The opening lyric states: 'Jingle bell, jingle bell, jingle bell rock / Jingle bells chime in jingle bell time.'",
-          id: "Lirik pembukanya berbunyi: 'Jingle bell, jingle bell, jingle bell rock / Jingle bells chime in jingle bell time.'"
-        }
-      },
-      {
-        id: 4,
-        lang: "EN",
-        points: 10,
-        song: "Santa Tell Me",
-        prompt: {
-          en: "Which artist recorded the modern holiday favorite 'Santa Tell Me' (2014)?",
-          id: "Penyanyi mana yang membawakan lagu Natal modern populer 'Santa Tell Me' (2014)?"
-        },
-        options: ["Taylor Swift", "Sabrina Carpenter", "Ariana Grande", "Dua Lipa"],
-        answerIndex: 2,
-        explanation: {
-          en: "Ariana Grande released 'Santa Tell Me' in 2014 as part of her Christmas Kisses EP.",
-          id: "Ariana Grande merilis 'Santa Tell Me' pada 2014 dalam EP Christmas Kisses."
-        }
-      },
-      {
-        id: 5,
-        lang: "EN",
-        points: 10,
-        song: "Silent Night",
-        prompt: {
-          en: "What is the central mood requested in 'Silent Night'?",
-          id: "Suasana utama apa yang digambarkan dalam 'Silent Night'?"
-        },
-        options: ["Calm and holy peace", "Loud parade bells", "Winter harvest feast", "New Year fireworks"],
-        answerIndex: 0,
-        explanation: {
-          en: "'Silent Night' centers on quietness, calm, and holy peace ('All is calm, all is bright').",
-          id: "'Silent Night' berfokus pada ketenangan dan kedamaian ('All is calm, all is bright')."
-        }
-      },
-      {
-        id: 6,
-        lang: "ZH",
-        points: 10,
-        song: "圣诞结 (Shèngdàn Jié)",
-        prompt: {
-          en: "Who is famous for the Mandopop Christmas ballad '圣诞结' (Christmas Knot)?",
-          id: "Siapa penyanyi Mandopop yang terkenal dengan balada Natal '圣诞结' (Christmas Knot)?"
-        },
-        options: ["Eason Chan (陈奕迅)", "Jay Chou (周杰伦)", "JJ Lin (林俊杰)", "Wang Leehom (王力宏)"],
-        answerIndex: 0,
-        explanation: {
-          en: "Eason Chan (陈奕迅) popularized '圣诞结' in the Chinese-speaking music scene.",
-          id: "Eason Chan (陈奕迅) mempopulerkan '圣诞结' di industri musik berbahasa Mandarin."
-        }
-      },
-      {
-        id: 7,
-        lang: "ZH",
-        points: 10,
-        song: "恭喜发财 (Gōngxǐ Fācái) / 铃儿响叮当",
-        prompt: {
-          en: "In Mandarin, what does '铃儿响叮当' (Líng'er Xiǎng Dīngdāng) refer to?",
-          id: "Dalam bahasa Mandarin, apa arti lagu '铃儿响叮当' (Líng'er Xiǎng Dīngdāng)?"
-        },
-        options: ["Jingle Bells", "White Christmas", "O Holy Night", "Deck the Halls"],
-        answerIndex: 0,
-        explanation: {
-          en: "'铃儿响叮当' is the classic Mandarin adaptation of 'Jingle Bells'.",
-          id: "'铃儿响叮当' adalah adaptasi klasik bahasa Mandarin untuk lagu 'Jingle Bells'."
-        }
-      },
-      {
-        id: 8,
-        lang: "ZH",
-        points: 10,
-        song: "平安夜 (Píng'ān Yè)",
-        prompt: {
-          en: "What English carol corresponds to the Mandarin title '平安夜' (Píng'ān Yè)?",
-          id: "Lagu Natal bahasa Inggris mana yang sepadan dengan judul Mandarin '平安夜' (Píng'ān Yè)?"
-        },
-        options: ["Silent Night", "Joy to the World", "Frosty the Snowman", "Feliz Navidad"],
-        answerIndex: 0,
-        explanation: {
-          en: "'平安夜' literally translates to 'Peaceful/Safe Night', matching 'Silent Night'.",
-          id: "'平安夜' secara harfiah berarti 'Malam yang Damai', sepadan dengan 'Silent Night'."
-        }
-      },
-      {
-        id: 9,
-        lang: "ZH",
-        points: 10,
-        song: "祝你圣诞快乐 (Zhù Nǐ Shèngdàn Kuàilè)",
-        prompt: {
-          en: "What greeting does the Mandarin phrase '祝你圣诞快乐' express?",
-          id: "Ucapan apa yang disampaikan frasa Mandarin '祝你圣诞快乐'?"
-        },
-        options: ["Wish you a Merry Christmas", "Happy Lantern Festival", "Good luck on your exam", "Safe travels home"],
-        answerIndex: 0,
-        explanation: {
-          en: "祝你 (zhù nǐ) means 'wish you' and 圣诞快乐 (shèngdàn kuàilè) means 'Merry Christmas'.",
-          id: "祝你 (zhù nǐ) berarti 'semoga kamu' dan 圣诞快乐 (shèngdàn kuàilè) berarti 'Selamat Natal'."
-        }
-      },
-      {
-        id: 10,
-        lang: "ZH",
-        points: 10,
-        song: "Last Christmas (中文版)",
-        prompt: {
-          en: "Which Mandopop singer-songwriter recorded the well-known Mandarin cover '耶诞夜' / 'Last Christmas'?",
-          id: "Penyanyi-penulis lagu Mandarin mana yang dikenal dengan versi/nuansa pop Natal modern di era digital?"
-        },
-        options: ["Khalil Fong (方大同)", "A-Mei (张惠妹)", "Stefanie Sun (孙燕姿)", "David Tao (陶喆)"],
-        answerIndex: 0,
-        explanation: {
-          en: "Khalil Fong (方大同) is widely celebrated for soul/R&B holiday and winter releases in Mandopop.",
-          id: "Khalil Fong (方大同) dikenal luas dengan karya R&B/soul bertema musim dingin dan liburan di Mandopop."
-        }
-      }
+      { id: 1, lang: "EN", points: 10, song: "All I Want for Christmas Is You", prompt: { en: "Who originally released the 1994 hit 'All I Want for Christmas Is You'?", id: "Siapa penyanyi yang merilis lagu hit tahun 1994 'All I Want for Christmas Is You'?" }, options: ["Mariah Carey", "Whitney Houston", "Celine Dion", "Ariana Grande"], answerIndex: 0, explanation: { en: "Mariah Carey released it on Merry Christmas (1994).", id: "Mariah Carey merilisnya di album Merry Christmas (1994)." } },
+      { id: 2, lang: "EN", points: 10, song: "Last Christmas", prompt: { en: "Which British pop duo released 'Last Christmas' in 1984?", id: "Duo pop Inggris mana yang merilis 'Last Christmas' pada tahun 1984?" }, options: ["Eurythmics", "Wham!", "Pet Shop Boys", "Tears for Fears"], answerIndex: 1, explanation: { en: "Wham! released 'Last Christmas' in December 1984.", id: "Wham! merilis 'Last Christmas' pada Desember 1984." } },
+      { id: 3, lang: "EN", points: 10, song: "Jingle Bell Rock", prompt: { en: "In 'Jingle Bell Rock', what time is the song riding in?", id: "Dalam lagu 'Jingle Bell Rock', suasana waktu apa yang dinyanyikan?" }, options: ["Jingle bell time", "Midnight train time", "Summer breeze time", "Harvest moon time"], answerIndex: 0, explanation: { en: "Lyrics: 'Jingle bells chime in jingle bell time.'", id: "Lirik: 'Jingle bells chime in jingle bell time.'" } },
+      { id: 4, lang: "EN", points: 10, song: "Santa Tell Me", prompt: { en: "Which artist recorded 'Santa Tell Me' (2014)?", id: "Penyanyi mana yang membawakan 'Santa Tell Me' (2014)?" }, options: ["Taylor Swift", "Sabrina Carpenter", "Ariana Grande", "Dua Lipa"], answerIndex: 2, explanation: { en: "Ariana Grande released it on Christmas Kisses EP.", id: "Ariana Grande merilisnya di EP Christmas Kisses." } },
+      { id: 5, lang: "EN", points: 10, song: "Silent Night", prompt: { en: "What central atmosphere is depicted in 'Silent Night'?", id: "Suasana utama apa yang digambarkan dalam 'Silent Night'?" }, options: ["Calm and holy peace", "Loud parade bells", "Winter harvest feast", "New Year fireworks"], answerIndex: 0, explanation: { en: "'All is calm, all is bright.'", id: "'All is calm, all is bright.'" } },
+      { id: 6, lang: "ZH", points: 10, song: "圣诞结 (Shèngdàn Jié)", prompt: { en: "Who is famous for the Mandopop ballad '圣诞结'?", id: "Siapa penyanyi Mandopop yang terkenal dengan balada Natal '圣诞结'?" }, options: ["Eason Chan (陈奕迅)", "Jay Chou (周杰伦)", "JJ Lin (林俊杰)", "Wang Leehom (王力宏)"], answerIndex: 0, explanation: { en: "Eason Chan (陈奕迅) popularized '圣诞结'.", id: "Eason Chan (陈奕迅) mempopulerkan '圣诞结'." } },
+      { id: 7, lang: "ZH", points: 10, song: "铃儿响叮当", prompt: { en: "What classic song is '铃儿响叮当' (Líng'er Xiǎng Dīngdāng)?", id: "Lagu klasik apa yang dimaksud '铃儿响叮当' (Líng'er Xiǎng Dīngdāng)?" }, options: ["Jingle Bells", "White Christmas", "O Holy Night", "Deck the Halls"], answerIndex: 0, explanation: { en: "Mandarin adaptation of Jingle Bells.", id: "Adaptasi bahasa Mandarin untuk Jingle Bells." } },
+      { id: 8, lang: "ZH", points: 10, song: "平安夜 (Píng'ān Yè)", prompt: { en: "Which carol corresponds to '平安夜' (Píng'ān Yè)?", id: "Lagu Natal mana yang sepadan dengan '平安夜' (Píng'ān Yè)?" }, options: ["Silent Night", "Joy to the World", "Frosty the Snowman", "Feliz Navidad"], answerIndex: 0, explanation: { en: "Literally 'Peaceful Night', matching Silent Night.", id: "Secara harfiah 'Malam yang Damai', sepadan dengan Silent Night." } },
+      { id: 9, lang: "ZH", points: 10, song: "祝你圣诞快乐", prompt: { en: "What does '祝你圣诞快乐' mean?", id: "Apa arti ucapan '祝你圣诞快乐'?" }, options: ["Wish you a Merry Christmas", "Happy Lantern Festival", "Good luck on your exam", "Safe travels home"], answerIndex: 0, explanation: { en: "祝你 (wish you) + 圣诞快乐 (Merry Christmas).", id: "祝你 (semoga kamu) + 圣诞快乐 (Selamat Natal)." } },
+      { id: 10, lang: "ZH", points: 10, song: "冬日情歌 / 耶诞夜", prompt: { en: "Which Mandopop artist is widely celebrated for soul/R&B winter & holiday works?", id: "Artis Mandopop mana yang dikenal luas dengan karya R&B/soul musim dingin & liburan?" }, options: ["Khalil Fong (方大同)", "A-Mei (张惠妹)", "Stefanie Sun (孙燕姿)", "David Tao (陶喆)"], answerIndex: 0, explanation: { en: "Khalil Fong (方大同) is known for soulful winter releases.", id: "Khalil Fong (方大同) dikenal dengan rilisan bernuansa soul musim dingin." } }
     ];
 
-    const STORAGE_KEY = "bilingual_xmas_quiz_state_v1";
+    const STORAGE_KEY = "bilingual_xmas_quiz_print_only_v1";
 
     const UI = {
       id: {
         appTitle: "🎄 Kuis Lagu Natal Dwibahasa",
-        appSubtitle: "10 lagu populer (Inggris & Mandarin) • Skor per soal & laporan siap cetak",
+        appSubtitle: "10 lagu populer (Inggris & Mandarin) • Cetak khusus hasil yang didapatkan",
+        printBtn: "🖨️ Cetak Hasil Saja",
         nameLabel: "Nama Peserta",
         namePlaceholder: "Masukkan nama lengkap Anda",
         progressLabel: "Progres",
@@ -547,21 +482,27 @@
         accuracyLabel: "Akurasi",
         prev: "← Sebelumnya",
         next: "Berikutnya →",
-        finish: "✓ Hitung Laporan Akhir",
-        breakdownTitle: "Rincian Skor per Kuis",
+        finish: "✓ Fokus ke Hasil Akhir",
+        sheetTitle: "✨ Rekap Hasil Kuis Lagu Natal",
+        sheetSubtitle: "Dokumen resmi hasil yang diperoleh (tanpa soal/opsi)",
+        sumNameLbl: "Peserta",
+        sumScoreLbl: "Skor Diperoleh",
+        sumAccLbl: "Akurasi",
+        sumRankLbl: "Predikat",
         thSong: "Lagu / Bahasa",
-        thAnswer: "Jawaban Anda",
+        thAnswer: "Jawaban",
         thStatus: "Status",
         thPoints: "Skor",
-        answered: "Terjawab",
         unanswered: "Belum dijawab",
         correct: "Benar",
         wrong: "Salah",
-        resetConfirm: "Reset semua jawaban dan nama peserta?"
+        resetConfirm: "Reset semua jawaban dan nama peserta?",
+        needNameAlert: "Silakan isi nama peserta sebelum mencetak hasil."
       },
       en: {
         appTitle: "🎄 Bilingual Christmas Songs Quiz",
-        appSubtitle: "10 popular songs (English & Mandarin) • Per-question scoring & printable report",
+        appSubtitle: "10 popular songs (English & Mandarin) • Print results-only Christmas report",
+        printBtn: "🖨️ Print Results Only",
         nameLabel: "Participant Name",
         namePlaceholder: "Enter your full name",
         progressLabel: "Progress",
@@ -569,17 +510,22 @@
         accuracyLabel: "Accuracy",
         prev: "← Previous",
         next: "Next →",
-        finish: "✓ Calculate Final Report",
-        breakdownTitle: "Score Breakdown per Quiz",
+        finish: "✓ Focus Final Result",
+        sheetTitle: "✨ Christmas Quiz Result Certificate",
+        sheetSubtitle: "Official earned results sheet (questions & options omitted)",
+        sumNameLbl: "Participant",
+        sumScoreLbl: "Earned Score",
+        sumAccLbl: "Accuracy",
+        sumRankLbl: "Tier",
         thSong: "Song / Language",
-        thAnswer: "Your Answer",
+        thAnswer: "Answer",
         thStatus: "Status",
         thPoints: "Score",
-        answered: "Answered",
         unanswered: "Unanswered",
         correct: "Correct",
         wrong: "Incorrect",
-        resetConfirm: "Reset all answers and participant name?"
+        resetConfirm: "Reset all answers and participant name?",
+        needNameAlert: "Please enter the participant name before printing."
       }
     };
 
@@ -610,8 +556,12 @@
         }
       });
       const maxScore = QUESTIONS.reduce((sum, q) => sum + q.points, 0);
-      const accuracy = answeredCount ? Math.round((correctCount / QUESTIONS.length) * 100) : 0;
-      return { answeredCount, totalScore, maxScore, correctCount, accuracy };
+      const accuracy = Math.round((correctCount / QUESTIONS.length) * 100);
+      let rank = state.lang === "id" ? "Perlu Latihan" : "Needs Practice";
+      if (accuracy >= 90) rank = "🎄 Christmas Maestro";
+      else if (accuracy >= 70) rank = "⭐ Festive Pro";
+      else if (accuracy >= 50) rank = "🔔 Carol Explorer";
+      return { answeredCount, totalScore, maxScore, correctCount, accuracy, rank };
     }
 
     function render() {
@@ -623,7 +573,9 @@
 
       document.getElementById("appTitle").textContent = t.appTitle;
       document.getElementById("appSubtitle").textContent = t.appSubtitle;
+      document.getElementById("printResultBtn").textContent = t.printBtn;
       document.getElementById("nameLabel").textContent = t.nameLabel;
+
       const nameInput = document.getElementById("participantName");
       nameInput.placeholder = t.namePlaceholder;
       if (nameInput.value !== state.name) nameInput.value = state.name;
@@ -641,12 +593,6 @@
       document.getElementById("finishBtn").textContent = t.finish;
       document.getElementById("prevBtn").disabled = state.currentIndex === 0;
       document.getElementById("nextBtn").disabled = state.currentIndex === QUESTIONS.length - 1;
-
-      document.getElementById("breakdownTitle").textContent = t.breakdownTitle;
-      document.getElementById("thSong").textContent = t.thSong;
-      document.getElementById("thAnswer").textContent = t.thAnswer;
-      document.getElementById("thStatus").textContent = t.thStatus;
-      document.getElementById("thPoints").textContent = t.thPoints;
 
       const qScore = hasAnswered && selected === q.answerIndex ? q.points : 0;
       const container = document.getElementById("quizContainer");
@@ -683,8 +629,25 @@
         });
       });
 
-      const tbody = document.getElementById("breakdownBody");
-      tbody.innerHTML = QUESTIONS.map((item) => {
+      document.getElementById("sheetTitle").textContent = t.sheetTitle;
+      document.getElementById("sheetSubtitle").textContent = t.sheetSubtitle;
+      document.getElementById("sheetTimestamp").textContent =
+        new Date().toLocaleString(state.lang === "id" ? "id-ID" : "en-US");
+      document.getElementById("sumNameLbl").textContent = t.sumNameLbl;
+      document.getElementById("sumScoreLbl").textContent = t.sumScoreLbl;
+      document.getElementById("sumAccLbl").textContent = t.sumAccLbl;
+      document.getElementById("sumRankLbl").textContent = t.sumRankLbl;
+      document.getElementById("sumNameVal").textContent = state.name.trim() || "-";
+      document.getElementById("sumScoreVal").textContent = `${stats.totalScore} / ${stats.maxScore}`;
+      document.getElementById("sumAccVal").textContent = `${stats.accuracy}%`;
+      document.getElementById("sumRankVal").textContent = stats.rank;
+
+      document.getElementById("thSong").textContent = t.thSong;
+      document.getElementById("thAnswer").textContent = t.thAnswer;
+      document.getElementById("thStatus").textContent = t.thStatus;
+      document.getElementById("thPoints").textContent = t.thPoints;
+
+      document.getElementById("breakdownBody").innerHTML = QUESTIONS.map((item) => {
         const ans = state.answers[item.id];
         const isDone = ans !== undefined;
         const isRight = isDone && ans === item.answerIndex;
@@ -699,10 +662,6 @@
           </tr>
         `;
       }).join("");
-
-      const now = new Date().toLocaleString(state.lang === "id" ? "id-ID" : "en-US");
-      document.getElementById("printMeta").textContent =
-        `${t.nameLabel}: ${state.name || "-"} | ${t.scoreLabel}: ${stats.totalScore}/${stats.maxScore} (${stats.accuracy}%) | ${now}`;
     }
 
     document.getElementById("participantName").addEventListener("input", (e) => {
@@ -734,13 +693,15 @@
     });
 
     document.getElementById("finishBtn").addEventListener("click", () => {
-      const stats = computeStats();
-      const label = state.name ? `${state.name} — ` : "";
-      alert(`${label}${stats.totalScore} / ${stats.maxScore} (${stats.accuracy}%)`);
-      document.querySelector(".scoreboard-table-wrap").scrollIntoView({ behavior: "smooth" });
+      document.getElementById("resultSheet").scrollIntoView({ behavior: "smooth" });
     });
 
-    document.getElementById("printBtn").addEventListener("click", () => {
+    document.getElementById("printResultBtn").addEventListener("click", () => {
+      if (!state.name.trim()) {
+        alert(UI[state.lang].needNameAlert);
+        document.getElementById("participantName").focus();
+        return;
+      }
       window.print();
     });
 
