@@ -1,436 +1,710 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>POS Bubur Pintar - Menu Utama</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        body { background-color: #f8f9fa; }
-        .sidebar { background: #343a40; color: white; min-height: 100vh; }
-        .sidebar a { color: #adb5bd; text-decoration: none; display: block; padding: 10px 15px; border-radius: 5px; margin-bottom: 5px; }
-        .sidebar a:hover, .sidebar a.active { background: #0d6efd; color: white; }
-        .print-area { display: none; }
-        @media print {
-            body * { visibility: hidden; }
-            .print-area, .print-area * { visibility: visible; }
-            .print-area { position: absolute; left: 0; top: 0; width: 100%; display: block !important; }
-        }
-        @media (max-width: 768px) {
-            .sidebar { min-height: auto; }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belajar Tangga Nada & Lagu Natal</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --border: #334155;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #0b1120 0%, var(--bg) 100%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.6vw, 1.7rem);
+    }
+
+    header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #334155;
+      transition: transform 0.06s ease, opacity 0.15s ease, background 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:hover { opacity: 0.95; }
+
+    .btn-primary { background: #0284c7; }
+    .btn-success { background: #16a34a; }
+    .btn-danger { background: var(--danger); }
+    .btn-outline {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--muted);
+    }
+
+    .notes-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .note-btn {
+      padding: 14px 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .note-btn.active {
+      background: #0369a1;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+    }
+
+    .note-btn strong { font-size: 1.05rem; }
+    .note-btn span { font-size: 0.75rem; color: var(--muted); }
+    .note-btn.active span { color: #e0f2fe; }
+
+    .quiz-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px dashed var(--border);
+    }
+
+    .song-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .song-tab.active {
+      background: #15803d;
+      border-color: #4ade80;
+    }
+
+    .sheet-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    .history-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .history-toolbar input {
+      flex: 1 1 240px;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .history-item {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+
+    .history-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: #86efac;
+      min-height: 1.2em;
+    }
+  </style>
 </head>
 <body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Belajar Tangga Nada &amp; Lagu Natal</h1>
+        <p>Latihan nada interaktif, 2 lagu Christmas, penyimpanan histori lokal, dan pencarian tanpa data dummy.</p>
+      </div>
+      <div class="badge" id="storageCountBadge">0 histori tersimpan</div>
+    </header>
 
-<!-- Navbar Khusus Mobile (Offcanvas Toggle) -->
-<nav class="navbar navbar-dark bg-dark d-md-none px-3">
-    <a class="navbar-brand" href="#"><i class="fas fa-bowl-rice text-warning"></i> Bubur Express</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
-        <span class="navbar-toggler-icon"></span>
-    </button>
-</nav>
-
-<!-- Sidebar Mobile (Offcanvas) -->
-<div class="offcanvas offcanvas-start bg-dark text-white d-md-none" tabindex="-1" id="mobileSidebar">
-    <div class="offcanvas-header">
-        <h5 class="offcanvas-title text-warning"><i class="fas fa-bowl-rice"></i> Bubur Express</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-    </div>
-    <div class="offcanvas-body">
-        <a href="#" onclick="showSection('kasir'); closeOffcanvas();" class="active"><i class="fas fa-cash-register me-2"></i> Kasir & Menu Bubur</a>
-        <a href="order.html" onclick="showSection('status'); closeOffcanvas();"><i class="fas fa-list-check me-2"></i> Status Order</a>
-        <a href="database.html"><i class="fas fa-database me-2"></i> Database Lokal</a>
-        <a href="histori.html"><i class="fas fa-boxes me-2"></i> Histori Orderan</a>
-        <a href="laporan.html"><i class="fas fa-chart-line me-2"></i> Laporan Keuangan</a>
-        <hr class="text-secondary">
-        <div id="statusKasirBadgeMobile" class="p-2 bg-danger rounded text-center small">Kasir Tutup</div>
-    </div>
-</div>
-
-<div class="container-fluid">
-    <div class="row">
-        <!-- Sidebar Desktop -->
-        <div class="col-md-3 col-lg-2 sidebar p-3 d-none d-md-block">
-            <h4 class="text-center text-warning mb-4"><i class="fas fa-bowl-rice"></i> Bubur Express</h4>
-            <a href="#" onclick="showSection('kasir')" class="active"><i class="fas fa-cash-register me-2"></i> Kasir & Menu Bubur</a>
-            <a href="order.html" onclick="showSection('status')"><i class="fas fa-list-check me-2"></i> Status Order</a>
-            <a href="database.html" target="_blank"><i class="fas fa-database me-2"></i> Database Lokal</a>
-            <a href="histori.html" target="_blank"><i class="fas fa-boxes me-2"></i>Histori Orderan</a>
-            <a href="laporan.html" target="_blank"><i class="fas fa-chart-line me-2"></i> Laporan Keuangan</a>
-            <hr class="text-secondary">
-            <div id="statusKasirBadge" class="p-2 bg-danger rounded text-center small">Kasir Tutup</div>
+    <div class="grid grid-2">
+      <!-- Modul Tangga Nada -->
+      <section class="card">
+        <h2>1. Belajar Tangga Nada</h2>
+        <div class="controls">
+          <div>
+            <label for="rootSelect">Nada Dasar</label>
+            <select id="rootSelect"></select>
+          </div>
+          <div>
+            <label for="scaleSelect">Jenis Tangga Nada</label>
+            <select id="scaleSelect">
+              <option value="major">Mayor (1-1-½-1-1-1-½)</option>
+              <option value="minor">Minor Asli (1-½-1-1-½-1-1)</option>
+              <option value="pentatonic">Pentatonik Mayor</option>
+            </select>
+          </div>
+          <div>
+            <label for="octaveSelect">Oktaf</label>
+            <select id="octaveSelect">
+              <option value="3">Oktaf 3</option>
+              <option value="4" selected>Oktaf 4</option>
+              <option value="5">Oktaf 5</option>
+            </select>
+          </div>
         </div>
 
-        <!-- Main Content -->
-        <div class="col-md-9 col-lg-10 p-3 p-md-4">
-            
-            <!-- SECTION 1: KASIR & MENU BUBUR -->
-            <div id="section-kasir" class="content-section">
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
-                    <h2>Kasir & Layanan Bubur</h2>
-                    <div>
-                        <button class="btn btn-success btn-sm" onclick="bukaKasir()"><i class="fas fa-lock-open"></i> Buka</button>
-                        <button class="btn btn-danger btn-sm" onclick="tutupKasir()"><i class="fas fa-lock"></i> Tutup</button>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <!-- Daftar Menu Bubur -->
-                    <div class="col-md-7 mb-4">
-                        <h5>Pilih Menu Bubur</h5>
-                        <div class="row" id="menuList"></div>
-                    </div>
-
-                    <!-- Keranjang / Order -->
-                    <div class="col-md-5">
-                        <div class="card shadow-sm">
-                            <div class="card-body">
-                                <h5>Pesanan Saat Ini</h5>
-                                <div id="cartList" class="my-3" style="max-height: 200px; overflow-y: auto;">
-                                    <p class="text-muted">Belum ada pesanan.</p>
-                                </div>
-                                <hr>
-                                <div class="d-flex justify-content-between mb-3">
-                                    <strong>Total:</strong>
-                                    <strong id="cartTotal">Rp 0</strong>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label">Nama Pelanggan:</label>
-                                    <input type="text" id="namaPelanggan" class="form-control form-control-sm" placeholder="Nama Pembeli">
-                                </div>
-                                <button class="btn btn-primary w-100" onclick="prosesOrder()"><i class="fas fa-paper-plane"></i> Proses Pesanan</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECTION 2: STATUS ORDER -->
-            <div id="section-status" class="content-section" style="display: none;">
-                <h2>Status Order Pelanggan</h2>
-                <p class="text-muted">Pantau status pesanan bubur yang sedang diproses.</p>
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table table-striped">
-                               <thead>
-                                   <tr>
-                                       <th>ID</th>
-                                       <th>Pelanggan</th>
-                                       <th>Pesanan</th>
-                                       <th>Total</th>
-                                       <th>Status</th>
-                                       <th>Aksi</th>
-                                   </tr>
-                               </thead>
-                               <tbody id="orderTableBody"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECTION 3: PEMBUKUAN SEDERHANA -->
-            <div id="section-buku" class="content-section" style="display: none;">
-                <h2>Pembukuan Sederhana</h2>
-                <p class="text-muted">Rekapitulasi keuangan harian dari transaksi penjualan.</p>
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <div class="card bg-primary text-white">
-                            <div class="card-body">
-                                <h6>Total Pemasukan</h6>
-                                <h3 id="bukuTotalPemasukan">Rp 0</h3>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <div class="card bg-success text-white">
-                            <div class="card-body">
-                                <h6>Total Transaksi</h6>
-                                <h3 id="bukuTotalTransaksi">0</h3>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="card shadow-sm mt-3">
-                    <div class="card-body">
-                        <h5>Riwayat Transaksi</h5>
-                        <div class="table-responsive">
-                            <table class="table table-sm">
-                                <thead>
-                                    <tr>
-                                        <th>Waktu</th>
-                                        <th>Pelanggan</th>
-                                        <th>Detail</th>
-                                        <th>Jumlah</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="bukuRiwayat"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
+        <div class="btn-row">
+          <button class="btn-primary" id="playScaleBtn" type="button">Putar Tangga Nada</button>
+          <button class="btn-success" id="saveScaleResultBtn" type="button">Simpan Hasil Latihan</button>
         </div>
+
+        <div class="notes-strip" id="notesStrip" aria-label="Daftar nada tangga nada"></div>
+
+        <div class="quiz-box">
+          <strong>Latihan Cepat (Tebak Nada Ke-)</strong>
+          <div class="btn-row" style="margin-top:8px;">
+            <button id="startQuizBtn" type="button">Mulai Kuis</button>
+            <span id="quizPrompt" style="align-self:center; color:var(--muted); font-size:0.9rem;">
+              Klik "Mulai Kuis" untuk menguji pendengaranmu.
+            </span>
+          </div>
+          <div class="notes-strip" id="quizChoices" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="status" id="scaleStatus"></div>
+      </section>
+
+      <!-- Modul 2 Lagu Christmas -->
+      <section class="card">
+        <h2>2. Lagu Christmas (2 Lagu)</h2>
+        <div class="song-tabs">
+          <button class="song-tab active" data-song="jingle" type="button">Jingle Bells</button>
+          <button class="song-tab" data-song="silent" type="button">Silent Night</button>
+        </div>
+
+        <div class="sheet-box" id="songSheet"></div>
+
+        <div class="btn-row">
+          <button class="btn-primary" id="playSongBtn" type="button">Putar Lagu</button>
+          <button id="stopSongBtn" type="button">Stop</button>
+          <button class="btn-success" id="saveSongResultBtn" type="button">Simpan Latihan Lagu</button>
+        </div>
+
+        <div class="status" id="songStatus"></div>
+      </section>
     </div>
-</div>
 
-<!-- Area Cetak Struk -->
-<div id="printArea" class="print-area p-3">
-    <div style="text-align: center;">
-        <h3>BUBUR AYAM EXPRESS</h3>
-        <p>Jl. Kuliner Nusantara No. 123</p>
-        <hr>
-    </div>
-    <div id="printContent"></div>
-    <hr>
-    <p style="text-align: center;">Terima Kasih Atas Kunjungan Anda!</p>
-</div>
+    <!-- Histori & Pencarian -->
+    <section class="card" style="margin-top:16px;">
+      <h2>3. Histori Hasil Belajar &amp; Pencarian</h2>
+      <div class="history-toolbar">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Cari histori (contoh: Mayor, Jingle Bells, Kuis, 2026)..."
+          aria-label="Cari histori hasil belajar"
+        />
+        <button class="btn-outline" id="resetSearchBtn" type="button">Reset Cari</button>
+        <button class="btn-danger" id="clearStorageBtn" type="button">Clear Storage</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+  </div>
 
-<!-- JavaScript Logic -->
-<script>
-    const menuBubur = [
-        { id: 1, nama: "Bubur Ayam Spesial", harga: 15000 },
-        { id: 2, nama: "Bubur Ayam Telur Asin", harga: 18000 },
-        { id: 3, nama: "Bubur Ayam Cakue Jumbo", harga: 13000 },
-        { id: 4, nama: "Bubur Polos Kuah Kaldu", harga: 9000 }
-    ];
+  <script>
+    const STORAGE_KEY = "belajar_tangga_nada_histori_v1";
 
-    let cart = [];
-
-    if (!localStorage.getItem('db_orders')) localStorage.setItem('db_orders', JSON.stringify([]));
-    if (!localStorage.getItem('db_kasir')) localStorage.setItem('db_kasir', 'TUTUP');
-
-    function renderMenu() {
-        let html = '';
-        menuBubur.forEach(item => {
-            html += `
-                <div class="col-sm-6 mb-3">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body d-flex justify-content-between align-items-center">
-                            <div>
-                                <h6 class="card-title mb-1">${item.nama}</h6>
-                                <p class="text-primary mb-0">Rp ${item.harga.toLocaleString()}</p>
-                            </div>
-                            <button class="btn btn-outline-primary btn-sm" onclick="tambahKeranjang(${item.id})">
-                                <i class="fas fa-plus"></i> Tambah
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            `;
-        });
-        document.getElementById('menuList').innerHTML = html;
-    }
-
-    function tambahKeranjang(id) {
-        let status = localStorage.getItem('db_kasir');
-        if (status !== 'BUKA') {
-            alert('Kasir masih TUTUP! Harap Buka Kasir terlebih dahulu.');
-            return;
-        }
-        let item = menuBubur.find(m => m.id === id);
-        let exist = cart.find(c => c.id === id);
-        if (exist) { exist.qty++; } else { cart.push({ ...item, qty: 1 }); }
-        renderCart();
-    }
-
-    function renderCart() {
-        let html = '';
-        let total = 0;
-        if (cart.length === 0) {
-            document.getElementById('cartList').innerHTML = '<p class="text-muted">Belum ada pesanan.</p>';
-            document.getElementById('cartTotal').innerText = 'Rp 0';
-            return;
-        }
-        cart.forEach((c, index) => {
-            let subtotal = c.harga * c.qty;
-            total += subtotal;
-            html += `
-                <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-1">
-                    <div>
-                        <small class="fw-bold">${c.nama}</small><br>
-                        <small class="text-muted">${c.qty} x Rp ${c.harga.toLocaleString()}</small>
-                    </div>
-                    <button class="btn btn-sm text-danger" onclick="hapusItemCart(${index})"><i class="fas fa-trash"></i></button>
-                </div>
-            `;
-        });
-        document.getElementById('cartList').innerHTML = html;
-        document.getElementById('cartTotal').innerText = 'Rp ' + total.toLocaleString();
-    }
-
-    function hapusItemCart(index) {
-        cart.splice(index, 1);
-        renderCart();
-    }
-
-    function bukaKasir() {
-        localStorage.setItem('db_kasir', 'BUKA');
-        updateStatusKasirBadge();
-        alert('Kasir Berhasil DIBUKA!');
-    }
-
-    function tutupKasir() {
-        localStorage.setItem('db_kasir', 'TUTUP');
-        updateStatusKasirBadge();
-        alert('Kasir Berhasil DITUTUP!');
-    }
-
-    function updateStatusKasirBadge() {
-        let status = localStorage.getItem('db_kasir');
-        let badge = document.getElementById('statusKasirBadge');
-        let badgeMob = document.getElementById('statusKasirBadgeMobile');
-        let text = status === 'BUKA' ? 'Kasir BUKA' : 'Kasir TUTUP';
-        let cls = status === 'BUKA' ? 'p-2 bg-success rounded text-center small text-white' : 'p-2 bg-danger rounded text-center small text-white';
-        
-        badge.className = cls; badge.innerText = text;
-        badgeMob.className = cls; badgeMob.innerText = text;
-    }
-
-    function prosesOrder() {
-    if (cart.length === 0) { alert('Keranjang masih kosong!'); return; }
-    let nama = document.getElementById('namaPelanggan').value || 'Tamu';
-    let total = cart.reduce((sum, item) => sum + (item.harga * item.qty), 0);
-    
-    // Ambil tanggal dan jam saat ini
-    let now = new Date();
-    let tanggalStr = now.toISOString().split('T')[0]; // Format: YYYY-MM-DD
-    let jamStr = now.toTimeString().split(' ')[0].substring(0, 5); // Format: HH:MM
-
-    let newOrder = {
-        id: 'ORD-' + Date.now().toString().slice(-4),
-        nama: nama,
-        items: [...cart],
-        total: total,
-        status: 'Dimasak',
-        tanggal: tanggalStr,
-        jam: jamStr
+    const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const SCALES = {
+      major: { name: "Mayor", intervals: [0, 2, 4, 5, 7, 9, 11, 12] },
+      minor: { name: "Minor Asli", intervals: [0, 2, 3, 5, 7, 8, 10, 12] },
+      pentatonic: { name: "Pentatonik Mayor", intervals: [0, 2, 4, 7, 9, 12] }
     };
-    
-    // Simpan ke db_orders (untuk halaman status/kasir)
-    let orders = JSON.parse(localStorage.getItem('db_orders')) || [];
-    orders.push(newOrder);
-    localStorage.setItem('db_orders', JSON.stringify(orders));
 
-    // SIMPAN JUGA KE db_histori (untuk halaman histori.html)
-    let histori = JSON.parse(localStorage.getItem('db_histori')) || [];
-    histori.push(newOrder);
-    localStorage.setItem('db_histori', JSON.stringify(histori));
-    
-    alert('Pesanan Berhasil Diproses!');
-    cart = [];
-    document.getElementById('namaPelanggan').value = '';
-    renderCart();
-    loadOrders();
-    loadPembukuan();
-}
-
-    function loadOrders() {
-        let orders = JSON.parse(localStorage.getItem('db_orders'));
-        let html = '';
-        orders.forEach(o => {
-            let detailStr = o.items.map(i => `${i.nama} (${i.qty})`).join(', ');
-            html += `
-                <tr>
-                    <td>${o.id}</td>
-                    <td>${o.nama}</td>
-                    <td><small>${detailStr}</small></td>
-                    <td>Rp ${o.total.toLocaleString()}</td>
-                    <td><span class="badge bg-info">${o.status}</span></td>
-                    <td>
-                        <button class="btn btn-sm btn-success mb-1" onclick="ubahStatus('${o.id}', 'Selesai')">Selesai</button>
-                        <button class="btn btn-sm btn-secondary mb-1" onclick="printStruk('${o.id}')"><i class="fas fa-print"></i></button>
-                    </td>
-                </tr>
-            `;
-        });
-        document.getElementById('orderTableBody').innerHTML = html || '<tr><td colspan="6" class="text-center">Belum ada order.</td></tr>';
-    }
-
-function ubahStatus(id, status) {
-    let orders = JSON.parse(localStorage.getItem('db_orders')) || [];
-    let order = orders.find(o => o.id === id);
-    if(order) {
-        order.status = status;
-        localStorage.setItem('db_orders', JSON.stringify(orders));
-        
-        // Jika status selesai, masukkan ke histori
-        if(status === 'Selesai') {
-            let histori = JSON.parse(localStorage.getItem('db_histori')) || [];
-            // Cek agar tidak duplikat
-            let existInHistori = histori.some(h => h.id === order.id);
-            if(!existInHistori) {
-                histori.push(order);
-                localStorage.setItem('db_histori', JSON.stringify(histori));
-            }
-        }
-        
-        loadOrders();
-    }
-}
-
-    function loadPembukuan() {
-        let orders = JSON.parse(localStorage.getItem('db_orders'));
-        let totalPemasukan = 0;
-        let html = '';
-        orders.forEach(o => {
-            totalPemasukan += o.total;
-            let detailStr = o.items.map(i => `${i.qty}x ${i.nama}`).join(', ');
-            html += `
-                <tr>
-                    <td>Baru Saja</td>
-                    <td>${o.nama}</td>
-                    <td><small>${detailStr}</small></td>
-                    <td>Rp ${o.total.toLocaleString()}</td>
-                </tr>
-            `;
-        });
-        document.getElementById('bukuTotalPemasukan').innerText = 'Rp ' + totalPemasukan.toLocaleString();
-        document.getElementById('bukuTotalTransaksi').innerText = orders.length;
-        document.getElementById('bukuRiwayat').innerHTML = html || '<tr><td colspan="4" class="text-center">Belum ada transaksi.</td></tr>';
-    }
-
-    function printStruk(id) {
-        let orders = JSON.parse(localStorage.getItem('db_orders'));
-        let o = orders.find(ord => ord.id === id);
-        if(!o) return;
-        
-        let content = `<p>ID Order: ${o.id}<br>Pelanggan: ${o.nama}</p><hr><ul>`;
-        o.items.forEach(i => {
-            content += `<li>${i.nama} x${i.qty} - Rp ${(i.harga * i.qty).toLocaleString()}</li>`;
-        });
-        content += `</ul><hr><strong>Total: Rp ${o.total.toLocaleString()}</strong>`;
-        
-        document.getElementById('printContent').innerHTML = content;
-        window.print();
-    }
-
-    function showSection(sec) {
-        document.querySelectorAll('.content-section').forEach(el => el.style.display = 'none');
-        document.querySelectorAll('.sidebar a').forEach(el => el.classList.remove('active'));
-        document.getElementById('section-' + sec).style.display = 'block';
-        if(sec === 'status') loadOrders();
-        if(sec === 'buku') loadPembukuan();
-    }
-
-    function closeOffcanvas() {
-        let bsOffcanvas = bootstrap.Offcanvas.getInstance(document.getElementById('mobileSidebar'));
-        if(bsOffcanvas) bsOffcanvas.hide();
-    }
-
-    window.onload = function() {
-        renderMenu();
-        updateStatusKasirBadge();
-        loadOrders();
-        loadPembukuan();
+    const SONGS = {
+      jingle: {
+        title: "Jingle Bells",
+        tempoSec: 0.36,
+        notes: [
+          { note: "E4", dur: 1 }, { note: "E4", dur: 1 }, { note: "E4", dur: 2 },
+          { note: "E4", dur: 1 }, { note: "E4", dur: 1 }, { note: "E4", dur: 2 },
+          { note: "E4", dur: 1 }, { note: "G4", dur: 1 }, { note: "C4", dur: 1.5 }, { note: "D4", dur: 0.5 }, { note: "E4", dur: 3 }
+        ],
+        notation: "E4 E4 E4- | E4 E4 E4- | E4 G4 C4. D4 E4---"
+      },
+      silent: {
+        title: "Silent Night",
+        tempoSec: 0.55,
+        notes: [
+          { note: "G4", dur: 1.5 }, { note: "A4", dur: 0.5 }, { note: "G4", dur: 1 }, { note: "E4", dur: 3 },
+          { note: "G4", dur: 1.5 }, { note: "A4", dur: 0.5 }, { note: "G4", dur: 1 }, { note: "E4", dur: 3 },
+          { note: "D5", dur: 2 }, { note: "D5", dur: 1 }, { note: "B4", dur: 3 }
+        ],
+        notation: "G4. A4 G4 E4--- | G4. A4 G4 E4--- | D5-- D5 B4---"
+      }
     };
-</script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    let audioCtx = null;
+    let playbackTimers = [];
+    let currentSongKey = "jingle";
+    let quizTargetNote = null;
+    let quizScore = 0;
+    let quizAttempts = 0;
+
+    const rootSelect = document.getElementById("rootSelect");
+    const scaleSelect = document.getElementById("scaleSelect");
+    const octaveSelect = document.getElementById("octaveSelect");
+    const notesStrip = document.getElementById("notesStrip");
+    const scaleStatus = document.getElementById("scaleStatus");
+    const songSheet = document.getElementById("songSheet");
+    const songStatus = document.getElementById("songStatus");
+    const historyList = document.getElementById("historyList");
+    const searchInput = document.getElementById("searchInput");
+    const storageCountBadge = document.getElementById("storageCountBadge");
+    const quizPrompt = document.getElementById("quizPrompt");
+    const quizChoices = document.getElementById("quizChoices");
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function noteToMidi(noteStr) {
+      const match = /^([A-G]#?)(\d)$/.exec(noteStr);
+      if (!match) return 60;
+      const idx = NOTE_NAMES.indexOf(match[1]);
+      const octave = Number(match[2]);
+      return (octave + 1) * 12 + idx;
+    }
+
+    function midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function playTone(midi, durationSec = 0.45) {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(midiToFreq(midi), now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.22, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + durationSec);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + durationSec + 0.03);
+    }
+
+    function clearPlaybackTimers() {
+      playbackTimers.forEach((id) => clearTimeout(id));
+      playbackTimers = [];
+    }
+
+    function getCurrentScaleNotes() {
+      const rootIdx = Number(rootSelect.value);
+      const octave = Number(octaveSelect.value);
+      const scale = SCALES[scaleSelect.value];
+      const baseMidi = (octave + 1) * 12 + rootIdx;
+
+      return scale.intervals.map((interval, i) => {
+        const midi = baseMidi + interval;
+        const name = NOTE_NAMES[midi % 12];
+        const oct = Math.floor(midi / 12) - 1;
+        return { label: `${name}${oct}`, midi, degree: i + 1 };
+      });
+    }
+
+    function renderScale() {
+      const notes = getCurrentScaleNotes();
+      notesStrip.innerHTML = "";
+      notes.forEach((n, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "note-btn";
+        btn.dataset.index = String(idx);
+        btn.innerHTML = `<strong>${n.label}</strong><span>Nada ${n.degree}</span>`;
+        btn.addEventListener("click", () => {
+          highlightNote(idx);
+          playTone(n.midi, 0.45);
+        });
+        notesStrip.appendChild(btn);
+      });
+    }
+
+    function highlightNote(index) {
+      const btns = notesStrip.querySelectorAll(".note-btn");
+      btns.forEach((b, i) => b.classList.toggle("active", i === index));
+      setTimeout(() => {
+        if (btns[index]) btns[index].classList.remove("active");
+      }, 320);
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistoryItem(entry) {
+      const list = loadHistory();
+      list.unshift({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        timestamp: new Date().toLocaleString("id-ID"),
+        ...entry
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderHistory();
+    }
+
+    function deleteHistoryItem(id) {
+      const filtered = loadHistory().filter((item) => item.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const all = loadHistory();
+      storageCountBadge.textContent = `${all.length} histori tersimpan`;
+
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = query
+        ? all.filter((item) =>
+            `${item.category} ${item.title} ${item.detail} ${item.timestamp}`
+              .toLowerCase()
+              .includes(query)
+          )
+        : all;
+
+      if (filtered.length === 0) {
+        historyList.innerHTML = `<div class="empty-state">${
+          all.length === 0
+            ? "Belum ada histori tersimpan. Simpan hasil latihan tangga nada, kuis, atau lagu Natal."
+            : "Tidak ada histori yang cocok dengan kata kunci pencarian."
+        }</div>`;
+        return;
+      }
+
+      historyList.innerHTML = "";
+      filtered.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "history-item";
+        row.innerHTML = `
+          <div>
+            <strong>[${escapeHtml(item.category)}] ${escapeHtml(item.title)}</strong>
+            <div class="history-meta">${escapeHtml(item.detail)} • ${escapeHtml(item.timestamp)}</div>
+          </div>
+          <button class="btn-outline" type="button" data-delete-id="${escapeHtml(item.id)}">Hapus</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => deleteHistoryItem(item.id));
+        historyList.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function renderSong() {
+      const song = SONGS[currentSongKey];
+      songSheet.textContent = `Judul   : ${song.title}\nNotasi  : ${song.notation}`;
+    }
+
+    // Inisialisasi pilihan nada dasar
+    NOTE_NAMES.forEach((name, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = name;
+      rootSelect.appendChild(opt);
+    });
+
+    rootSelect.addEventListener("change", renderScale);
+    scaleSelect.addEventListener("change", renderScale);
+    octaveSelect.addEventListener("change", renderScale);
+
+    document.getElementById("playScaleBtn").addEventListener("click", () => {
+      clearPlaybackTimers();
+      const notes = getCurrentScaleNotes();
+      notes.forEach((n, idx) => {
+        const t = setTimeout(() => {
+          highlightNote(idx);
+          playTone(n.midi, 0.38);
+        }, idx * 360);
+        playbackTimers.push(t);
+      });
+      scaleStatus.textContent = `Memutar ${SCALES[scaleSelect.value].name} (${notes[0].label} - ${notes[notes.length - 1].label}).`;
+    });
+
+    document.getElementById("saveScaleResultBtn").addEventListener("click", () => {
+      const notes = getCurrentScaleNotes();
+      const scaleName = SCALES[scaleSelect.value].name;
+      saveHistoryItem({
+        category: "Tangga Nada",
+        title: `${notes[0].label} ${scaleName}`,
+        detail: `Urutan: ${notes.map((n) => n.label).join(" - ")}`
+      });
+      scaleStatus.textContent = "Hasil latihan tangga nada disimpan ke storage.";
+    });
+
+    // Kuis cepat
+    document.getElementById("startQuizBtn").addEventListener("click", () => {
+      const notes = getCurrentScaleNotes();
+      const pick = notes[Math.floor(Math.random() * notes.length)];
+      quizTargetNote = pick;
+      playTone(pick.midi, 0.55);
+      quizPrompt.textContent = "Dengarkan nada lalu pilih label yang tepat:";
+      quizChoices.innerHTML = "";
+
+      notes.forEach((n) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "note-btn";
+        btn.textContent = n.label;
+        btn.addEventListener("click", () => {
+          if (!quizTargetNote) return;
+          quizAttempts += 1;
+          const isCorrect = n.label === quizTargetNote.label;
+          if (isCorrect) quizScore += 1;
+
+          const summary = `Skor kuis: ${quizScore}/${quizAttempts} (${isCorrect ? "Benar" : "Kurang tepat"}, target ${quizTargetNote.label})`;
+          quizPrompt.textContent = summary;
+          saveHistoryItem({
+            category: "Kuis Nada",
+            title: `${SCALES[scaleSelect.value].name} (${quizTargetNote.label})`,
+            detail: `Jawabanmu: ${n.label} • Skor: ${quizScore}/${quizAttempts}`
+          });
+          quizTargetNote = null;
+        });
+        quizChoices.appendChild(btn);
+      });
+    });
+
+    // Lagu Natal
+    document.querySelectorAll(".song-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        currentSongKey = tab.dataset.song;
+        document.querySelectorAll(".song-tab").forEach((t) => t.classList.toggle("active", t === tab));
+        renderSong();
+        songStatus.textContent = "";
+      });
+    });
+
+    document.getElementById("playSongBtn").addEventListener("click", () => {
+      clearPlaybackTimers();
+      const song = SONGS[currentSongKey];
+      let offsetSec = 0;
+      songStatus.textContent = `Memutar ${song.title}...`;
+
+      song.notes.forEach((item) => {
+        const dur = item.dur * song.tempoSec;
+        const t = setTimeout(() => {
+          playTone(noteToMidi(item.note), dur * 0.92);
+        }, offsetSec * 1000);
+        playbackTimers.push(t);
+        offsetSec += dur;
+      });
+
+      const endTimer = setTimeout(() => {
+        songStatus.textContent = `Selesai memutar ${song.title}.`;
+      }, offsetSec * 1000 + 120);
+      playbackTimers.push(endTimer);
+    });
+
+    document.getElementById("stopSongBtn").addEventListener("click", () => {
+      clearPlaybackTimers();
+      songStatus.textContent = "Pemutaran dihentikan.";
+    });
+
+    document.getElementById("saveSongResultBtn").addEventListener("click", () => {
+      const song = SONGS[currentSongKey];
+      saveHistoryItem({
+        category: "Lagu Christmas",
+        title: song.title,
+        detail: `Latihan selesai (${song.notes.length} nada)`
+      });
+      songStatus.textContent = `Latihan ${song.title} disimpan ke storage.`;
+    });
+
+    // Pencarian & Clear Storage
+    searchInput.addEventListener("input", renderHistory);
+    document.getElementById("resetSearchBtn").addEventListener("click", () => {
+      searchInput.value = "";
+      renderHistory();
+    });
+
+    document.getElementById("clearStorageBtn").addEventListener("click", () => {
+      if (!confirm("Hapus semua histori belajar dari localStorage?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      quizScore = 0;
+      quizAttempts = 0;
+      renderHistory();
+      scaleStatus.textContent = "Storage histori berhasil dikosongkan.";
+    });
+
+    renderScale();
+    renderSong();
+    renderHistory();
+  </script>
 </body>
 </html>
