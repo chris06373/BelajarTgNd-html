@@ -186,7 +186,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 24px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .q-header {
@@ -247,12 +247,56 @@
       line-height: 1.5;
     }
 
-    .nav-row {
+    /* Modern Pagination Bar */
+    .pagination-bar {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
+      background: rgba(18, 38, 31, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
       margin-bottom: 22px;
+    }
+
+    .page-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .page-pill {
+      min-width: 36px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.86rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid rgba(234, 179, 8, 0.24);
+      position: relative;
+    }
+
+    .page-pill.answered::after {
+      content: "";
+      position: absolute;
+      bottom: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .page-pill.active {
+      background: linear-gradient(135deg, #ca8a04, #eab308);
+      color: #0b1914;
+      border-color: transparent;
     }
 
     .panel-grid {
@@ -261,7 +305,7 @@
       gap: 20px;
     }
 
-    /* Modern Card Certificate / Print Sheet */
+    /* Modern Card Certificate */
     .result-sheet {
       position: relative;
       overflow: hidden;
@@ -373,16 +417,11 @@
     }
 
     .history-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
       margin-bottom: 14px;
     }
 
     .history-head h3 {
-      margin: 0;
+      margin: 0 0 4px;
       font-size: 1.15rem;
       color: #fde047;
     }
@@ -404,11 +443,6 @@
       border: 1px solid rgba(234, 179, 8, 0.22);
     }
 
-    .history-item.active {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.35);
-    }
-
     .history-main strong {
       display: block;
       font-size: 0.98rem;
@@ -419,17 +453,53 @@
       font-size: 0.82rem;
     }
 
-    .history-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    /* Preview Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 10, 7, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
       align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
     }
 
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      border-radius: 9px;
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: min(940px, 100%);
+      max-height: 92vh;
+      overflow: auto;
+      background: #0d1e18;
+      border: 1.5px solid rgba(234, 179, 8, 0.55);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(234, 179, 8, 0.24);
+    }
+
+    .modal-top h3 {
+      margin: 0;
+      color: #fde047;
+      font-size: 1.12rem;
+    }
+
+    .modal-preview-frame {
+      margin-bottom: 12px;
     }
 
     .toast {
@@ -446,7 +516,7 @@
       transform: translateY(10px);
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 999;
+      z-index: 1200;
       font-size: 0.9rem;
     }
 
@@ -469,8 +539,8 @@
         visibility: hidden !important;
       }
 
-      #resultSheet,
-      #resultSheet * {
+      #previewCardMount,
+      #previewCardMount * {
         visibility: visible !important;
       }
 
@@ -480,10 +550,13 @@
         padding: 0 !important;
       }
 
-      #resultSheet {
+      #previewCardMount {
         position: fixed;
         inset: 14px;
         margin: 0;
+      }
+
+      #previewCardMount .result-sheet {
         border-radius: 20px;
         border: 2.5px solid #991b1b;
         background: #fffdf7 !important;
@@ -492,23 +565,23 @@
         padding: 26px;
       }
 
-      #resultSheet::before {
+      #previewCardMount .result-sheet::before {
         border-color: #ca8a04;
       }
 
-      .result-banner {
+      #previewCardMount .result-banner {
         border-bottom: 2px solid #ca8a04;
       }
 
-      .result-banner h2,
-      th {
+      #previewCardMount .result-banner h2,
+      #previewCardMount th {
         color: #7f1d1d !important;
       }
 
-      .summary-box,
-      .badge,
-      th,
-      td {
+      #previewCardMount .summary-box,
+      #previewCardMount .badge,
+      #previewCardMount th,
+      #previewCardMount td {
         background: #ffffff !important;
         color: #111827 !important;
         border-color: #d1d5db !important;
@@ -525,8 +598,7 @@
       </div>
       <div class="controls">
         <button id="langBtn" type="button">🌐 EN / ID</button>
-        <button id="saveJpgBtn" type="button" class="emerald" disabled>🖼️ Simpan JPG</button>
-        <button id="printResultBtn" type="button" class="gold" disabled>📄 Cetak / PDF</button>
+        <button id="openPreviewBtn" type="button" class="gold" disabled>🖨️ Preview & Cetak</button>
         <button id="resetBtn" type="button" class="danger-soft">↺ Reset</button>
       </div>
     </header>
@@ -561,78 +633,40 @@
 
     <main id="quizContainer"></main>
 
-    <div class="nav-row">
+    <nav class="pagination-bar" aria-label="Pagination Soal">
       <button id="prevBtn" type="button">← Sebelumnya</button>
+      <div class="page-pills" id="pagePills"></div>
       <div class="controls">
-        <button id="saveAttemptBtn" type="button" class="emerald" disabled>💾 Simpan ke Histori</button>
-        <button id="finishBtn" type="button" class="primary">✓ Fokus ke Hasil Akhir</button>
+        <button id="finishBtn" type="button" class="primary">✓ Hasil Akhir</button>
         <button id="nextBtn" type="button">Berikutnya →</button>
       </div>
-    </div>
+    </nav>
 
     <div class="panel-grid">
-      <section class="result-sheet" id="resultSheet" aria-live="polite">
-        <div class="result-banner">
-          <div>
-            <h2 id="sheetTitle">✨ Rekap Hasil Kuis Lagu Natal</h2>
-            <div id="sheetSubtitle" style="color: var(--muted); font-size: 0.9rem;"></div>
-            <div class="card-meta-pills">
-              <span class="badge" id="cardIpBadge">IP: -</span>
-              <span class="badge" id="cardRankBadge">Tier: -</span>
-              <span class="badge" id="cardAttemptBadge">Attempt: #1</span>
-            </div>
-          </div>
-          <div id="sheetTimestamp" class="badge"></div>
-        </div>
-
-        <div class="result-summary-grid">
-          <div class="summary-box">
-            <span id="sumNameLbl">Peserta</span>
-            <strong id="sumNameVal">-</strong>
-          </div>
-          <div class="summary-box">
-            <span id="sumScoreLbl">Skor Diperoleh</span>
-            <strong id="sumScoreVal">0 / 100</strong>
-          </div>
-          <div class="summary-box">
-            <span id="sumAccLbl">Akurasi</span>
-            <strong id="sumAccVal">0%</strong>
-          </div>
-          <div class="summary-box">
-            <span id="sumRankLbl">Predikat</span>
-            <strong id="sumRankVal">-</strong>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th id="thSong">Lagu / Bahasa</th>
-                <th id="thAnswer">Jawaban</th>
-                <th id="thStatus">Status</th>
-                <th id="thPoints">Skor</th>
-              </tr>
-            </thead>
-            <tbody id="breakdownBody"></tbody>
-          </table>
-        </div>
-        <div id="emptyResultNote" class="empty-result" style="display:none;"></div>
-      </section>
+      <section class="result-sheet" id="resultSheet" aria-live="polite"></section>
 
       <section class="history-card" id="historySection">
         <div class="history-head">
-          <div>
-            <h3 id="historyTitle">🕒 Histori Pengerjaan (IP + Nama)</h3>
-            <div id="historySubtitle" style="color: var(--muted); font-size: 0.86rem;"></div>
-          </div>
-          <div class="controls">
-            <button id="clearCurrentIdentityHistoryBtn" type="button" class="btn-sm danger-soft">Hapus Histori Identitas Ini</button>
-          </div>
+          <h3 id="historyTitle">🕒 Histori Pengerjaan (IP + Nama)</h3>
+          <div id="historySubtitle" style="color: var(--muted); font-size: 0.86rem;"></div>
         </div>
         <div id="historyList" class="history-list"></div>
       </section>
+    </div>
+  </div>
+
+  <!-- Modal Preview Card: Pilih JPG atau PDF -->
+  <div class="modal-backdrop" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3 id="modalTitle">✨ Preview Card Hasil</h3>
+        <div class="controls">
+          <button id="modalJpgBtn" type="button" class="emerald">🖼️ Simpan JPG</button>
+          <button id="modalPdfBtn" type="button" class="gold">📄 Cetak / PDF</button>
+          <button id="closeModalBtn" type="button">✕ Tutup</button>
+        </div>
+      </div>
+      <div class="modal-preview-frame" id="previewCardMount"></div>
     </div>
   </div>
 
@@ -652,16 +686,18 @@
       { id: 10, lang: "ZH", points: 10, song: "冬日情歌 / 耶诞夜", prompt: { en: "Which Mandopop artist is widely celebrated for soul/R&B winter & holiday works?", id: "Artis Mandopop mana yang dikenal luas dengan karya R&B/soul musim dingin & liburan?" }, options: ["Khalil Fong (方大同)", "A-Mei (张惠妹)", "Stefanie Sun (孙燕姿)", "David Tao (陶喆)"], answerIndex: 0, explanation: { en: "Khalil Fong (方大同) is known for soulful winter releases.", id: "Khalil Fong (方大同) dikenal dengan rilisan bernuansa soul musim dingin." } }
     ];
 
-    const STATE_KEY = "bilingual_xmas_quiz_state_v2";
+    const STATE_KEY = "bilingual_xmas_quiz_state_v3";
     const HISTORY_KEY = "bilingual_xmas_quiz_history_ip_name_v1";
 
     const UI = {
       id: {
         appTitle: "🎄 Kuis Lagu Natal Dwibahasa",
-        appSubtitle: "10 lagu populer (Inggris & Mandarin) • Histori per IP & Nama • Card JPG/PDF",
-        printBtn: "📄 Cetak / PDF",
-        saveJpgBtn: "🖼️ Simpan JPG",
-        saveAttemptBtn: "💾 Simpan ke Histori",
+        appSubtitle: "10 lagu populer • Histori otomatis per IP & Nama • Preview Card JPG/PDF",
+        previewBtn: "🖨️ Preview & Cetak",
+        modalTitle: "✨ Preview Card Hasil (Pilih JPG atau PDF)",
+        modalJpgBtn: "🖼️ Simpan JPG",
+        modalPdfBtn: "📄 Cetak / PDF",
+        closeModalBtn: "✕ Tutup",
         nameLabel: "Nama Peserta (Wajib)",
         ipLabel: "IP Address",
         namePlaceholder: "Masukkan nama lengkap Anda",
@@ -672,9 +708,9 @@
         accuracyLabel: "Akurasi",
         prev: "← Sebelumnya",
         next: "Berikutnya →",
-        finish: "✓ Fokus ke Hasil Akhir",
+        finish: "✓ Hasil Akhir",
         sheetTitle: "✨ Rekap Hasil Kuis Lagu Natal",
-        sheetSubtitle: "Card hasil siap cetak PDF atau unduh JPG",
+        sheetSubtitle: "Card hasil siap simpan JPG atau cetak PDF",
         sumNameLbl: "Peserta",
         sumScoreLbl: "Skor Diperoleh",
         sumAccLbl: "Akurasi",
@@ -685,37 +721,35 @@
         thPoints: "Skor",
         correct: "Benar",
         wrong: "Salah",
-        emptyResult: "Belum ada soal yang dijawab. Isi nama dan jawab minimal 1 soal untuk mengaktifkan cetak & simpan JPG.",
+        emptyResult: "Belum ada soal yang dijawab. Isi nama dan jawab minimal 1 soal untuk membuka preview card.",
         resetConfirm: "Reset sesi aktif DAN hapus histori pengerjaan untuk IP + Nama ini?",
-        clearIdentityConfirm: "Hapus semua histori pengerjaan untuk IP + Nama yang aktif?",
         historyTitle: "🕒 Histori Pengerjaan (IP + Nama)",
-        historySubtitle: "Menampilkan riwayat sesuai kombinasi IP Address dan Nama peserta",
+        historySubtitle: "Riwayat otomatis sesuai kombinasi IP Address dan Nama peserta",
         historyEmpty: "Belum ada histori tersimpan untuk IP & Nama ini.",
-        loadBtn: "Muat",
-        deleteBtn: "Hapus",
-        savedToast: "Tersimpan ke histori IP + Nama.",
         resetToast: "Sesi & histori identitas ini telah direset.",
         jpgToast: "Card hasil berhasil diunduh sebagai JPG."
       },
       en: {
         appTitle: "🎄 Bilingual Christmas Songs Quiz",
-        appSubtitle: "10 popular songs (English & Mandarin) • IP + Name History • JPG/PDF Card",
-        printBtn: "📄 Print / PDF",
-        saveJpgBtn: "🖼️ Save JPG",
-        saveAttemptBtn: "💾 Save to History",
+        appSubtitle: "10 popular songs • Auto IP + Name history • JPG/PDF Card Preview",
+        previewBtn: "🖨️ Preview & Print",
+        modalTitle: "✨ Result Card Preview (Choose JPG or PDF)",
+        modalJpgBtn: "🖼️ Save JPG",
+        modalPdfBtn: "📄 Print / PDF",
+        closeModalBtn: "✕ Close",
         nameLabel: "Participant Name (Required)",
         ipLabel: "IP Address",
         namePlaceholder: "Enter your full name",
         nameGateRequired: "Enter your name first to unlock answer choices.",
-        nameGateReady: "Name verified. Answers are tracked by IP + Name history.",
+        nameGateReady: "Name verified. Answers are auto-logged by IP + Name.",
         progressLabel: "Progress",
         scoreLabel: "Total Score",
         accuracyLabel: "Accuracy",
         prev: "← Previous",
         next: "Next →",
-        finish: "✓ Focus Final Result",
+        finish: "✓ Final Result",
         sheetTitle: "✨ Christmas Quiz Result Card",
-        sheetSubtitle: "Modern certificate card ready for PDF print or JPG download",
+        sheetSubtitle: "Modern certificate card ready for JPG download or PDF print",
         sumNameLbl: "Participant",
         sumScoreLbl: "Earned Score",
         sumAccLbl: "Accuracy",
@@ -726,15 +760,11 @@
         thPoints: "Score",
         correct: "Correct",
         wrong: "Incorrect",
-        emptyResult: "No questions answered yet. Enter a name and answer at least 1 question to enable print & JPG export.",
+        emptyResult: "No questions answered yet. Enter a name and answer at least 1 question to open preview.",
         resetConfirm: "Reset active session AND delete history for this IP + Name?",
-        clearIdentityConfirm: "Delete all history entries for the active IP + Name?",
         historyTitle: "🕒 Attempt History (IP + Name)",
-        historySubtitle: "Filtered by matching IP Address and Participant Name",
+        historySubtitle: "Auto-filtered by matching IP Address and Participant Name",
         historyEmpty: "No history entries found for this IP & Name.",
-        loadBtn: "Load",
-        deleteBtn: "Delete",
-        savedToast: "Saved to IP + Name history.",
         resetToast: "Active session & identity history reset.",
         jpgToast: "Result card downloaded as JPG."
       }
@@ -742,7 +772,7 @@
 
     let state = loadState();
     let historyStore = loadHistory();
-    let activeHistoryId = null;
+    let activeAttemptId = null;
 
     function loadState() {
       try {
@@ -849,23 +879,21 @@
         .sort((a, b) => b.timestamp - a.timestamp);
     }
 
-    function upsertCurrentAttemptToHistory(forceNew = false) {
+    function syncAttemptToHistory() {
       const cleanName = state.name.trim();
       const stats = computeStats();
-      if (!cleanName || stats.answeredCount === 0) return null;
+      if (!cleanName || stats.answeredCount === 0) return;
 
       const identityKey = normalizeIdentity(state.ip, cleanName);
-      const existingIndex = !forceNew && activeHistoryId
-        ? historyStore.findIndex((h) => h.id === activeHistoryId && h.identityKey === identityKey)
+      const idx = activeAttemptId
+        ? historyStore.findIndex((h) => h.id === activeAttemptId && h.identityKey === identityKey)
         : -1;
 
       const record = {
-        id: existingIndex >= 0 ? historyStore[existingIndex].id : `att_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        id: idx >= 0 ? historyStore[idx].id : `att_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         identityKey,
         ip: state.ip || "LOCAL-DEVICE",
         name: cleanName,
-        lang: state.lang,
-        answers: { ...state.answers },
         answeredCount: stats.answeredCount,
         totalScore: stats.totalScore,
         maxScore: stats.maxScore,
@@ -874,15 +902,89 @@
         timestamp: Date.now()
       };
 
-      if (existingIndex >= 0) {
-        historyStore[existingIndex] = record;
-      } else {
-        historyStore.unshift(record);
-      }
+      if (idx >= 0) historyStore[idx] = record;
+      else historyStore.unshift(record);
 
-      activeHistoryId = record.id;
+      activeAttemptId = record.id;
       saveHistory();
-      return record;
+    }
+
+    function buildCardHtml() {
+      const t = UI[state.lang];
+      const stats = computeStats();
+      const matches = getMatchingHistory();
+      const attemptNo = activeAttemptId
+        ? Math.max(1, matches.length - matches.findIndex((m) => m.id === activeAttemptId))
+        : Math.max(1, matches.length);
+
+      const rowsHtml = stats.answeredQuestions.length === 0
+        ? `<div class="empty-result">${t.emptyResult}</div>`
+        : `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>${t.thSong}</th>
+                  <th>${t.thAnswer}</th>
+                  <th>${t.thStatus}</th>
+                  <th>${t.thPoints}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${stats.answeredQuestions.map((item) => {
+                  const ans = state.answers[item.id];
+                  const isRight = ans === item.answerIndex;
+                  const pts = isRight ? item.points : 0;
+                  return `
+                    <tr>
+                      <td>${item.id}</td>
+                      <td>${item.song} <strong>(${item.lang})</strong></td>
+                      <td>${item.options[ans]}</td>
+                      <td>${isRight ? `✅ ${t.correct}` : `❌ ${t.wrong}`}</td>
+                      <td><strong>${pts} / ${item.points}</strong></td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+      return `
+        <div class="result-banner">
+          <div>
+            <h2>${t.sheetTitle}</h2>
+            <div style="color: var(--muted); font-size: 0.9rem;">${t.sheetSubtitle}</div>
+            <div class="card-meta-pills">
+              <span class="badge">IP: ${state.ip || "LOCAL-DEVICE"}</span>
+              <span class="badge">${t.sumRankLbl}: ${stats.rank}</span>
+              <span class="badge">Attempt #${attemptNo}</span>
+            </div>
+          </div>
+          <div class="badge">${new Date().toLocaleString(state.lang === "id" ? "id-ID" : "en-US")}</div>
+        </div>
+
+        <div class="result-summary-grid">
+          <div class="summary-box">
+            <span>${t.sumNameLbl}</span>
+            <strong>${state.name.trim() || "-"}</strong>
+          </div>
+          <div class="summary-box">
+            <span>${t.sumScoreLbl}</span>
+            <strong>${stats.totalScore} / ${stats.maxScore}</strong>
+          </div>
+          <div class="summary-box">
+            <span>${t.sumAccLbl}</span>
+            <strong>${stats.accuracy}%</strong>
+          </div>
+          <div class="summary-box">
+            <span>${t.sumRankLbl}</span>
+            <strong>${stats.rank}</strong>
+          </div>
+        </div>
+        ${rowsHtml}
+      `;
     }
 
     function exportCardAsJpg() {
@@ -898,7 +1000,6 @@
       canvas.height = H;
       const ctx = canvas.getContext("2d");
 
-      // Background gradient
       const bg = ctx.createLinearGradient(0, 0, W, H);
       bg.addColorStop(0, "#122c22");
       bg.addColorStop(0.55, "#091611");
@@ -906,7 +1007,6 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      // Decorative gold border
       ctx.strokeStyle = "#eab308";
       ctx.lineWidth = 4;
       ctx.strokeRect(26, 26, W - 52, H - 52);
@@ -917,7 +1017,6 @@
       ctx.strokeRect(42, 42, W - 84, H - 84);
       ctx.setLineDash([]);
 
-      // Title
       ctx.fillStyle = "#fde047";
       ctx.font = "700 38px system-ui, -apple-system, sans-serif";
       ctx.fillText("🎄 Bilingual Christmas Songs Quiz", 76, 108);
@@ -926,7 +1025,6 @@
       ctx.font = "400 20px system-ui, -apple-system, sans-serif";
       ctx.fillText(`IP: ${state.ip || "LOCAL-DEVICE"}   •   ${new Date().toLocaleString(state.lang === "id" ? "id-ID" : "en-US")}`, 76, 146);
 
-      // Summary boxes
       const boxes = [
         { label: state.lang === "id" ? "PESERTA" : "PARTICIPANT", val: cleanName },
         { label: state.lang === "id" ? "SKOR" : "SCORE", val: `${stats.totalScore} / ${stats.maxScore}` },
@@ -953,7 +1051,6 @@
         ctx.fillText(String(b.val).slice(0, 22), x + 18, y + 74);
       });
 
-      // Table header
       let y = 342;
       ctx.fillStyle = "#fde047";
       ctx.font = "700 17px system-ui, sans-serif";
@@ -1000,6 +1097,30 @@
       showToast(UI[state.lang].jpgToast);
     }
 
+    function renderPagination() {
+      const pillsEl = document.getElementById("pagePills");
+      pillsEl.innerHTML = QUESTIONS.map((q, idx) => {
+        const isActive = idx === state.currentIndex;
+        const isAnswered = state.answers[q.id] !== undefined;
+        return `
+          <button
+            type="button"
+            class="page-pill ${isActive ? "active" : ""} ${isAnswered ? "answered" : ""}"
+            data-page="${idx}"
+            aria-current="${isActive ? "page" : "false"}"
+          >${q.id}</button>
+        `;
+      }).join("");
+
+      pillsEl.querySelectorAll(".page-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.currentIndex = Number(btn.dataset.page);
+          saveState();
+          render();
+        });
+      });
+    }
+
     function renderHistory() {
       const t = UI[state.lang];
       document.getElementById("historyTitle").textContent = t.historyTitle;
@@ -1008,17 +1129,12 @@
         : t.nameGateRequired;
 
       const listEl = document.getElementById("historyList");
-      const clearBtn = document.getElementById("clearCurrentIdentityHistoryBtn");
-      clearBtn.textContent = t.clearIdentityConfirm.replace("?", "");
-
-      const matches = getMatchingHistory();
-      clearBtn.disabled = matches.length === 0;
-
       if (!state.name.trim()) {
         listEl.innerHTML = `<div class="empty-result">${t.nameGateRequired}</div>`;
         return;
       }
 
+      const matches = getMatchingHistory();
       if (matches.length === 0) {
         listEl.innerHTML = `<div class="empty-result">${t.historyEmpty}</div>`;
         return;
@@ -1027,41 +1143,15 @@
       listEl.innerHTML = matches.map((item, idx) => {
         const attemptNum = matches.length - idx;
         const dateStr = new Date(item.timestamp).toLocaleString(state.lang === "id" ? "id-ID" : "en-US");
-        const isActive = item.id === activeHistoryId;
         return `
-          <div class="history-item ${isActive ? "active" : ""}">
+          <div class="history-item">
             <div class="history-main">
               <strong>#${attemptNum} • ${item.name} — ${item.totalScore}/${item.maxScore} (${item.accuracy}%) • ${item.rank}</strong>
               <small>IP: ${item.ip} • Terjawab: ${item.answeredCount}/${QUESTIONS.length} • ${dateStr}</small>
             </div>
-            <div class="history-actions">
-              <button type="button" class="btn-sm" data-action="load" data-id="${item.id}">${t.loadBtn}</button>
-              <button type="button" class="btn-sm danger-soft" data-action="delete" data-id="${item.id}">${t.deleteBtn}</button>
-            </div>
           </div>
         `;
       }).join("");
-
-      listEl.querySelectorAll("button[data-action]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.dataset.id;
-          const action = btn.dataset.action;
-          if (action === "load") {
-            const found = historyStore.find((h) => h.id === id);
-            if (!found) return;
-            state.answers = { ...found.answers };
-            state.lang = found.lang || state.lang;
-            activeHistoryId = found.id;
-            saveState();
-            render();
-          } else if (action === "delete") {
-            historyStore = historyStore.filter((h) => h.id !== id);
-            if (activeHistoryId === id) activeHistoryId = null;
-            saveHistory();
-            render();
-          }
-        });
-      });
     }
 
     function render() {
@@ -1071,7 +1161,7 @@
       const hasName = state.name.trim().length > 0;
       const selected = state.answers[q.id];
       const hasAnswered = selected !== undefined;
-      const canExport = hasName && stats.answeredCount > 0;
+      const canPreview = hasName && stats.answeredCount > 0;
 
       document.getElementById("appTitle").textContent = t.appTitle;
       document.getElementById("appSubtitle").textContent = t.appSubtitle;
@@ -1082,18 +1172,16 @@
       const nameInput = document.getElementById("participantName");
       nameInput.placeholder = t.namePlaceholder;
       if (nameInput.value !== state.name) nameInput.value = state.name;
-
       document.getElementById("nameGateNote").textContent = hasName ? t.nameGateReady : t.nameGateRequired;
 
-      const printBtn = document.getElementById("printResultBtn");
-      const jpgBtn = document.getElementById("saveJpgBtn");
-      const saveAttemptBtn = document.getElementById("saveAttemptBtn");
-      printBtn.textContent = t.printBtn;
-      jpgBtn.textContent = t.saveJpgBtn;
-      saveAttemptBtn.textContent = t.saveAttemptBtn;
-      printBtn.disabled = !canExport;
-      jpgBtn.disabled = !canExport;
-      saveAttemptBtn.disabled = !canExport;
+      const openPreviewBtn = document.getElementById("openPreviewBtn");
+      openPreviewBtn.textContent = t.previewBtn;
+      openPreviewBtn.disabled = !canPreview;
+
+      document.getElementById("modalTitle").textContent = t.modalTitle;
+      document.getElementById("modalJpgBtn").textContent = t.modalJpgBtn;
+      document.getElementById("modalPdfBtn").textContent = t.modalPdfBtn;
+      document.getElementById("closeModalBtn").textContent = t.closeModalBtn;
 
       document.getElementById("progressLabel").textContent = t.progressLabel;
       document.getElementById("scoreLabel").textContent = t.scoreLabel;
@@ -1144,68 +1232,30 @@
           }
           state.answers[q.id] = Number(btn.dataset.idx);
           saveState();
-          upsertCurrentAttemptToHistory(false);
+          syncAttemptToHistory();
           render();
         });
       });
 
-      const matches = getMatchingHistory();
-      const attemptNo = activeHistoryId
-        ? Math.max(1, matches.length - matches.findIndex((m) => m.id === activeHistoryId))
-        : matches.length + 1;
-
-      document.getElementById("sheetTitle").textContent = t.sheetTitle;
-      document.getElementById("sheetSubtitle").textContent = t.sheetSubtitle;
-      document.getElementById("cardIpBadge").textContent = `IP: ${state.ip || "LOCAL-DEVICE"}`;
-      document.getElementById("cardRankBadge").textContent = `${t.sumRankLbl}: ${stats.rank}`;
-      document.getElementById("cardAttemptBadge").textContent = `Attempt #${attemptNo}`;
-      document.getElementById("sheetTimestamp").textContent =
-        new Date().toLocaleString(state.lang === "id" ? "id-ID" : "en-US");
-      document.getElementById("sumNameLbl").textContent = t.sumNameLbl;
-      document.getElementById("sumScoreLbl").textContent = t.sumScoreLbl;
-      document.getElementById("sumAccLbl").textContent = t.sumAccLbl;
-      document.getElementById("sumRankLbl").textContent = t.sumRankLbl;
-      document.getElementById("sumNameVal").textContent = state.name.trim() || "-";
-      document.getElementById("sumScoreVal").textContent = `${stats.totalScore} / ${stats.maxScore}`;
-      document.getElementById("sumAccVal").textContent = `${stats.accuracy}%`;
-      document.getElementById("sumRankVal").textContent = stats.rank;
-
-      document.getElementById("thSong").textContent = t.thSong;
-      document.getElementById("thAnswer").textContent = t.thAnswer;
-      document.getElementById("thStatus").textContent = t.thStatus;
-      document.getElementById("thPoints").textContent = t.thPoints;
-
-      const tbody = document.getElementById("breakdownBody");
-      const emptyNote = document.getElementById("emptyResultNote");
-
-      if (stats.answeredQuestions.length === 0) {
-        tbody.innerHTML = "";
-        emptyNote.style.display = "block";
-        emptyNote.textContent = t.emptyResult;
-      } else {
-        emptyNote.style.display = "none";
-        tbody.innerHTML = stats.answeredQuestions.map((item) => {
-          const ans = state.answers[item.id];
-          const isRight = ans === item.answerIndex;
-          const pts = isRight ? item.points : 0;
-          return `
-            <tr>
-              <td>${item.id}</td>
-              <td>${item.song} <strong>(${item.lang})</strong></td>
-              <td>${item.options[ans]}</td>
-              <td>${isRight ? `✅ ${t.correct}` : `❌ ${t.wrong}`}</td>
-              <td><strong>${pts} / ${item.points}</strong></td>
-            </tr>
-          `;
-        }).join("");
-      }
-
+      document.getElementById("resultSheet").innerHTML = buildCardHtml();
+      renderPagination();
       renderHistory();
+    }
+
+    function openPreviewModal() {
+      const stats = computeStats();
+      if (!state.name.trim() || stats.answeredCount === 0) return;
+      document.getElementById("previewCardMount").innerHTML = `<div class="result-sheet">${buildCardHtml()}</div>`;
+      document.getElementById("previewModal").classList.add("open");
+    }
+
+    function closePreviewModal() {
+      document.getElementById("previewModal").classList.remove("open");
     }
 
     document.getElementById("participantName").addEventListener("input", (e) => {
       state.name = e.target.value;
-      activeHistoryId = null;
+      activeAttemptId = null;
       saveState();
       render();
     });
@@ -1232,35 +1282,19 @@
       }
     });
 
-    document.getElementById("saveAttemptBtn").addEventListener("click", () => {
-      if (upsertCurrentAttemptToHistory(true)) {
-        render();
-        showToast(UI[state.lang].savedToast);
-      }
-    });
-
     document.getElementById("finishBtn").addEventListener("click", () => {
       document.getElementById("resultSheet").scrollIntoView({ behavior: "smooth" });
     });
 
-    document.getElementById("saveJpgBtn").addEventListener("click", exportCardAsJpg);
-
-    document.getElementById("printResultBtn").addEventListener("click", () => {
-      const stats = computeStats();
-      if (!state.name.trim() || stats.answeredCount === 0) return;
-      window.print();
+    document.getElementById("openPreviewBtn").addEventListener("click", openPreviewModal);
+    document.getElementById("closeModalBtn").addEventListener("click", closePreviewModal);
+    document.getElementById("previewModal").addEventListener("click", (e) => {
+      if (e.target.id === "previewModal") closePreviewModal();
     });
 
-    document.getElementById("clearCurrentIdentityHistoryBtn").addEventListener("click", () => {
-      const cleanName = state.name.trim();
-      if (!cleanName) return;
-      if (confirm(UI[state.lang].clearIdentityConfirm)) {
-        const key = normalizeIdentity(state.ip, cleanName);
-        historyStore = historyStore.filter((item) => item.identityKey !== key);
-        activeHistoryId = null;
-        saveHistory();
-        render();
-      }
+    document.getElementById("modalJpgBtn").addEventListener("click", exportCardAsJpg);
+    document.getElementById("modalPdfBtn").addEventListener("click", () => {
+      window.print();
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
@@ -1271,7 +1305,7 @@
           historyStore = historyStore.filter((item) => item.identityKey !== key);
           saveHistory();
         }
-        activeHistoryId = null;
+        activeAttemptId = null;
         state = {
           lang: state.lang,
           name: "",
