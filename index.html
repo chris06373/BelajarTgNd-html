@@ -3,708 +3,756 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Belajar Tangga Nada</title>
+  <title>Kuis Lagu Natal</title>
   <style>
     :root {
       --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0b1220;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --danger: #ef4444;
-      --border: #334155;
-      --radius: 14px;
+      --accent: #ef4444;
+      --gold: #f59e0b;
+      --green: #10b981;
+      --red: #f43f5e;
+      --border: rgba(255, 255, 255, 0.12);
+      --radius: 16px;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: linear-gradient(180deg, #0b1120 0%, var(--bg) 100%);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+      background: radial-gradient(circle at top right, rgba(239, 68, 68, 0.18), transparent 45%),
+                  radial-gradient(circle at top left, rgba(16, 185, 129, 0.16), transparent 45%),
+                  var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      min-height: 100vh;
+      padding: 20px;
     }
 
-    .container {
-      width: 100%;
-      max-width: 1120px;
+    .app {
+      max-width: 960px;
       margin: 0 auto;
-      padding: 16px;
     }
 
     header {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 16px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 18px;
-      padding: 16px;
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 20px;
     }
 
-    header h1 {
+    .title-group h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.25rem, 2.5vw, 1.8rem);
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
       margin: 0;
-      font-size: clamp(1.2rem, 2.6vw, 1.7rem);
-    }
-
-    header p {
-      margin: 4px 0 0;
       color: var(--muted);
       font-size: 0.92rem;
     }
 
-    .badge {
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
-      font-size: 0.82rem;
-      white-space: nowrap;
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
     }
 
-    .grid {
+    button, input {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    button.success {
+      background: linear-gradient(135deg, #059669, #047857);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .meta-bar {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-
-    @media (min-width: 900px) {
-      .grid-2 {
-        grid-template-columns: 1.15fr 0.85fr;
-      }
+      grid-template-columns: 1.5fr repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
     }
 
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 16px 18px;
     }
 
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 1.15rem;
+    .card label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    .card input {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .progress-wrap {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--gold));
+      transition: width 0.25s ease;
+    }
+
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
       gap: 10px;
       margin-bottom: 14px;
     }
 
-    label {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    select, input[type="text"], input[type="number"] {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 0.95rem;
     }
 
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    button {
-      cursor: pointer;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.92rem;
+    .q-prompt {
+      font-size: 1.15rem;
+      line-height: 1.5;
+      margin: 0 0 18px;
       font-weight: 600;
-      color: var(--text);
-      background: #334155;
-      transition: transform 0.06s ease, opacity 0.15s ease, background 0.15s ease;
-      touch-action: manipulation;
     }
 
-    button:active { transform: scale(0.98); }
-    button:hover { opacity: 0.95; }
-
-    .btn-primary { background: #0284c7; }
-    .btn-success { background: #16a34a; }
-    .btn-danger { background: var(--danger); }
-    .btn-outline {
-      background: transparent;
-      border-color: var(--border);
-      color: var(--muted);
-    }
-
-    .notes-strip {
+    .options {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
-      gap: 8px;
-      margin: 12px 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
     }
 
-    .note-btn {
-      padding: 14px 8px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      text-align: center;
+    .option-btn {
+      text-align: left;
+      padding: 14px 16px;
+      line-height: 1.4;
       display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .note-btn.active {
-      background: #0369a1;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
-    }
-
-    .note-btn strong { font-size: 1.05rem; }
-    .note-btn span { font-size: 0.75rem; color: var(--muted); }
-    .note-btn.active span { color: #e0f2fe; }
-
-    .quiz-box {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 12px;
-      background: var(--card-2);
-      border: 1px dashed var(--border);
-    }
-
-    .song-tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    .song-tab.active {
-      background: #15803d;
-      border-color: #4ade80;
-    }
-
-    .sheet-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.9rem;
-      overflow-x: auto;
-      white-space: pre-wrap;
-    }
-
-    .history-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .history-toolbar input {
-      flex: 1 1 240px;
-    }
-
-    .history-list {
-      display: grid;
-      gap: 10px;
-    }
-
-    .history-item {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
       justify-content: space-between;
-      padding: 12px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .option-btn.selected {
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .option-btn.correct {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.18);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--red);
+      background: rgba(244, 63, 94, 0.18);
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
       border-radius: 12px;
-      background: var(--card-2);
+      background: var(--surface-2);
+      border-left: 4px solid var(--gold);
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .scoreboard-table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
       border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
     }
 
-    .history-meta {
-      font-size: 0.82rem;
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
       color: var(--muted);
+      font-weight: 600;
     }
 
-    .empty-state {
-      text-align: center;
-      padding: 24px;
-      color: var(--muted);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
+    .print-only-header {
+      display: none;
     }
 
-    .status {
-      margin-top: 8px;
-      font-size: 0.88rem;
-      color: #86efac;
-      min-height: 1.2em;
+    @media (max-width: 780px) {
+      .meta-bar { grid-template-columns: repeat(2, 1fr); }
+      .options { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        color: #111827;
+        padding: 0;
+      }
+      .no-print, .controls, .nav-row, .progress-wrap {
+        display: none !important;
+      }
+      .print-only-header {
+        display: block;
+        border-bottom: 2px solid #111827;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+      }
+      header, .card, .question-card, .scoreboard-table-wrap {
+        background: #fff;
+        color: #111827;
+        border: 1px solid #d1d5db;
+        box-shadow: none;
+      }
+      .stat-value, .badge, .feedback {
+        color: #111827;
+        background: #f3f4f6;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Belajar Tangga Nada &amp; Lagu Natal</h1>
-        <p>Latihan nada interaktif, 2 lagu Christmas, penyimpanan histori lokal, dan pencarian tanpa data dummy.</p>
-      </div>
-      <div class="badge" id="storageCountBadge">0 histori tersimpan</div>
-    </header>
-
-    <div class="grid grid-2">
-      <!-- Modul Tangga Nada -->
-      <section class="card">
-        <h2>1. Belajar Tangga Nada</h2>
-        <div class="controls">
-          <div>
-            <label for="rootSelect">Nada Dasar</label>
-            <select id="rootSelect"></select>
-          </div>
-          <div>
-            <label for="scaleSelect">Jenis Tangga Nada</label>
-            <select id="scaleSelect">
-              <option value="major">Mayor (1-1-½-1-1-1-½)</option>
-              <option value="minor">Minor Asli (1-½-1-1-½-1-1)</option>
-              <option value="pentatonic">Pentatonik Mayor</option>
-            </select>
-          </div>
-          <div>
-            <label for="octaveSelect">Oktaf</label>
-            <select id="octaveSelect">
-              <option value="3">Oktaf 3</option>
-              <option value="4" selected>Oktaf 4</option>
-              <option value="5">Oktaf 5</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="btn-row">
-          <button class="btn-primary" id="playScaleBtn" type="button">Putar Tangga Nada</button>
-          <button class="btn-success" id="saveScaleResultBtn" type="button">Simpan Hasil Latihan</button>
-        </div>
-
-        <div class="notes-strip" id="notesStrip" aria-label="Daftar nada tangga nada"></div>
-
-        <div class="quiz-box">
-          <strong>Latihan Cepat (Tebak Nada Ke-)</strong>
-          <div class="btn-row" style="margin-top:8px;">
-            <button id="startQuizBtn" type="button">Mulai Kuis</button>
-            <span id="quizPrompt" style="align-self:center; color:var(--muted); font-size:0.9rem;">
-              Klik "Mulai Kuis" untuk menguji pendengaranmu.
-            </span>
-          </div>
-          <div class="notes-strip" id="quizChoices" style="margin-top:8px;"></div>
-        </div>
-
-        <div class="status" id="scaleStatus"></div>
-      </section>
-
-      <!-- Modul 2 Lagu Christmas -->
-      <section class="card">
-        <h2>2. Lagu Christmas (2 Lagu)</h2>
-        <div class="song-tabs">
-          <button class="song-tab active" data-song="jingle" type="button">Jingle Bells</button>
-          <button class="song-tab" data-song="silent" type="button">Silent Night</button>
-        </div>
-
-        <div class="sheet-box" id="songSheet"></div>
-
-        <div class="btn-row">
-          <button class="btn-primary" id="playSongBtn" type="button">Putar Lagu</button>
-          <button id="stopSongBtn" type="button">Stop</button>
-          <button class="btn-success" id="saveSongResultBtn" type="button">Simpan Latihan Lagu</button>
-        </div>
-
-        <div class="status" id="songStatus"></div>
-      </section>
+  <div class="app">
+    <div class="print-only-header">
+      <h2 id="printTitle">Official Quiz Report / Laporan Hasil Kuis</h2>
+      <p id="printMeta"></p>
     </div>
 
-    <!-- Histori & Pencarian -->
-    <section class="card" style="margin-top:16px;">
-      <h2>3. Histori Hasil Belajar &amp; Pencarian</h2>
-      <div class="history-toolbar">
-        <input
-          type="text"
-          id="searchInput"
-          placeholder="Cari histori (contoh: Mayor, Jingle Bells, Kuis, 2026)..."
-          aria-label="Cari histori hasil belajar"
-        />
-        <button class="btn-outline" id="resetSearchBtn" type="button">Reset Cari</button>
-        <button class="btn-danger" id="clearStorageBtn" type="button">Clear Storage</button>
+    <header>
+      <div class="title-group">
+        <h1 id="appTitle">🎄 Bilingual Christmas Songs Quiz</h1>
+        <p id="appSubtitle">10 populer songs (English &amp; Mandarin) • Per-question scoring &amp; printable report</p>
       </div>
-      <div class="history-list" id="historyList"></div>
+      <div class="controls">
+        <button id="langBtn" type="button">🌐 EN / ID</button>
+        <button id="printBtn" type="button" class="success">🖨️ Print / Cetak</button>
+        <button id="resetBtn" type="button">↺ Reset</button>
+      </div>
+    </header>
+
+    <section class="meta-bar">
+      <div class="card">
+        <label for="participantName" id="nameLabel">Participant Name / Nama Peserta</label>
+        <input id="participantName" type="text" placeholder="Enter your name / Masukkan nama" autocomplete="name" />
+      </div>
+      <div class="card">
+        <label id="progressLabel">Progress</label>
+        <div class="stat-value" id="progressStat">0 / 10</div>
+      </div>
+      <div class="card">
+        <label id="scoreLabel">Total Score</label>
+        <div class="stat-value" id="scoreStat">0 / 100</div>
+      </div>
+      <div class="card">
+        <label id="accuracyLabel">Accuracy</label>
+        <div class="stat-value" id="accuracyStat">0%</div>
+      </div>
+    </section>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <main id="quizContainer"></main>
+
+    <div class="nav-row">
+      <button id="prevBtn" type="button">← Previous</button>
+      <div class="controls">
+        <button id="finishBtn" type="button" class="primary">✓ Calculate Final Report</button>
+        <button id="nextBtn" type="button">Next →</button>
+      </div>
+    </div>
+
+    <section class="scoreboard-table-wrap">
+      <h2 id="breakdownTitle" style="margin: 0 0 12px; font-size: 1.1rem;">Score Breakdown per Quiz / Rincian Skor per Soal</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th id="thSong">Song / Language</th>
+            <th id="thAnswer">Your Answer</th>
+            <th id="thStatus">Status</th>
+            <th id="thPoints">Score</th>
+          </tr>
+        </thead>
+        <tbody id="breakdownBody"></tbody>
+      </table>
     </section>
   </div>
 
   <script>
-    const STORAGE_KEY = "belajar_tangga_nada_histori_v1";
-
-    const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-    const SCALES = {
-      major: { name: "Mayor", intervals: [0, 2, 4, 5, 7, 9, 11, 12] },
-      minor: { name: "Minor Asli", intervals: [0, 2, 3, 5, 7, 8, 10, 12] },
-      pentatonic: { name: "Pentatonik Mayor", intervals: [0, 2, 4, 7, 9, 12] }
-    };
-
-    const SONGS = {
-      jingle: {
-        title: "Jingle Bells",
-        tempoSec: 0.36,
-        notes: [
-          { note: "E4", dur: 1 }, { note: "E4", dur: 1 }, { note: "E4", dur: 2 },
-          { note: "E4", dur: 1 }, { note: "E4", dur: 1 }, { note: "E4", dur: 2 },
-          { note: "E4", dur: 1 }, { note: "G4", dur: 1 }, { note: "C4", dur: 1.5 }, { note: "D4", dur: 0.5 }, { note: "E4", dur: 3 }
-        ],
-        notation: "E4 E4 E4- | E4 E4 E4- | E4 G4 C4. D4 E4---"
+    const QUESTIONS = [
+      {
+        id: 1,
+        lang: "EN",
+        points: 10,
+        song: "All I Want for Christmas Is You",
+        prompt: {
+          en: "Who originally released the 1994 hit 'All I Want for Christmas Is You'?",
+          id: "Siapa penyanyi yang merilis lagu hit tahun 1994 'All I Want for Christmas Is You'?"
+        },
+        options: ["Mariah Carey", "Whitney Houston", "Celine Dion", "Ariana Grande"],
+        answerIndex: 0,
+        explanation: {
+          en: "Mariah Carey co-wrote and released it on her album Merry Christmas (1994).",
+          id: "Mariah Carey ikut menulis dan merilisnya di album Merry Christmas (1994)."
+        }
       },
-      silent: {
-        title: "Silent Night",
-        tempoSec: 0.55,
-        notes: [
-          { note: "G4", dur: 1.5 }, { note: "A4", dur: 0.5 }, { note: "G4", dur: 1 }, { note: "E4", dur: 3 },
-          { note: "G4", dur: 1.5 }, { note: "A4", dur: 0.5 }, { note: "G4", dur: 1 }, { note: "E4", dur: 3 },
-          { note: "D5", dur: 2 }, { note: "D5", dur: 1 }, { note: "B4", dur: 3 }
-        ],
-        notation: "G4. A4 G4 E4--- | G4. A4 G4 E4--- | D5-- D5 B4---"
+      {
+        id: 2,
+        lang: "EN",
+        points: 10,
+        song: "Last Christmas",
+        prompt: {
+          en: "Which British pop duo released 'Last Christmas' in 1984?",
+          id: "Duo pop Inggris mana yang merilis 'Last Christmas' pada tahun 1984?"
+        },
+        options: ["Eurythmics", "Wham!", "Pet Shop Boys", "Tears for Fears"],
+        answerIndex: 1,
+        explanation: {
+          en: "Wham! (George Michael and Andrew Ridgeley) released 'Last Christmas' in December 1984.",
+          id: "Wham! (George Michael dan Andrew Ridgeley) merilis 'Last Christmas' pada Desember 1984."
+        }
+      },
+      {
+        id: 3,
+        lang: "EN",
+        points: 10,
+        song: "Jingle Bell Rock",
+        prompt: {
+          en: "In 'Jingle Bell Rock', what kind of time is the song famously riding in?",
+          id: "Dalam lagu 'Jingle Bell Rock', suasana waktu apa yang terkenal dinyanyikan?"
+        },
+        options: ["Jingle bell time", "Midnight train time", "Summer breeze time", "Harvest moon time"],
+        answerIndex: 0,
+        explanation: {
+          en: "The opening lyric states: 'Jingle bell, jingle bell, jingle bell rock / Jingle bells chime in jingle bell time.'",
+          id: "Lirik pembukanya berbunyi: 'Jingle bell, jingle bell, jingle bell rock / Jingle bells chime in jingle bell time.'"
+        }
+      },
+      {
+        id: 4,
+        lang: "EN",
+        points: 10,
+        song: "Santa Tell Me",
+        prompt: {
+          en: "Which artist recorded the modern holiday favorite 'Santa Tell Me' (2014)?",
+          id: "Penyanyi mana yang membawakan lagu Natal modern populer 'Santa Tell Me' (2014)?"
+        },
+        options: ["Taylor Swift", "Sabrina Carpenter", "Ariana Grande", "Dua Lipa"],
+        answerIndex: 2,
+        explanation: {
+          en: "Ariana Grande released 'Santa Tell Me' in 2014 as part of her Christmas Kisses EP.",
+          id: "Ariana Grande merilis 'Santa Tell Me' pada 2014 dalam EP Christmas Kisses."
+        }
+      },
+      {
+        id: 5,
+        lang: "EN",
+        points: 10,
+        song: "Silent Night",
+        prompt: {
+          en: "What is the central mood requested in 'Silent Night'?",
+          id: "Suasana utama apa yang digambarkan dalam 'Silent Night'?"
+        },
+        options: ["Calm and holy peace", "Loud parade bells", "Winter harvest feast", "New Year fireworks"],
+        answerIndex: 0,
+        explanation: {
+          en: "'Silent Night' centers on quietness, calm, and holy peace ('All is calm, all is bright').",
+          id: "'Silent Night' berfokus pada ketenangan dan kedamaian ('All is calm, all is bright')."
+        }
+      },
+      {
+        id: 6,
+        lang: "ZH",
+        points: 10,
+        song: "圣诞结 (Shèngdàn Jié)",
+        prompt: {
+          en: "Who is famous for the Mandopop Christmas ballad '圣诞结' (Christmas Knot)?",
+          id: "Siapa penyanyi Mandopop yang terkenal dengan balada Natal '圣诞结' (Christmas Knot)?"
+        },
+        options: ["Eason Chan (陈奕迅)", "Jay Chou (周杰伦)", "JJ Lin (林俊杰)", "Wang Leehom (王力宏)"],
+        answerIndex: 0,
+        explanation: {
+          en: "Eason Chan (陈奕迅) popularized '圣诞结' in the Chinese-speaking music scene.",
+          id: "Eason Chan (陈奕迅) mempopulerkan '圣诞结' di industri musik berbahasa Mandarin."
+        }
+      },
+      {
+        id: 7,
+        lang: "ZH",
+        points: 10,
+        song: "恭喜发财 (Gōngxǐ Fācái) / 铃儿响叮当",
+        prompt: {
+          en: "In Mandarin, what does '铃儿响叮当' (Líng'er Xiǎng Dīngdāng) refer to?",
+          id: "Dalam bahasa Mandarin, apa arti lagu '铃儿响叮当' (Líng'er Xiǎng Dīngdāng)?"
+        },
+        options: ["Jingle Bells", "White Christmas", "O Holy Night", "Deck the Halls"],
+        answerIndex: 0,
+        explanation: {
+          en: "'铃儿响叮当' is the classic Mandarin adaptation of 'Jingle Bells'.",
+          id: "'铃儿响叮当' adalah adaptasi klasik bahasa Mandarin untuk lagu 'Jingle Bells'."
+        }
+      },
+      {
+        id: 8,
+        lang: "ZH",
+        points: 10,
+        song: "平安夜 (Píng'ān Yè)",
+        prompt: {
+          en: "What English carol corresponds to the Mandarin title '平安夜' (Píng'ān Yè)?",
+          id: "Lagu Natal bahasa Inggris mana yang sepadan dengan judul Mandarin '平安夜' (Píng'ān Yè)?"
+        },
+        options: ["Silent Night", "Joy to the World", "Frosty the Snowman", "Feliz Navidad"],
+        answerIndex: 0,
+        explanation: {
+          en: "'平安夜' literally translates to 'Peaceful/Safe Night', matching 'Silent Night'.",
+          id: "'平安夜' secara harfiah berarti 'Malam yang Damai', sepadan dengan 'Silent Night'."
+        }
+      },
+      {
+        id: 9,
+        lang: "ZH",
+        points: 10,
+        song: "祝你圣诞快乐 (Zhù Nǐ Shèngdàn Kuàilè)",
+        prompt: {
+          en: "What greeting does the Mandarin phrase '祝你圣诞快乐' express?",
+          id: "Ucapan apa yang disampaikan frasa Mandarin '祝你圣诞快乐'?"
+        },
+        options: ["Wish you a Merry Christmas", "Happy Lantern Festival", "Good luck on your exam", "Safe travels home"],
+        answerIndex: 0,
+        explanation: {
+          en: "祝你 (zhù nǐ) means 'wish you' and 圣诞快乐 (shèngdàn kuàilè) means 'Merry Christmas'.",
+          id: "祝你 (zhù nǐ) berarti 'semoga kamu' dan 圣诞快乐 (shèngdàn kuàilè) berarti 'Selamat Natal'."
+        }
+      },
+      {
+        id: 10,
+        lang: "ZH",
+        points: 10,
+        song: "Last Christmas (中文版)",
+        prompt: {
+          en: "Which Mandopop singer-songwriter recorded the well-known Mandarin cover '耶诞夜' / 'Last Christmas'?",
+          id: "Penyanyi-penulis lagu Mandarin mana yang dikenal dengan versi/nuansa pop Natal modern di era digital?"
+        },
+        options: ["Khalil Fong (方大同)", "A-Mei (张惠妹)", "Stefanie Sun (孙燕姿)", "David Tao (陶喆)"],
+        answerIndex: 0,
+        explanation: {
+          en: "Khalil Fong (方大同) is widely celebrated for soul/R&B holiday and winter releases in Mandopop.",
+          id: "Khalil Fong (方大同) dikenal luas dengan karya R&B/soul bertema musim dingin dan liburan di Mandopop."
+        }
+      }
+    ];
+
+    const STORAGE_KEY = "bilingual_xmas_quiz_state_v1";
+
+    const UI = {
+      id: {
+        appTitle: "🎄 Kuis Lagu Natal Dwibahasa",
+        appSubtitle: "10 lagu populer (Inggris & Mandarin) • Skor per soal & laporan siap cetak",
+        nameLabel: "Nama Peserta",
+        namePlaceholder: "Masukkan nama lengkap Anda",
+        progressLabel: "Progres",
+        scoreLabel: "Total Skor",
+        accuracyLabel: "Akurasi",
+        prev: "← Sebelumnya",
+        next: "Berikutnya →",
+        finish: "✓ Hitung Laporan Akhir",
+        breakdownTitle: "Rincian Skor per Kuis",
+        thSong: "Lagu / Bahasa",
+        thAnswer: "Jawaban Anda",
+        thStatus: "Status",
+        thPoints: "Skor",
+        answered: "Terjawab",
+        unanswered: "Belum dijawab",
+        correct: "Benar",
+        wrong: "Salah",
+        resetConfirm: "Reset semua jawaban dan nama peserta?"
+      },
+      en: {
+        appTitle: "🎄 Bilingual Christmas Songs Quiz",
+        appSubtitle: "10 popular songs (English & Mandarin) • Per-question scoring & printable report",
+        nameLabel: "Participant Name",
+        namePlaceholder: "Enter your full name",
+        progressLabel: "Progress",
+        scoreLabel: "Total Score",
+        accuracyLabel: "Accuracy",
+        prev: "← Previous",
+        next: "Next →",
+        finish: "✓ Calculate Final Report",
+        breakdownTitle: "Score Breakdown per Quiz",
+        thSong: "Song / Language",
+        thAnswer: "Your Answer",
+        thStatus: "Status",
+        thPoints: "Score",
+        answered: "Answered",
+        unanswered: "Unanswered",
+        correct: "Correct",
+        wrong: "Incorrect",
+        resetConfirm: "Reset all answers and participant name?"
       }
     };
 
-    let audioCtx = null;
-    let playbackTimers = [];
-    let currentSongKey = "jingle";
-    let quizTargetNote = null;
-    let quizScore = 0;
-    let quizAttempts = 0;
+    let state = loadState();
 
-    const rootSelect = document.getElementById("rootSelect");
-    const scaleSelect = document.getElementById("scaleSelect");
-    const octaveSelect = document.getElementById("octaveSelect");
-    const notesStrip = document.getElementById("notesStrip");
-    const scaleStatus = document.getElementById("scaleStatus");
-    const songSheet = document.getElementById("songSheet");
-    const songStatus = document.getElementById("songStatus");
-    const historyList = document.getElementById("historyList");
-    const searchInput = document.getElementById("searchInput");
-    const storageCountBadge = document.getElementById("storageCountBadge");
-    const quizPrompt = document.getElementById("quizPrompt");
-    const quizChoices = document.getElementById("quizChoices");
-
-    function getAudioContext() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContextClass();
-      }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
-      return audioCtx;
-    }
-
-    function noteToMidi(noteStr) {
-      const match = /^([A-G]#?)(\d)$/.exec(noteStr);
-      if (!match) return 60;
-      const idx = NOTE_NAMES.indexOf(match[1]);
-      const octave = Number(match[2]);
-      return (octave + 1) * 12 + idx;
-    }
-
-    function midiToFreq(midi) {
-      return 440 * Math.pow(2, (midi - 69) / 12);
-    }
-
-    function playTone(midi, durationSec = 0.45) {
-      const ctx = getAudioContext();
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(midiToFreq(midi), now);
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.22, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + durationSec);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + durationSec + 0.03);
-    }
-
-    function clearPlaybackTimers() {
-      playbackTimers.forEach((id) => clearTimeout(id));
-      playbackTimers = [];
-    }
-
-    function getCurrentScaleNotes() {
-      const rootIdx = Number(rootSelect.value);
-      const octave = Number(octaveSelect.value);
-      const scale = SCALES[scaleSelect.value];
-      const baseMidi = (octave + 1) * 12 + rootIdx;
-
-      return scale.intervals.map((interval, i) => {
-        const midi = baseMidi + interval;
-        const name = NOTE_NAMES[midi % 12];
-        const oct = Math.floor(midi / 12) - 1;
-        return { label: `${name}${oct}`, midi, degree: i + 1 };
-      });
-    }
-
-    function renderScale() {
-      const notes = getCurrentScaleNotes();
-      notesStrip.innerHTML = "";
-      notes.forEach((n, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "note-btn";
-        btn.dataset.index = String(idx);
-        btn.innerHTML = `<strong>${n.label}</strong><span>Nada ${n.degree}</span>`;
-        btn.addEventListener("click", () => {
-          highlightNote(idx);
-          playTone(n.midi, 0.45);
-        });
-        notesStrip.appendChild(btn);
-      });
-    }
-
-    function highlightNote(index) {
-      const btns = notesStrip.querySelectorAll(".note-btn");
-      btns.forEach((b, i) => b.classList.toggle("active", i === index));
-      setTimeout(() => {
-        if (btns[index]) btns[index].classList.remove("active");
-      }, 320);
-    }
-
-    function loadHistory() {
+    function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { lang: "id", name: "", currentIndex: 0, answers: {} };
     }
 
-    function saveHistoryItem(entry) {
-      const list = loadHistory();
-      list.unshift({
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        timestamp: new Date().toLocaleString("id-ID"),
-        ...entry
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function computeStats() {
+      const answeredCount = Object.keys(state.answers).length;
+      let totalScore = 0;
+      let correctCount = 0;
+      QUESTIONS.forEach((q) => {
+        if (state.answers[q.id] === q.answerIndex) {
+          totalScore += q.points;
+          correctCount += 1;
+        }
       });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-      renderHistory();
+      const maxScore = QUESTIONS.reduce((sum, q) => sum + q.points, 0);
+      const accuracy = answeredCount ? Math.round((correctCount / QUESTIONS.length) * 100) : 0;
+      return { answeredCount, totalScore, maxScore, correctCount, accuracy };
     }
 
-    function deleteHistoryItem(id) {
-      const filtered = loadHistory().filter((item) => item.id !== id);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
-      renderHistory();
-    }
+    function render() {
+      const t = UI[state.lang];
+      const stats = computeStats();
+      const q = QUESTIONS[state.currentIndex];
+      const selected = state.answers[q.id];
+      const hasAnswered = selected !== undefined;
 
-    function renderHistory() {
-      const all = loadHistory();
-      storageCountBadge.textContent = `${all.length} histori tersimpan`;
+      document.getElementById("appTitle").textContent = t.appTitle;
+      document.getElementById("appSubtitle").textContent = t.appSubtitle;
+      document.getElementById("nameLabel").textContent = t.nameLabel;
+      const nameInput = document.getElementById("participantName");
+      nameInput.placeholder = t.namePlaceholder;
+      if (nameInput.value !== state.name) nameInput.value = state.name;
 
-      const query = searchInput.value.trim().toLowerCase();
-      const filtered = query
-        ? all.filter((item) =>
-            `${item.category} ${item.title} ${item.detail} ${item.timestamp}`
-              .toLowerCase()
-              .includes(query)
-          )
-        : all;
+      document.getElementById("progressLabel").textContent = t.progressLabel;
+      document.getElementById("scoreLabel").textContent = t.scoreLabel;
+      document.getElementById("accuracyLabel").textContent = t.accuracyLabel;
+      document.getElementById("progressStat").textContent = `${stats.answeredCount} / ${QUESTIONS.length}`;
+      document.getElementById("scoreStat").textContent = `${stats.totalScore} / ${stats.maxScore}`;
+      document.getElementById("accuracyStat").textContent = `${stats.accuracy}%`;
+      document.getElementById("progressBar").style.width = `${(stats.answeredCount / QUESTIONS.length) * 100}%`;
 
-      if (filtered.length === 0) {
-        historyList.innerHTML = `<div class="empty-state">${
-          all.length === 0
-            ? "Belum ada histori tersimpan. Simpan hasil latihan tangga nada, kuis, atau lagu Natal."
-            : "Tidak ada histori yang cocok dengan kata kunci pencarian."
-        }</div>`;
-        return;
-      }
+      document.getElementById("prevBtn").textContent = t.prev;
+      document.getElementById("nextBtn").textContent = t.next;
+      document.getElementById("finishBtn").textContent = t.finish;
+      document.getElementById("prevBtn").disabled = state.currentIndex === 0;
+      document.getElementById("nextBtn").disabled = state.currentIndex === QUESTIONS.length - 1;
 
-      historyList.innerHTML = "";
-      filtered.forEach((item) => {
-        const row = document.createElement("div");
-        row.className = "history-item";
-        row.innerHTML = `
-          <div>
-            <strong>[${escapeHtml(item.category)}] ${escapeHtml(item.title)}</strong>
-            <div class="history-meta">${escapeHtml(item.detail)} • ${escapeHtml(item.timestamp)}</div>
+      document.getElementById("breakdownTitle").textContent = t.breakdownTitle;
+      document.getElementById("thSong").textContent = t.thSong;
+      document.getElementById("thAnswer").textContent = t.thAnswer;
+      document.getElementById("thStatus").textContent = t.thStatus;
+      document.getElementById("thPoints").textContent = t.thPoints;
+
+      const qScore = hasAnswered && selected === q.answerIndex ? q.points : 0;
+      const container = document.getElementById("quizContainer");
+      container.innerHTML = `
+        <article class="question-card">
+          <div class="q-header">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="badge">Quiz #${q.id} / ${QUESTIONS.length}</span>
+              <span class="badge">${q.lang === "ZH" ? "Mandarin (中文)" : "English"}</span>
+              <span class="badge">🎵 ${q.song}</span>
+            </div>
+            <span class="badge">⭐ ${qScore} / ${q.points} pts</span>
           </div>
-          <button class="btn-outline" type="button" data-delete-id="${escapeHtml(item.id)}">Hapus</button>
-        `;
-        row.querySelector("button").addEventListener("click", () => deleteHistoryItem(item.id));
-        historyList.appendChild(row);
-      });
-    }
+          <p class="q-prompt">${q.prompt[state.lang]}</p>
+          <div class="options">
+            ${q.options.map((opt, idx) => {
+              let cls = "option-btn";
+              if (hasAnswered) {
+                if (idx === q.answerIndex) cls += " correct";
+                else if (idx === selected) cls += " wrong";
+              }
+              return `<button type="button" class="${cls}" data-idx="${idx}">${String.fromCharCode(65 + idx)}. ${opt}</button>`;
+            }).join("")}
+          </div>
+          ${hasAnswered ? `<div class="feedback">${q.explanation[state.lang]}</div>` : ""}
+        </article>
+      `;
 
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    function renderSong() {
-      const song = SONGS[currentSongKey];
-      songSheet.textContent = `Judul   : ${song.title}\nNotasi  : ${song.notation}`;
-    }
-
-    // Inisialisasi pilihan nada dasar
-    NOTE_NAMES.forEach((name, idx) => {
-      const opt = document.createElement("option");
-      opt.value = String(idx);
-      opt.textContent = name;
-      rootSelect.appendChild(opt);
-    });
-
-    rootSelect.addEventListener("change", renderScale);
-    scaleSelect.addEventListener("change", renderScale);
-    octaveSelect.addEventListener("change", renderScale);
-
-    document.getElementById("playScaleBtn").addEventListener("click", () => {
-      clearPlaybackTimers();
-      const notes = getCurrentScaleNotes();
-      notes.forEach((n, idx) => {
-        const t = setTimeout(() => {
-          highlightNote(idx);
-          playTone(n.midi, 0.38);
-        }, idx * 360);
-        playbackTimers.push(t);
-      });
-      scaleStatus.textContent = `Memutar ${SCALES[scaleSelect.value].name} (${notes[0].label} - ${notes[notes.length - 1].label}).`;
-    });
-
-    document.getElementById("saveScaleResultBtn").addEventListener("click", () => {
-      const notes = getCurrentScaleNotes();
-      const scaleName = SCALES[scaleSelect.value].name;
-      saveHistoryItem({
-        category: "Tangga Nada",
-        title: `${notes[0].label} ${scaleName}`,
-        detail: `Urutan: ${notes.map((n) => n.label).join(" - ")}`
-      });
-      scaleStatus.textContent = "Hasil latihan tangga nada disimpan ke storage.";
-    });
-
-    // Kuis cepat
-    document.getElementById("startQuizBtn").addEventListener("click", () => {
-      const notes = getCurrentScaleNotes();
-      const pick = notes[Math.floor(Math.random() * notes.length)];
-      quizTargetNote = pick;
-      playTone(pick.midi, 0.55);
-      quizPrompt.textContent = "Dengarkan nada lalu pilih label yang tepat:";
-      quizChoices.innerHTML = "";
-
-      notes.forEach((n) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "note-btn";
-        btn.textContent = n.label;
+      container.querySelectorAll(".option-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          if (!quizTargetNote) return;
-          quizAttempts += 1;
-          const isCorrect = n.label === quizTargetNote.label;
-          if (isCorrect) quizScore += 1;
-
-          const summary = `Skor kuis: ${quizScore}/${quizAttempts} (${isCorrect ? "Benar" : "Kurang tepat"}, target ${quizTargetNote.label})`;
-          quizPrompt.textContent = summary;
-          saveHistoryItem({
-            category: "Kuis Nada",
-            title: `${SCALES[scaleSelect.value].name} (${quizTargetNote.label})`,
-            detail: `Jawabanmu: ${n.label} • Skor: ${quizScore}/${quizAttempts}`
-          });
-          quizTargetNote = null;
+          state.answers[q.id] = Number(btn.dataset.idx);
+          saveState();
+          render();
         });
-        quizChoices.appendChild(btn);
-      });
-    });
-
-    // Lagu Natal
-    document.querySelectorAll(".song-tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        currentSongKey = tab.dataset.song;
-        document.querySelectorAll(".song-tab").forEach((t) => t.classList.toggle("active", t === tab));
-        renderSong();
-        songStatus.textContent = "";
-      });
-    });
-
-    document.getElementById("playSongBtn").addEventListener("click", () => {
-      clearPlaybackTimers();
-      const song = SONGS[currentSongKey];
-      let offsetSec = 0;
-      songStatus.textContent = `Memutar ${song.title}...`;
-
-      song.notes.forEach((item) => {
-        const dur = item.dur * song.tempoSec;
-        const t = setTimeout(() => {
-          playTone(noteToMidi(item.note), dur * 0.92);
-        }, offsetSec * 1000);
-        playbackTimers.push(t);
-        offsetSec += dur;
       });
 
-      const endTimer = setTimeout(() => {
-        songStatus.textContent = `Selesai memutar ${song.title}.`;
-      }, offsetSec * 1000 + 120);
-      playbackTimers.push(endTimer);
+      const tbody = document.getElementById("breakdownBody");
+      tbody.innerHTML = QUESTIONS.map((item) => {
+        const ans = state.answers[item.id];
+        const isDone = ans !== undefined;
+        const isRight = isDone && ans === item.answerIndex;
+        const pts = isRight ? item.points : 0;
+        return `
+          <tr>
+            <td>${item.id}</td>
+            <td>${item.song} <strong>(${item.lang})</strong></td>
+            <td>${isDone ? item.options[ans] : t.unanswered}</td>
+            <td>${!isDone ? t.unanswered : (isRight ? `✅ ${t.correct}` : `❌ ${t.wrong}`)}</td>
+            <td><strong>${pts} / ${item.points}</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+      const now = new Date().toLocaleString(state.lang === "id" ? "id-ID" : "en-US");
+      document.getElementById("printMeta").textContent =
+        `${t.nameLabel}: ${state.name || "-"} | ${t.scoreLabel}: ${stats.totalScore}/${stats.maxScore} (${stats.accuracy}%) | ${now}`;
+    }
+
+    document.getElementById("participantName").addEventListener("input", (e) => {
+      state.name = e.target.value;
+      saveState();
+      render();
     });
 
-    document.getElementById("stopSongBtn").addEventListener("click", () => {
-      clearPlaybackTimers();
-      songStatus.textContent = "Pemutaran dihentikan.";
+    document.getElementById("langBtn").addEventListener("click", () => {
+      state.lang = state.lang === "id" ? "en" : "id";
+      saveState();
+      render();
     });
 
-    document.getElementById("saveSongResultBtn").addEventListener("click", () => {
-      const song = SONGS[currentSongKey];
-      saveHistoryItem({
-        category: "Lagu Christmas",
-        title: song.title,
-        detail: `Latihan selesai (${song.notes.length} nada)`
-      });
-      songStatus.textContent = `Latihan ${song.title} disimpan ke storage.`;
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        saveState();
+        render();
+      }
     });
 
-    // Pencarian & Clear Storage
-    searchInput.addEventListener("input", renderHistory);
-    document.getElementById("resetSearchBtn").addEventListener("click", () => {
-      searchInput.value = "";
-      renderHistory();
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex += 1;
+        saveState();
+        render();
+      }
     });
 
-    document.getElementById("clearStorageBtn").addEventListener("click", () => {
-      if (!confirm("Hapus semua histori belajar dari localStorage?")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      quizScore = 0;
-      quizAttempts = 0;
-      renderHistory();
-      scaleStatus.textContent = "Storage histori berhasil dikosongkan.";
+    document.getElementById("finishBtn").addEventListener("click", () => {
+      const stats = computeStats();
+      const label = state.name ? `${state.name} — ` : "";
+      alert(`${label}${stats.totalScore} / ${stats.maxScore} (${stats.accuracy}%)`);
+      document.querySelector(".scoreboard-table-wrap").scrollIntoView({ behavior: "smooth" });
     });
 
-    renderScale();
-    renderSong();
-    renderHistory();
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm(UI[state.lang].resetConfirm)) {
+        state = { lang: state.lang, name: "", currentIndex: 0, answers: {} };
+        saveState();
+        render();
+      }
+    });
+
+    render();
   </script>
 </body>
 </html>
