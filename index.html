@@ -12,11 +12,10 @@
       --text: #f8fafc;
       --muted: #b7c9c2;
       --crimson: #c81e3a;
-      --pine: #14532d;
       --gold: #eab308;
       --green: #10b981;
       --red: #f43f5e;
-      --border: rgba(234, 179, 8, 0.24);
+      --border: rgba(234, 179, 8, 0.26);
       --radius: 18px;
     }
 
@@ -84,7 +83,7 @@
       color: var(--text);
       padding: 10px 14px;
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.14s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
 
     button:hover:not(:disabled) {
@@ -93,7 +92,7 @@
     }
 
     button:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
@@ -138,6 +137,12 @@
       padding: 10px 12px;
       background: var(--surface-2);
       color: var(--text);
+    }
+
+    .name-gate-note {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #fde047;
     }
 
     .stat-value {
@@ -236,7 +241,6 @@
       margin-bottom: 22px;
     }
 
-    /* Area hasil yang dicetak saja */
     .result-sheet {
       background: linear-gradient(160deg, rgba(18, 38, 31, 0.98), rgba(11, 25, 20, 0.98));
       border: 2px solid var(--gold);
@@ -309,12 +313,18 @@
       font-weight: 600;
     }
 
+    .empty-result {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
     @media (max-width: 780px) {
       .meta-bar, .result-summary-grid { grid-template-columns: repeat(2, 1fr); }
       .options { grid-template-columns: 1fr; }
     }
 
-    /* Cetak HANYA blok #resultSheet */
     @media print {
       body * {
         visibility: hidden !important;
@@ -367,19 +377,20 @@
     <header>
       <div class="title-group">
         <h1 id="appTitle">🎄 Bilingual Christmas Songs Quiz</h1>
-        <p id="appSubtitle">10 popular songs (English & Mandarin)</p>
+        <p id="appSubtitle">10 lagu populer (Inggris & Mandarin)</p>
       </div>
       <div class="controls">
         <button id="langBtn" type="button">🌐 EN / ID</button>
-        <button id="printResultBtn" type="button" class="gold">🖨️ Print Results Only</button>
+        <button id="printResultBtn" type="button" class="gold" disabled>Cetak</button>
         <button id="resetBtn" type="button">↺ Reset</button>
       </div>
     </header>
 
     <section class="meta-bar">
       <div class="card">
-        <label for="participantName" id="nameLabel">Nama Peserta / Participant Name</label>
-        <input id="participantName" type="text" autocomplete="name" />
+        <label for="participantName" id="nameLabel">Nama Peserta (Wajib)</label>
+        <input id="participantName" type="text" autocomplete="name" required />
+        <div class="name-gate-note" id="nameGateNote"></div>
       </div>
       <div class="card">
         <label id="progressLabel">Progres</label>
@@ -412,7 +423,7 @@
     <section class="result-sheet" id="resultSheet" aria-live="polite">
       <div class="result-banner">
         <div>
-          <h2 id="sheetTitle">✨ Christmas Quiz Result Certificate / Hasil Kuis Natal</h2>
+          <h2 id="sheetTitle">✨ Rekap Hasil Kuis Lagu Natal</h2>
           <div id="sheetSubtitle" style="color: var(--muted); font-size: 0.9rem;"></div>
         </div>
         <div id="sheetTimestamp" class="badge"></div>
@@ -451,6 +462,7 @@
           <tbody id="breakdownBody"></tbody>
         </table>
       </div>
+      <div id="emptyResultNote" class="empty-result" style="display:none;"></div>
     </section>
   </div>
 
@@ -468,15 +480,17 @@
       { id: 10, lang: "ZH", points: 10, song: "冬日情歌 / 耶诞夜", prompt: { en: "Which Mandopop artist is widely celebrated for soul/R&B winter & holiday works?", id: "Artis Mandopop mana yang dikenal luas dengan karya R&B/soul musim dingin & liburan?" }, options: ["Khalil Fong (方大同)", "A-Mei (张惠妹)", "Stefanie Sun (孙燕姿)", "David Tao (陶喆)"], answerIndex: 0, explanation: { en: "Khalil Fong (方大同) is known for soulful winter releases.", id: "Khalil Fong (方大同) dikenal dengan rilisan bernuansa soul musim dingin." } }
     ];
 
-    const STORAGE_KEY = "bilingual_xmas_quiz_print_only_v1";
+    const STORAGE_KEY = "bilingual_xmas_quiz_gated_print_v1";
 
     const UI = {
       id: {
         appTitle: "🎄 Kuis Lagu Natal Dwibahasa",
-        appSubtitle: "10 lagu populer (Inggris & Mandarin) • Cetak khusus hasil yang didapatkan",
-        printBtn: "🖨️ Cetak Hasil Saja",
-        nameLabel: "Nama Peserta",
+        appSubtitle: "10 lagu populer (Inggris & Mandarin) • Wajib nama sebelum menjawab",
+        printBtn: "Cetak khusus hasil yang didapatkan",
+        nameLabel: "Nama Peserta (Wajib)",
         namePlaceholder: "Masukkan nama lengkap Anda",
+        nameGateRequired: "Isi nama terlebih dahulu untuk membuka opsi jawaban.",
+        nameGateReady: "Nama terverifikasi. Silakan jawab soal.",
         progressLabel: "Progres",
         scoreLabel: "Total Skor",
         accuracyLabel: "Akurasi",
@@ -484,7 +498,7 @@
         next: "Berikutnya →",
         finish: "✓ Fokus ke Hasil Akhir",
         sheetTitle: "✨ Rekap Hasil Kuis Lagu Natal",
-        sheetSubtitle: "Dokumen resmi hasil yang diperoleh (tanpa soal/opsi)",
+        sheetSubtitle: "Hanya soal yang sudah dijawab yang ditampilkan dan dicetak",
         sumNameLbl: "Peserta",
         sumScoreLbl: "Skor Diperoleh",
         sumAccLbl: "Akurasi",
@@ -493,18 +507,19 @@
         thAnswer: "Jawaban",
         thStatus: "Status",
         thPoints: "Skor",
-        unanswered: "Belum dijawab",
         correct: "Benar",
         wrong: "Salah",
-        resetConfirm: "Reset semua jawaban dan nama peserta?",
-        needNameAlert: "Silakan isi nama peserta sebelum mencetak hasil."
+        emptyResult: "Belum ada soal yang dijawab. Isi nama dan jawab minimal 1 soal untuk mengaktifkan cetak hasil.",
+        resetConfirm: "Reset semua jawaban dan nama peserta?"
       },
       en: {
         appTitle: "🎄 Bilingual Christmas Songs Quiz",
-        appSubtitle: "10 popular songs (English & Mandarin) • Print results-only Christmas report",
-        printBtn: "🖨️ Print Results Only",
-        nameLabel: "Participant Name",
+        appSubtitle: "10 popular songs (English & Mandarin) • Name required before answering",
+        printBtn: "Cetak khusus hasil yang didapatkan",
+        nameLabel: "Participant Name (Required)",
         namePlaceholder: "Enter your full name",
+        nameGateRequired: "Enter your name first to unlock answer choices.",
+        nameGateReady: "Name verified. You can answer the questions.",
         progressLabel: "Progress",
         scoreLabel: "Total Score",
         accuracyLabel: "Accuracy",
@@ -512,7 +527,7 @@
         next: "Next →",
         finish: "✓ Focus Final Result",
         sheetTitle: "✨ Christmas Quiz Result Certificate",
-        sheetSubtitle: "Official earned results sheet (questions & options omitted)",
+        sheetSubtitle: "Only answered questions are shown and printed",
         sumNameLbl: "Participant",
         sumScoreLbl: "Earned Score",
         sumAccLbl: "Accuracy",
@@ -521,11 +536,10 @@
         thAnswer: "Answer",
         thStatus: "Status",
         thPoints: "Score",
-        unanswered: "Unanswered",
         correct: "Correct",
         wrong: "Incorrect",
-        resetConfirm: "Reset all answers and participant name?",
-        needNameAlert: "Please enter the participant name before printing."
+        emptyResult: "No questions answered yet. Enter a name and answer at least 1 question to enable printing.",
+        resetConfirm: "Reset all answers and participant name?"
       }
     };
 
@@ -546,39 +560,50 @@
     }
 
     function computeStats() {
-      const answeredCount = Object.keys(state.answers).length;
+      const answeredQuestions = QUESTIONS.filter((q) => state.answers[q.id] !== undefined);
+      const answeredCount = answeredQuestions.length;
       let totalScore = 0;
       let correctCount = 0;
-      QUESTIONS.forEach((q) => {
+      answeredQuestions.forEach((q) => {
         if (state.answers[q.id] === q.answerIndex) {
           totalScore += q.points;
           correctCount += 1;
         }
       });
       const maxScore = QUESTIONS.reduce((sum, q) => sum + q.points, 0);
-      const accuracy = Math.round((correctCount / QUESTIONS.length) * 100);
-      let rank = state.lang === "id" ? "Perlu Latihan" : "Needs Practice";
-      if (accuracy >= 90) rank = "🎄 Christmas Maestro";
-      else if (accuracy >= 70) rank = "⭐ Festive Pro";
-      else if (accuracy >= 50) rank = "🔔 Carol Explorer";
-      return { answeredCount, totalScore, maxScore, correctCount, accuracy, rank };
+      const accuracy = answeredCount ? Math.round((correctCount / answeredCount) * 100) : 0;
+      let rank = state.lang === "id" ? "Belum Ada Hasil" : "No Result Yet";
+      if (answeredCount > 0) {
+        if (accuracy >= 90) rank = "🎄 Christmas Maestro";
+        else if (accuracy >= 70) rank = "⭐ Festive Pro";
+        else if (accuracy >= 50) rank = "🔔 Carol Explorer";
+        else rank = state.lang === "id" ? "Perlu Latihan" : "Needs Practice";
+      }
+      return { answeredQuestions, answeredCount, totalScore, maxScore, correctCount, accuracy, rank };
     }
 
     function render() {
       const t = UI[state.lang];
       const stats = computeStats();
       const q = QUESTIONS[state.currentIndex];
+      const hasName = state.name.trim().length > 0;
       const selected = state.answers[q.id];
       const hasAnswered = selected !== undefined;
+      const canPrint = hasName && stats.answeredCount > 0;
 
       document.getElementById("appTitle").textContent = t.appTitle;
       document.getElementById("appSubtitle").textContent = t.appSubtitle;
-      document.getElementById("printResultBtn").textContent = t.printBtn;
       document.getElementById("nameLabel").textContent = t.nameLabel;
 
       const nameInput = document.getElementById("participantName");
       nameInput.placeholder = t.namePlaceholder;
       if (nameInput.value !== state.name) nameInput.value = state.name;
+
+      document.getElementById("nameGateNote").textContent = hasName ? t.nameGateReady : t.nameGateRequired;
+
+      const printBtn = document.getElementById("printResultBtn");
+      printBtn.textContent = t.printBtn;
+      printBtn.disabled = !canPrint;
 
       document.getElementById("progressLabel").textContent = t.progressLabel;
       document.getElementById("scoreLabel").textContent = t.scoreLabel;
@@ -614,7 +639,7 @@
                 if (idx === q.answerIndex) cls += " correct";
                 else if (idx === selected) cls += " wrong";
               }
-              return `<button type="button" class="${cls}" data-idx="${idx}">${String.fromCharCode(65 + idx)}. ${opt}</button>`;
+              return `<button type="button" class="${cls}" data-idx="${idx}" ${!hasName ? "disabled" : ""}>${String.fromCharCode(65 + idx)}. ${opt}</button>`;
             }).join("")}
           </div>
           ${hasAnswered ? `<div class="feedback">${q.explanation[state.lang]}</div>` : ""}
@@ -623,6 +648,10 @@
 
       container.querySelectorAll(".option-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (!state.name.trim()) {
+            document.getElementById("participantName").focus();
+            return;
+          }
           state.answers[q.id] = Number(btn.dataset.idx);
           saveState();
           render();
@@ -647,21 +676,30 @@
       document.getElementById("thStatus").textContent = t.thStatus;
       document.getElementById("thPoints").textContent = t.thPoints;
 
-      document.getElementById("breakdownBody").innerHTML = QUESTIONS.map((item) => {
-        const ans = state.answers[item.id];
-        const isDone = ans !== undefined;
-        const isRight = isDone && ans === item.answerIndex;
-        const pts = isRight ? item.points : 0;
-        return `
-          <tr>
-            <td>${item.id}</td>
-            <td>${item.song} <strong>(${item.lang})</strong></td>
-            <td>${isDone ? item.options[ans] : t.unanswered}</td>
-            <td>${!isDone ? t.unanswered : (isRight ? `✅ ${t.correct}` : `❌ ${t.wrong}`)}</td>
-            <td><strong>${pts} / ${item.points}</strong></td>
-          </tr>
-        `;
-      }).join("");
+      const tbody = document.getElementById("breakdownBody");
+      const emptyNote = document.getElementById("emptyResultNote");
+
+      if (stats.answeredQuestions.length === 0) {
+        tbody.innerHTML = "";
+        emptyNote.style.display = "block";
+        emptyNote.textContent = t.emptyResult;
+      } else {
+        emptyNote.style.display = "none";
+        tbody.innerHTML = stats.answeredQuestions.map((item) => {
+          const ans = state.answers[item.id];
+          const isRight = ans === item.answerIndex;
+          const pts = isRight ? item.points : 0;
+          return `
+            <tr>
+              <td>${item.id}</td>
+              <td>${item.song} <strong>(${item.lang})</strong></td>
+              <td>${item.options[ans]}</td>
+              <td>${isRight ? `✅ ${t.correct}` : `❌ ${t.wrong}`}</td>
+              <td><strong>${pts} / ${item.points}</strong></td>
+            </tr>
+          `;
+        }).join("");
+      }
     }
 
     document.getElementById("participantName").addEventListener("input", (e) => {
@@ -697,11 +735,8 @@
     });
 
     document.getElementById("printResultBtn").addEventListener("click", () => {
-      if (!state.name.trim()) {
-        alert(UI[state.lang].needNameAlert);
-        document.getElementById("participantName").focus();
-        return;
-      }
+      const stats = computeStats();
+      if (!state.name.trim() || stats.answeredCount === 0) return;
       window.print();
     });
 
