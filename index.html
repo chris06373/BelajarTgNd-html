@@ -35,7 +35,7 @@
     }
 
     .app {
-      max-width: 960px;
+      max-width: 1000px;
       margin: 0 auto;
     }
 
@@ -109,9 +109,22 @@
       font-weight: 700;
     }
 
+    button.emerald {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #052e16;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    button.danger-soft {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+    }
+
     .meta-bar {
       display: grid;
-      grid-template-columns: 1.5fr repeat(3, 1fr);
+      grid-template-columns: 1.6fr repeat(4, 1fr);
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -146,9 +159,10 @@
     }
 
     .stat-value {
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       font-weight: 700;
       color: var(--gold);
+      word-break: break-word;
     }
 
     .progress-wrap {
@@ -241,15 +255,37 @@
       margin-bottom: 22px;
     }
 
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    /* Modern Card Certificate / Print Sheet */
     .result-sheet {
-      background: linear-gradient(160deg, rgba(18, 38, 31, 0.98), rgba(11, 25, 20, 0.98));
-      border: 2px solid var(--gold);
-      border-radius: var(--radius);
-      padding: 24px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 92% 10%, rgba(234, 179, 8, 0.22), transparent 36%),
+        radial-gradient(circle at 8% 92%, rgba(200, 30, 58, 0.24), transparent 42%),
+        linear-gradient(155deg, #132c23 0%, #0b1a14 55%, #16221c 100%);
+      border: 1.5px solid rgba(234, 179, 8, 0.65);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .result-sheet::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 17px;
+      border: 1px dashed rgba(234, 179, 8, 0.35);
+      pointer-events: none;
     }
 
     .result-banner {
+      position: relative;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -257,16 +293,24 @@
       gap: 14px;
       padding-bottom: 16px;
       margin-bottom: 18px;
-      border-bottom: 1px dashed rgba(234, 179, 8, 0.45);
+      border-bottom: 1px solid rgba(234, 179, 8, 0.32);
     }
 
     .result-banner h2 {
       margin: 0 0 6px;
-      font-size: 1.3rem;
+      font-size: 1.42rem;
       color: #fde047;
     }
 
+    .card-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
     .result-summary-grid {
+      position: relative;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
@@ -274,10 +318,10 @@
     }
 
     .summary-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
+      background: rgba(8, 19, 15, 0.78);
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      border-radius: 14px;
+      padding: 13px 15px;
     }
 
     .summary-box span {
@@ -293,18 +337,19 @@
     }
 
     .table-wrap {
+      position: relative;
       overflow-x: auto;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
     th, td {
       padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(234, 179, 8, 0.18);
       text-align: left;
     }
 
@@ -318,6 +363,100 @@
       padding: 20px;
       color: var(--muted);
       font-size: 0.94rem;
+    }
+
+    .history-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+
+    .history-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .history-head h3 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: #fde047;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .history-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid rgba(234, 179, 8, 0.22);
+    }
+
+    .history-item.active {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.35);
+    }
+
+    .history-main strong {
+      display: block;
+      font-size: 0.98rem;
+    }
+
+    .history-main small {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .history-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 9px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #0f291e;
+      color: #fef08a;
+      border: 1px solid var(--gold);
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+      font-size: 0.9rem;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .meta-bar { grid-template-columns: repeat(2, 1fr); }
     }
 
     @media (max-width: 780px) {
@@ -343,14 +482,18 @@
 
       #resultSheet {
         position: fixed;
-        inset: 0;
+        inset: 14px;
         margin: 0;
-        border-radius: 0;
-        border: 3px solid #991b1b;
+        border-radius: 20px;
+        border: 2.5px solid #991b1b;
         background: #fffdf7 !important;
         color: #111827 !important;
         box-shadow: none !important;
-        padding: 28px;
+        padding: 26px;
+      }
+
+      #resultSheet::before {
+        border-color: #ca8a04;
       }
 
       .result-banner {
@@ -363,6 +506,7 @@
       }
 
       .summary-box,
+      .badge,
       th,
       td {
         background: #ffffff !important;
@@ -381,8 +525,9 @@
       </div>
       <div class="controls">
         <button id="langBtn" type="button">🌐 EN / ID</button>
-        <button id="printResultBtn" type="button" class="gold" disabled>Cetak</button>
-        <button id="resetBtn" type="button">↺ Reset</button>
+        <button id="saveJpgBtn" type="button" class="emerald" disabled>🖼️ Simpan JPG</button>
+        <button id="printResultBtn" type="button" class="gold" disabled>📄 Cetak / PDF</button>
+        <button id="resetBtn" type="button" class="danger-soft">↺ Reset</button>
       </div>
     </header>
 
@@ -391,6 +536,10 @@
         <label for="participantName" id="nameLabel">Nama Peserta (Wajib)</label>
         <input id="participantName" type="text" autocomplete="name" required />
         <div class="name-gate-note" id="nameGateNote"></div>
+      </div>
+      <div class="card">
+        <label id="ipLabel">IP Address</label>
+        <div class="stat-value" id="ipStat" style="font-size:1rem;">Mendeteksi...</div>
       </div>
       <div class="card">
         <label id="progressLabel">Progres</label>
@@ -415,56 +564,79 @@
     <div class="nav-row">
       <button id="prevBtn" type="button">← Sebelumnya</button>
       <div class="controls">
+        <button id="saveAttemptBtn" type="button" class="emerald" disabled>💾 Simpan ke Histori</button>
         <button id="finishBtn" type="button" class="primary">✓ Fokus ke Hasil Akhir</button>
         <button id="nextBtn" type="button">Berikutnya →</button>
       </div>
     </div>
 
-    <section class="result-sheet" id="resultSheet" aria-live="polite">
-      <div class="result-banner">
-        <div>
-          <h2 id="sheetTitle">✨ Rekap Hasil Kuis Lagu Natal</h2>
-          <div id="sheetSubtitle" style="color: var(--muted); font-size: 0.9rem;"></div>
+    <div class="panel-grid">
+      <section class="result-sheet" id="resultSheet" aria-live="polite">
+        <div class="result-banner">
+          <div>
+            <h2 id="sheetTitle">✨ Rekap Hasil Kuis Lagu Natal</h2>
+            <div id="sheetSubtitle" style="color: var(--muted); font-size: 0.9rem;"></div>
+            <div class="card-meta-pills">
+              <span class="badge" id="cardIpBadge">IP: -</span>
+              <span class="badge" id="cardRankBadge">Tier: -</span>
+              <span class="badge" id="cardAttemptBadge">Attempt: #1</span>
+            </div>
+          </div>
+          <div id="sheetTimestamp" class="badge"></div>
         </div>
-        <div id="sheetTimestamp" class="badge"></div>
-      </div>
 
-      <div class="result-summary-grid">
-        <div class="summary-box">
-          <span id="sumNameLbl">Peserta</span>
-          <strong id="sumNameVal">-</strong>
+        <div class="result-summary-grid">
+          <div class="summary-box">
+            <span id="sumNameLbl">Peserta</span>
+            <strong id="sumNameVal">-</strong>
+          </div>
+          <div class="summary-box">
+            <span id="sumScoreLbl">Skor Diperoleh</span>
+            <strong id="sumScoreVal">0 / 100</strong>
+          </div>
+          <div class="summary-box">
+            <span id="sumAccLbl">Akurasi</span>
+            <strong id="sumAccVal">0%</strong>
+          </div>
+          <div class="summary-box">
+            <span id="sumRankLbl">Predikat</span>
+            <strong id="sumRankVal">-</strong>
+          </div>
         </div>
-        <div class="summary-box">
-          <span id="sumScoreLbl">Skor Diperoleh</span>
-          <strong id="sumScoreVal">0 / 100</strong>
-        </div>
-        <div class="summary-box">
-          <span id="sumAccLbl">Akurasi</span>
-          <strong id="sumAccVal">0%</strong>
-        </div>
-        <div class="summary-box">
-          <span id="sumRankLbl">Predikat</span>
-          <strong id="sumRankVal">-</strong>
-        </div>
-      </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th id="thSong">Lagu / Bahasa</th>
-              <th id="thAnswer">Jawaban</th>
-              <th id="thStatus">Status</th>
-              <th id="thPoints">Skor</th>
-            </tr>
-          </thead>
-          <tbody id="breakdownBody"></tbody>
-        </table>
-      </div>
-      <div id="emptyResultNote" class="empty-result" style="display:none;"></div>
-    </section>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th id="thSong">Lagu / Bahasa</th>
+                <th id="thAnswer">Jawaban</th>
+                <th id="thStatus">Status</th>
+                <th id="thPoints">Skor</th>
+              </tr>
+            </thead>
+            <tbody id="breakdownBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyResultNote" class="empty-result" style="display:none;"></div>
+      </section>
+
+      <section class="history-card" id="historySection">
+        <div class="history-head">
+          <div>
+            <h3 id="historyTitle">🕒 Histori Pengerjaan (IP + Nama)</h3>
+            <div id="historySubtitle" style="color: var(--muted); font-size: 0.86rem;"></div>
+          </div>
+          <div class="controls">
+            <button id="clearCurrentIdentityHistoryBtn" type="button" class="btn-sm danger-soft">Hapus Histori Identitas Ini</button>
+          </div>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+    </div>
   </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     const QUESTIONS = [
@@ -480,17 +652,21 @@
       { id: 10, lang: "ZH", points: 10, song: "冬日情歌 / 耶诞夜", prompt: { en: "Which Mandopop artist is widely celebrated for soul/R&B winter & holiday works?", id: "Artis Mandopop mana yang dikenal luas dengan karya R&B/soul musim dingin & liburan?" }, options: ["Khalil Fong (方大同)", "A-Mei (张惠妹)", "Stefanie Sun (孙燕姿)", "David Tao (陶喆)"], answerIndex: 0, explanation: { en: "Khalil Fong (方大同) is known for soulful winter releases.", id: "Khalil Fong (方大同) dikenal dengan rilisan bernuansa soul musim dingin." } }
     ];
 
-    const STORAGE_KEY = "bilingual_xmas_quiz_gated_print_v1";
+    const STATE_KEY = "bilingual_xmas_quiz_state_v2";
+    const HISTORY_KEY = "bilingual_xmas_quiz_history_ip_name_v1";
 
     const UI = {
       id: {
         appTitle: "🎄 Kuis Lagu Natal Dwibahasa",
-        appSubtitle: "10 lagu populer (Inggris & Mandarin) • Wajib nama sebelum menjawab",
-        printBtn: "Cetak",
+        appSubtitle: "10 lagu populer (Inggris & Mandarin) • Histori per IP & Nama • Card JPG/PDF",
+        printBtn: "📄 Cetak / PDF",
+        saveJpgBtn: "🖼️ Simpan JPG",
+        saveAttemptBtn: "💾 Simpan ke Histori",
         nameLabel: "Nama Peserta (Wajib)",
+        ipLabel: "IP Address",
         namePlaceholder: "Masukkan nama lengkap Anda",
         nameGateRequired: "Isi nama terlebih dahulu untuk membuka opsi jawaban.",
-        nameGateReady: "Nama terverifikasi. Silakan jawab soal.",
+        nameGateReady: "Nama terverifikasi. Jawaban otomatis tercatat ke histori IP + Nama.",
         progressLabel: "Progres",
         scoreLabel: "Total Skor",
         accuracyLabel: "Akurasi",
@@ -498,7 +674,7 @@
         next: "Berikutnya →",
         finish: "✓ Fokus ke Hasil Akhir",
         sheetTitle: "✨ Rekap Hasil Kuis Lagu Natal",
-        sheetSubtitle: "Hanya soal yang sudah dijawab yang ditampilkan dan dicetak",
+        sheetSubtitle: "Card hasil siap cetak PDF atau unduh JPG",
         sumNameLbl: "Peserta",
         sumScoreLbl: "Skor Diperoleh",
         sumAccLbl: "Akurasi",
@@ -509,25 +685,37 @@
         thPoints: "Skor",
         correct: "Benar",
         wrong: "Salah",
-        emptyResult: "Belum ada soal yang dijawab. Isi nama dan jawab minimal 1 soal untuk mengaktifkan cetak hasil.",
-        resetConfirm: "Reset semua jawaban dan nama peserta?"
+        emptyResult: "Belum ada soal yang dijawab. Isi nama dan jawab minimal 1 soal untuk mengaktifkan cetak & simpan JPG.",
+        resetConfirm: "Reset sesi aktif DAN hapus histori pengerjaan untuk IP + Nama ini?",
+        clearIdentityConfirm: "Hapus semua histori pengerjaan untuk IP + Nama yang aktif?",
+        historyTitle: "🕒 Histori Pengerjaan (IP + Nama)",
+        historySubtitle: "Menampilkan riwayat sesuai kombinasi IP Address dan Nama peserta",
+        historyEmpty: "Belum ada histori tersimpan untuk IP & Nama ini.",
+        loadBtn: "Muat",
+        deleteBtn: "Hapus",
+        savedToast: "Tersimpan ke histori IP + Nama.",
+        resetToast: "Sesi & histori identitas ini telah direset.",
+        jpgToast: "Card hasil berhasil diunduh sebagai JPG."
       },
       en: {
         appTitle: "🎄 Bilingual Christmas Songs Quiz",
-        appSubtitle: "10 popular songs (English & Mandarin) • Name required before answering",
-        printBtn: "Cetak",
+        appSubtitle: "10 popular songs (English & Mandarin) • IP + Name History • JPG/PDF Card",
+        printBtn: "📄 Print / PDF",
+        saveJpgBtn: "🖼️ Save JPG",
+        saveAttemptBtn: "💾 Save to History",
         nameLabel: "Participant Name (Required)",
+        ipLabel: "IP Address",
         namePlaceholder: "Enter your full name",
         nameGateRequired: "Enter your name first to unlock answer choices.",
-        nameGateReady: "Name verified. You can answer the questions.",
+        nameGateReady: "Name verified. Answers are tracked by IP + Name history.",
         progressLabel: "Progress",
         scoreLabel: "Total Score",
         accuracyLabel: "Accuracy",
         prev: "← Previous",
         next: "Next →",
         finish: "✓ Focus Final Result",
-        sheetTitle: "✨ Christmas Quiz Result Certificate",
-        sheetSubtitle: "Only answered questions are shown and printed",
+        sheetTitle: "✨ Christmas Quiz Result Card",
+        sheetSubtitle: "Modern certificate card ready for PDF print or JPG download",
         sumNameLbl: "Participant",
         sumScoreLbl: "Earned Score",
         sumAccLbl: "Accuracy",
@@ -538,34 +726,104 @@
         thPoints: "Score",
         correct: "Correct",
         wrong: "Incorrect",
-        emptyResult: "No questions answered yet. Enter a name and answer at least 1 question to enable printing.",
-        resetConfirm: "Reset all answers and participant name?"
+        emptyResult: "No questions answered yet. Enter a name and answer at least 1 question to enable print & JPG export.",
+        resetConfirm: "Reset active session AND delete history for this IP + Name?",
+        clearIdentityConfirm: "Delete all history entries for the active IP + Name?",
+        historyTitle: "🕒 Attempt History (IP + Name)",
+        historySubtitle: "Filtered by matching IP Address and Participant Name",
+        historyEmpty: "No history entries found for this IP & Name.",
+        loadBtn: "Load",
+        deleteBtn: "Delete",
+        savedToast: "Saved to IP + Name history.",
+        resetToast: "Active session & identity history reset.",
+        jpgToast: "Result card downloaded as JPG."
       }
     };
 
     let state = loadState();
+    let historyStore = loadHistory();
+    let activeHistoryId = null;
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        const raw = localStorage.getItem(STATE_KEY);
+        if (raw) {
+          return {
+            lang: "id",
+            name: "",
+            ip: "LOCAL-DEVICE",
+            currentIndex: 0,
+            answers: {},
+            ...JSON.parse(raw)
+          };
+        }
       } catch (_) {}
-      return { lang: "id", name: "", currentIndex: 0, answers: {} };
+      return { lang: "id", name: "", ip: "LOCAL-DEVICE", currentIndex: 0, answers: {} };
     }
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STATE_KEY, JSON.stringify(state));
       } catch (_) {}
     }
 
-    function computeStats() {
-      const answeredQuestions = QUESTIONS.filter((q) => state.answers[q.id] !== undefined);
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (_) {}
+      return [];
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(historyStore));
+      } catch (_) {}
+    }
+
+    function normalizeIdentity(ip, name) {
+      return `${(ip || "LOCAL-DEVICE").trim().toLowerCase()}|${(name || "").trim().toLowerCase().replace(/\s+/g, " ")}`;
+    }
+
+    async function detectIpAddress() {
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch("https://api.ipify.org?format=json", { signal: controller.signal });
+        clearTimeout(timeout);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ip) {
+            state.ip = String(data.ip).trim();
+            saveState();
+            render();
+            return;
+          }
+        }
+      } catch (_) {}
+      if (!state.ip) state.ip = "LOCAL-DEVICE";
+      saveState();
+      render();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function computeStats(answersObj = state.answers) {
+      const answeredQuestions = QUESTIONS.filter((q) => answersObj[q.id] !== undefined);
       const answeredCount = answeredQuestions.length;
       let totalScore = 0;
       let correctCount = 0;
       answeredQuestions.forEach((q) => {
-        if (state.answers[q.id] === q.answerIndex) {
+        if (answersObj[q.id] === q.answerIndex) {
           totalScore += q.points;
           correctCount += 1;
         }
@@ -582,6 +840,230 @@
       return { answeredQuestions, answeredCount, totalScore, maxScore, correctCount, accuracy, rank };
     }
 
+    function getMatchingHistory() {
+      const cleanName = state.name.trim();
+      if (!cleanName) return [];
+      const key = normalizeIdentity(state.ip, cleanName);
+      return historyStore
+        .filter((item) => item.identityKey === key)
+        .sort((a, b) => b.timestamp - a.timestamp);
+    }
+
+    function upsertCurrentAttemptToHistory(forceNew = false) {
+      const cleanName = state.name.trim();
+      const stats = computeStats();
+      if (!cleanName || stats.answeredCount === 0) return null;
+
+      const identityKey = normalizeIdentity(state.ip, cleanName);
+      const existingIndex = !forceNew && activeHistoryId
+        ? historyStore.findIndex((h) => h.id === activeHistoryId && h.identityKey === identityKey)
+        : -1;
+
+      const record = {
+        id: existingIndex >= 0 ? historyStore[existingIndex].id : `att_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        identityKey,
+        ip: state.ip || "LOCAL-DEVICE",
+        name: cleanName,
+        lang: state.lang,
+        answers: { ...state.answers },
+        answeredCount: stats.answeredCount,
+        totalScore: stats.totalScore,
+        maxScore: stats.maxScore,
+        accuracy: stats.accuracy,
+        rank: stats.rank,
+        timestamp: Date.now()
+      };
+
+      if (existingIndex >= 0) {
+        historyStore[existingIndex] = record;
+      } else {
+        historyStore.unshift(record);
+      }
+
+      activeHistoryId = record.id;
+      saveHistory();
+      return record;
+    }
+
+    function exportCardAsJpg() {
+      const cleanName = state.name.trim();
+      const stats = computeStats();
+      if (!cleanName || stats.answeredCount === 0) return;
+
+      const canvas = document.createElement("canvas");
+      const W = 1200;
+      const rowHeight = 44;
+      const H = 430 + stats.answeredQuestions.length * rowHeight;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      // Background gradient
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#122c22");
+      bg.addColorStop(0.55, "#091611");
+      bg.addColorStop(1, "#1b1d18");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Decorative gold border
+      ctx.strokeStyle = "#eab308";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(26, 26, W - 52, H - 52);
+
+      ctx.setLineDash([10, 8]);
+      ctx.strokeStyle = "rgba(234, 179, 8, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(42, 42, W - 84, H - 84);
+      ctx.setLineDash([]);
+
+      // Title
+      ctx.fillStyle = "#fde047";
+      ctx.font = "700 38px system-ui, -apple-system, sans-serif";
+      ctx.fillText("🎄 Bilingual Christmas Songs Quiz", 76, 108);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "400 20px system-ui, -apple-system, sans-serif";
+      ctx.fillText(`IP: ${state.ip || "LOCAL-DEVICE"}   •   ${new Date().toLocaleString(state.lang === "id" ? "id-ID" : "en-US")}`, 76, 146);
+
+      // Summary boxes
+      const boxes = [
+        { label: state.lang === "id" ? "PESERTA" : "PARTICIPANT", val: cleanName },
+        { label: state.lang === "id" ? "SKOR" : "SCORE", val: `${stats.totalScore} / ${stats.maxScore}` },
+        { label: state.lang === "id" ? "AKURASI" : "ACCURACY", val: `${stats.accuracy}%` },
+        { label: state.lang === "id" ? "PREDIKAT" : "TIER", val: stats.rank }
+      ];
+
+      const boxW = (W - 152 - 48) / 4;
+      boxes.forEach((b, i) => {
+        const x = 76 + i * (boxW + 16);
+        const y = 180;
+        ctx.fillStyle = "rgba(8, 19, 15, 0.85)";
+        ctx.fillRect(x, y, boxW, 104);
+        ctx.strokeStyle = "rgba(234, 179, 8, 0.45)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x, y, boxW, 104);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "600 13px system-ui, sans-serif";
+        ctx.fillText(b.label, x + 18, y + 34);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 22px system-ui, sans-serif";
+        ctx.fillText(String(b.val).slice(0, 22), x + 18, y + 74);
+      });
+
+      // Table header
+      let y = 342;
+      ctx.fillStyle = "#fde047";
+      ctx.font = "700 17px system-ui, sans-serif";
+      ctx.fillText("#", 76, y);
+      ctx.fillText(state.lang === "id" ? "LAGU" : "SONG", 126, y);
+      ctx.fillText(state.lang === "id" ? "JAWABAN" : "ANSWER", 610, y);
+      ctx.fillText("STATUS", 910, y);
+      ctx.fillText(state.lang === "id" ? "SKOR" : "PTS", 1055, y);
+
+      y += 14;
+      ctx.strokeStyle = "rgba(234, 179, 8, 0.35)";
+      ctx.beginPath();
+      ctx.moveTo(76, y);
+      ctx.lineTo(W - 76, y);
+      ctx.stroke();
+
+      stats.answeredQuestions.forEach((item, idx) => {
+        y += rowHeight;
+        const ans = state.answers[item.id];
+        const isRight = ans === item.answerIndex;
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "500 17px system-ui, sans-serif";
+        ctx.fillText(String(item.id), 76, y);
+        ctx.fillText(`${item.song} (${item.lang})`.slice(0, 42), 126, y);
+        ctx.fillText(String(item.options[ans]).slice(0, 25), 610, y);
+        ctx.fillStyle = isRight ? "#34d399" : "#fb7185";
+        ctx.fillText(isRight ? "✓ Benar" : "✕ Salah", 910, y);
+        ctx.fillStyle = "#fde047";
+        ctx.fillText(`${isRight ? item.points : 0}/${item.points}`, 1055, y);
+        if (idx < stats.answeredQuestions.length - 1) {
+          ctx.strokeStyle = "rgba(255,255,255,0.08)";
+          ctx.beginPath();
+          ctx.moveTo(76, y + 14);
+          ctx.lineTo(W - 76, y + 14);
+          ctx.stroke();
+        }
+      });
+
+      const link = document.createElement("a");
+      const safeName = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      link.download = `kuis-natal-card-${safeName || "peserta"}.jpg`;
+      link.href = canvas.toDataURL("image/jpeg", 0.94);
+      link.click();
+      showToast(UI[state.lang].jpgToast);
+    }
+
+    function renderHistory() {
+      const t = UI[state.lang];
+      document.getElementById("historyTitle").textContent = t.historyTitle;
+      document.getElementById("historySubtitle").textContent = state.name.trim()
+        ? `${t.historySubtitle} • ${state.ip || "LOCAL-DEVICE"} | ${state.name.trim()}`
+        : t.nameGateRequired;
+
+      const listEl = document.getElementById("historyList");
+      const clearBtn = document.getElementById("clearCurrentIdentityHistoryBtn");
+      clearBtn.textContent = t.clearIdentityConfirm.replace("?", "");
+
+      const matches = getMatchingHistory();
+      clearBtn.disabled = matches.length === 0;
+
+      if (!state.name.trim()) {
+        listEl.innerHTML = `<div class="empty-result">${t.nameGateRequired}</div>`;
+        return;
+      }
+
+      if (matches.length === 0) {
+        listEl.innerHTML = `<div class="empty-result">${t.historyEmpty}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = matches.map((item, idx) => {
+        const attemptNum = matches.length - idx;
+        const dateStr = new Date(item.timestamp).toLocaleString(state.lang === "id" ? "id-ID" : "en-US");
+        const isActive = item.id === activeHistoryId;
+        return `
+          <div class="history-item ${isActive ? "active" : ""}">
+            <div class="history-main">
+              <strong>#${attemptNum} • ${item.name} — ${item.totalScore}/${item.maxScore} (${item.accuracy}%) • ${item.rank}</strong>
+              <small>IP: ${item.ip} • Terjawab: ${item.answeredCount}/${QUESTIONS.length} • ${dateStr}</small>
+            </div>
+            <div class="history-actions">
+              <button type="button" class="btn-sm" data-action="load" data-id="${item.id}">${t.loadBtn}</button>
+              <button type="button" class="btn-sm danger-soft" data-action="delete" data-id="${item.id}">${t.deleteBtn}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("button[data-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.id;
+          const action = btn.dataset.action;
+          if (action === "load") {
+            const found = historyStore.find((h) => h.id === id);
+            if (!found) return;
+            state.answers = { ...found.answers };
+            state.lang = found.lang || state.lang;
+            activeHistoryId = found.id;
+            saveState();
+            render();
+          } else if (action === "delete") {
+            historyStore = historyStore.filter((h) => h.id !== id);
+            if (activeHistoryId === id) activeHistoryId = null;
+            saveHistory();
+            render();
+          }
+        });
+      });
+    }
+
     function render() {
       const t = UI[state.lang];
       const stats = computeStats();
@@ -589,11 +1071,13 @@
       const hasName = state.name.trim().length > 0;
       const selected = state.answers[q.id];
       const hasAnswered = selected !== undefined;
-      const canPrint = hasName && stats.answeredCount > 0;
+      const canExport = hasName && stats.answeredCount > 0;
 
       document.getElementById("appTitle").textContent = t.appTitle;
       document.getElementById("appSubtitle").textContent = t.appSubtitle;
       document.getElementById("nameLabel").textContent = t.nameLabel;
+      document.getElementById("ipLabel").textContent = t.ipLabel;
+      document.getElementById("ipStat").textContent = state.ip || "LOCAL-DEVICE";
 
       const nameInput = document.getElementById("participantName");
       nameInput.placeholder = t.namePlaceholder;
@@ -602,8 +1086,14 @@
       document.getElementById("nameGateNote").textContent = hasName ? t.nameGateReady : t.nameGateRequired;
 
       const printBtn = document.getElementById("printResultBtn");
+      const jpgBtn = document.getElementById("saveJpgBtn");
+      const saveAttemptBtn = document.getElementById("saveAttemptBtn");
       printBtn.textContent = t.printBtn;
-      printBtn.disabled = !canPrint;
+      jpgBtn.textContent = t.saveJpgBtn;
+      saveAttemptBtn.textContent = t.saveAttemptBtn;
+      printBtn.disabled = !canExport;
+      jpgBtn.disabled = !canExport;
+      saveAttemptBtn.disabled = !canExport;
 
       document.getElementById("progressLabel").textContent = t.progressLabel;
       document.getElementById("scoreLabel").textContent = t.scoreLabel;
@@ -654,12 +1144,21 @@
           }
           state.answers[q.id] = Number(btn.dataset.idx);
           saveState();
+          upsertCurrentAttemptToHistory(false);
           render();
         });
       });
 
+      const matches = getMatchingHistory();
+      const attemptNo = activeHistoryId
+        ? Math.max(1, matches.length - matches.findIndex((m) => m.id === activeHistoryId))
+        : matches.length + 1;
+
       document.getElementById("sheetTitle").textContent = t.sheetTitle;
       document.getElementById("sheetSubtitle").textContent = t.sheetSubtitle;
+      document.getElementById("cardIpBadge").textContent = `IP: ${state.ip || "LOCAL-DEVICE"}`;
+      document.getElementById("cardRankBadge").textContent = `${t.sumRankLbl}: ${stats.rank}`;
+      document.getElementById("cardAttemptBadge").textContent = `Attempt #${attemptNo}`;
       document.getElementById("sheetTimestamp").textContent =
         new Date().toLocaleString(state.lang === "id" ? "id-ID" : "en-US");
       document.getElementById("sumNameLbl").textContent = t.sumNameLbl;
@@ -700,10 +1199,13 @@
           `;
         }).join("");
       }
+
+      renderHistory();
     }
 
     document.getElementById("participantName").addEventListener("input", (e) => {
       state.name = e.target.value;
+      activeHistoryId = null;
       saveState();
       render();
     });
@@ -730,9 +1232,18 @@
       }
     });
 
+    document.getElementById("saveAttemptBtn").addEventListener("click", () => {
+      if (upsertCurrentAttemptToHistory(true)) {
+        render();
+        showToast(UI[state.lang].savedToast);
+      }
+    });
+
     document.getElementById("finishBtn").addEventListener("click", () => {
       document.getElementById("resultSheet").scrollIntoView({ behavior: "smooth" });
     });
+
+    document.getElementById("saveJpgBtn").addEventListener("click", exportCardAsJpg);
 
     document.getElementById("printResultBtn").addEventListener("click", () => {
       const stats = computeStats();
@@ -740,15 +1251,42 @@
       window.print();
     });
 
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      if (confirm(UI[state.lang].resetConfirm)) {
-        state = { lang: state.lang, name: "", currentIndex: 0, answers: {} };
-        saveState();
+    document.getElementById("clearCurrentIdentityHistoryBtn").addEventListener("click", () => {
+      const cleanName = state.name.trim();
+      if (!cleanName) return;
+      if (confirm(UI[state.lang].clearIdentityConfirm)) {
+        const key = normalizeIdentity(state.ip, cleanName);
+        historyStore = historyStore.filter((item) => item.identityKey !== key);
+        activeHistoryId = null;
+        saveHistory();
         render();
       }
     });
 
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm(UI[state.lang].resetConfirm)) {
+        const cleanName = state.name.trim();
+        if (cleanName) {
+          const key = normalizeIdentity(state.ip, cleanName);
+          historyStore = historyStore.filter((item) => item.identityKey !== key);
+          saveHistory();
+        }
+        activeHistoryId = null;
+        state = {
+          lang: state.lang,
+          name: "",
+          ip: state.ip || "LOCAL-DEVICE",
+          currentIndex: 0,
+          answers: {}
+        };
+        saveState();
+        render();
+        showToast(UI[state.lang].resetToast);
+      }
+    });
+
     render();
+    detectIpAddress();
   </script>
 </body>
 </html>
