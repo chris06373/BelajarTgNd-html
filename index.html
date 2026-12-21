@@ -32,16 +32,32 @@
       color: var(--text);
       min-height: 100vh;
       padding: 20px;
+      position: relative;
     }
+
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 900;
+      display: none;
+    }
+
+    body.snow-on #snowCanvas { display: block; }
 
     .app {
       max-width: 1120px;
       margin: 0 auto;
+      position: relative;
+      z-index: 2;
     }
 
     body.class-projector .meta-bar,
     body.class-projector .panel-grid,
-    body.class-projector .category-tabs {
+    body.class-projector .category-tabs,
+    body.class-projector .greeting-section {
       display: none;
     }
 
@@ -181,6 +197,29 @@
       min-width: 78px;
       text-align: center;
     }
+
+    .timer-readout.expired {
+      border-color: var(--red);
+      color: #fecdd3;
+      background: rgba(244, 63, 94, 0.18);
+    }
+
+    .timeout-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.65);
+      color: #ffe4e6;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .timeout-banner.show { display: flex; }
 
     .group-panel {
       background: var(--surface);
@@ -442,6 +481,67 @@
       gap: 20px;
     }
 
+    .greeting-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+
+    .greeting-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .greeting-head h3 {
+      margin: 0 0 4px;
+      color: #fde047;
+      font-size: 1.18rem;
+    }
+
+    .greeting-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+      max-height: 520px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .greeting-card {
+      background: linear-gradient(155deg, rgba(200, 30, 58, 0.16), rgba(8, 19, 15, 0.92));
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .greeting-card .g-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: #fde047;
+    }
+
+    .greeting-card .g-msg {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .greeting-card .g-from {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
     .result-sheet {
       position: relative;
       overflow: hidden;
@@ -646,13 +746,24 @@
     }
 
     @media print {
-      body * { visibility: hidden !important; }
-      #previewCardMount, #previewCardMount * { visibility: visible !important; }
-      #previewCardMount { position: fixed; inset: 14px; }
+      body { background: #fff !important; color: #111 !important; padding: 0 !important; }
+      #snowCanvas, header, .mode-bar, .timeout-banner, .group-panel, .category-tabs, .meta-bar, .progress-wrap, #quizContainer, .pagination-bar, .history-card, .toast { display: none !important; }
+      body.print-greetings-only .result-sheet { display: none !important; }
+      body:not(.print-greetings-only) .greeting-section { display: none !important; }
+      .result-sheet, .greeting-section, .greeting-card {
+        background: #fff !important;
+        color: #111 !important;
+        border: 1px solid #999 !important;
+        box-shadow: none !important;
+      }
+      .greeting-grid { max-height: none !important; overflow: visible !important; }
+      #previewModal:not(.open) { display: none !important; }
     }
   </style>
 </head>
-<body>
+<body class="snow-on">
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
   <div class="app">
     <header>
       <div class="title-group">
@@ -660,6 +771,7 @@
         <p id="appSubtitle"></p>
       </div>
       <div class="controls">
+        <button id="snowBtn" type="button" class="emerald"></button>
         <button id="langBtn" type="button"></button>
         <button id="projectorBtn" type="button"></button>
         <button id="openPreviewBtn" type="button" class="gold" disabled></button>
@@ -685,6 +797,11 @@
         <button type="button" id="timerToggleBtn"></button>
       </div>
     </section>
+
+    <div class="timeout-banner" id="timeoutBanner">
+      <span id="timeoutMessage"></span>
+      <button type="button" id="retryTimerBtn" class="gold"></button>
+    </div>
 
     <section class="group-panel" id="groupPanel">
       <div class="group-top">
@@ -753,6 +870,21 @@
 
     <div class="panel-grid">
       <section class="result-sheet" id="resultSheet" aria-live="polite"></section>
+
+      <section class="greeting-section" id="greetingSection">
+        <div class="greeting-head">
+          <div>
+            <h3 id="greetingTitle"></h3>
+            <div id="greetingSubtitle" style="color:var(--muted);font-size:0.86rem;"></div>
+          </div>
+          <div class="controls">
+            <button type="button" id="shuffleCardsBtn" class="gold"></button>
+            <button type="button" id="printCardsBtn" class="emerald"></button>
+          </div>
+        </div>
+        <div class="greeting-grid" id="greetingGrid"></div>
+      </section>
+
       <section class="history-card">
         <div class="history-head">
           <div>
@@ -785,13 +917,15 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const PTS = 2.5; // 40 questions x 2.5 = 100
+    const PTS = 2.5; // 40 questions x 2.5 = 100[cite: 1]
 
     const I18N = {
       id: {
         docTitle: "Kuis Lagu & Tradisi Natal",
         appTitle: "🎄 Kuis Lagu & Tradisi Natal (40 Soal)",
         appSubtitle: "10 Bahasa Inggris • 10 Mandarin • 20 Tradisi Natal Indonesia • Nilai Maks 100",
+        snowOn: "❄️ Salju: ON",
+        snowOff: "❄️ Salju: OFF",
         langBtn: "🌐 EN / ID",
         projectorBtnOn: "🖥️ Mode Proyektor: Aktif",
         projectorBtnOff: "🖥️ Mode Proyektor",
@@ -804,6 +938,8 @@
         timerOff: "Mati",
         timerStart: "▶ Mulai",
         timerPause: "⏸ Jeda",
+        timeoutMsg: "⏰ Waktu soal habis! Jawaban dikunci dan navigasi maju/mundur pada soal ini dinonaktifkan.",
+        retryTimerBtn: "↻ Ulangi Timer Soal",
         groupPanelTitle: "👥 Papan Skor Kelompok & Kelas",
         groupTurnHint: "Klik kartu untuk memilih giliran kelompok aktif. Jawaban benar otomatis menambah poin kelompok.",
         addGroupBtn: "+ Tambah Kelompok",
@@ -831,13 +967,17 @@
         historyNeedName: "Isi nama terlebih dahulu untuk melihat histori.",
         historyNoIdentity: "Belum ada identitas aktif.",
         historyEmpty: "Belum ada histori tersimpan.",
+        greetingTitle: "🎁 40 Kartu Ucapan Acak untuk Teman",
+        greetingSubtitle: "Nama pengirim otomatis mengikuti nama peserta. Bisa diacak ulang & dicetak.",
+        shuffleCardsBtn: "🔀 Acak 40 Kartu",
+        printCardsBtn: "🖨️ Cetak Kartu Ucapan",
         modalTitle: "✨ Preview Card Hasil (JPG / PDF)",
         modalJpgBtn: "🖼️ Simpan JPG",
         modalPdfBtn: "📄 Cetak / PDF",
         closeModalBtn: "✕ Tutup",
         questionBadge: "Soal",
         ptsBadge: "poin",
-        resultHeading: "✨ Rekap Hasil Kuis (40 Soal • Maks 100)",
+        resultHeading: "✨ Rekap Hasil Kuis (Mengikuti Tombol Soal Terpilih)",
         colNum: "#",
         colCat: "Kategori",
         colTopic: "Topik",
@@ -846,7 +986,7 @@
         colScore: "Skor",
         correct: "✅ Benar",
         wrong: "❌ Salah",
-        emptyResult: "Belum ada soal yang dijawab. Isi nama dan jawab minimal 1 soal.",
+        emptyResult: "Belum ada soal yang dijawab pada filter/soal terpilih.",
         sumParticipant: "Peserta",
         sumScore: "Skor",
         sumGrade: "Grade",
@@ -860,7 +1000,9 @@
         toastCsv: "CSV kelas diunduh.",
         toastJson: "JSON histori diunduh.",
         toastReset: "Sesi & histori direset.",
-        toastTimeUp: "Waktu soal habis!",
+        toastTimeUp: "Waktu habis! Navigasi soal dikunci.",
+        toastShuffled: "40 kartu ucapan berhasil diacak.",
+        toastAutoNext: "Terjawab! Otomatis lanjut ke soal berikutnya...",
         confirmReset: "Reset sesi aktif dan histori IP + Nama ini?",
         turnLabel: "Giliran",
         activeGroupBadge: "Aktif",
@@ -869,12 +1011,14 @@
         answeredShort: "Terjawab",
         defaultGroupPrefix: "Kelompok",
         maxGroupsToast: "Maksimal 8 kelompok.",
-        minGroupsToast: "Minimal 2 kelompok."
+        fromLabel: "Dari"
       },
       en: {
         docTitle: "Christmas Songs & Traditions Quiz",
         appTitle: "🎄 Christmas Songs & Traditions Quiz (40 Questions)",
         appSubtitle: "10 English • 10 Mandarin • 20 Indonesian Traditions • Max Score 100",
+        snowOn: "❄️ Snow: ON",
+        snowOff: "❄️ Snow: OFF",
         langBtn: "🌐 ID / EN",
         projectorBtnOn: "🖥️ Projector Mode: ON",
         projectorBtnOff: "🖥️ Projector Mode",
@@ -887,6 +1031,8 @@
         timerOff: "Off",
         timerStart: "▶ Start",
         timerPause: "⏸ Pause",
+        timeoutMsg: "⏰ Time is up! Answers are locked and prev/next navigation on this question is disabled.",
+        retryTimerBtn: "↻ Restart Question Timer",
         groupPanelTitle: "👥 Group & Class Scoreboard",
         groupTurnHint: "Click a card to set the active group turn. Correct answers automatically add group points.",
         addGroupBtn: "+ Add Group",
@@ -914,13 +1060,17 @@
         historyNeedName: "Enter a name first to view history.",
         historyNoIdentity: "No active identity yet.",
         historyEmpty: "No saved attempts yet.",
+        greetingTitle: "🎁 40 Random Greeting Cards for Friends",
+        greetingSubtitle: "Sender name automatically uses the participant name. Shuffle & print anytime.",
+        shuffleCardsBtn: "🔀 Shuffle 40 Cards",
+        printCardsBtn: "🖨️ Print Greeting Cards",
         modalTitle: "✨ Result Card Preview (JPG / PDF)",
         modalJpgBtn: "🖼️ Save JPG",
         modalPdfBtn: "📄 Print / PDF",
         closeModalBtn: "✕ Close",
         questionBadge: "Question",
         ptsBadge: "pts",
-        resultHeading: "✨ Quiz Summary Card (40 Questions • Max 100)",
+        resultHeading: "✨ Quiz Summary Card (Matches Selected Question Filter)",
         colNum: "#",
         colCat: "Category",
         colTopic: "Topic",
@@ -929,7 +1079,7 @@
         colScore: "Score",
         correct: "✅ Correct",
         wrong: "❌ Wrong",
-        emptyResult: "No questions answered yet. Enter a name and answer at least 1 question.",
+        emptyResult: "No questions answered for the selected filter/question.",
         sumParticipant: "Participant",
         sumScore: "Score",
         sumGrade: "Grade",
@@ -943,7 +1093,9 @@
         toastCsv: "Class CSV downloaded.",
         toastJson: "History JSON downloaded.",
         toastReset: "Session & history reset.",
-        toastTimeUp: "Time is up for this question!",
+        toastTimeUp: "Time is up! Question navigation locked.",
+        toastShuffled: "40 greeting cards shuffled.",
+        toastAutoNext: "Answered! Auto-advancing to next question...",
         confirmReset: "Reset active session and history for this IP + Name?",
         turnLabel: "Turn",
         activeGroupBadge: "Active",
@@ -952,7 +1104,7 @@
         answeredShort: "Answered",
         defaultGroupPrefix: "Group",
         maxGroupsToast: "Maximum 8 groups.",
-        minGroupsToast: "Minimum 2 groups."
+        fromLabel: "From"
       }
     };
 
@@ -962,8 +1114,30 @@
       ID_TRAD: { id: "Tradisi Natal ID", en: "ID Traditions" }
     };
 
+    const GREETING_TEMPLATES = [
+      { id: "Selamat Natal & Tahun Baru! Semoga damai menyertai langkahmu.", en: "Merry Christmas & Happy New Year! May peace guide your steps." },
+      { id: "Semoga sukacita Natal memenuhi rumah dan hatimu.", en: "May Christmas joy fill your home and heart." },
+      { id: "Terima kasih sudah jadi teman terbaik sepanjang tahun ini!", en: "Thank you for being such a great friend all year!" },
+      { id: "祝你圣诞快乐！愿平安与喜乐常伴。", en: "祝你圣诞快乐！愿平安与喜乐常伴。" },
+      { id: "Hangatnya lilin Natal semoga membawa harapan baru.", en: "May warm Christmas candles bring fresh hope." },
+      { id: "Selamat berlibur dan merayakan kebersamaan keluarga.", en: "Enjoy the holidays and cherish time with family." },
+      { id: "Semoga tahun depan penuh kesehatan dan keberhasilan.", en: "Wishing you health and success in the coming year." },
+      { id: "Satu kartu kecil untuk pengingat: kamu sangat berarti.", en: "A small card to remind you: you truly matter." },
+      { id: "Damai Natal untukmu dan orang-orang terkasih.", en: "Christmas peace to you and your loved ones." },
+      { id: "Semoga setiap doa baikmu terjawab indah.", en: "May all your kind prayers be answered." },
+      { id: "Tetap bersinar seperti bintang di malam Natal!", en: "Keep shining like a star on Christmas night!" },
+      { id: "Salam hangat dari kuis Natal — sampai jumpa lagi!", en: "Warm greetings from the Christmas quiz — see you soon!" },
+      { id: "Semoga meja Natalmu penuh tawa dan kue lezat.", en: "May your table be full of laughter and treats." },
+      { id: "Terima kasih atas tawa, cerita, dan dukunganmu.", en: "Thank you for the laughs, stories, and support." },
+      { id: "平安夜快乐！愿你一夜好眠与顺心。", en: "平安夜快乐！愿你一夜好眠与顺心。" },
+      { id: "Semoga langkahmu selalu dimudahkan di tahun baru.", en: "May every step be smoother in the new year." },
+      { id: "Hadiah terbaik adalah persahabatan yang tulus.", en: "The best gift is genuine friendship." },
+      { id: "Selamat Natal! Jangan lupa istirahat yang cukup.", en: "Merry Christmas! Don't forget to rest well." },
+      { id: "Semoga kasih dan toleransi terus tumbuh di sekitar kita.", en: "May love and tolerance keep growing around us." },
+      { id: "Dari jauh kukirimkan peluk hangat Natal untukmu.", en: "Sending a warm Christmas hug from afar." }
+    ];
+
     const QUESTIONS = [
-      // 1-10: English
       { id: 1, cat: "EN", points: PTS, topic: { id: "All I Want for Christmas Is You", en: "All I Want for Christmas Is You" }, prompt: { en: "Who originally released the 1994 hit 'All I Want for Christmas Is You'?", id: "Siapa penyanyi yang merilis lagu hit tahun 1994 'All I Want for Christmas Is You'?" }, options: ["Mariah Carey", "Whitney Houston", "Celine Dion", "Ariana Grande"], answerIndex: 0, explanation: { en: "Mariah Carey released it on Merry Christmas (1994).", id: "Mariah Carey merilisnya di album Merry Christmas (1994)." } },
       { id: 2, cat: "EN", points: PTS, topic: { id: "Last Christmas", en: "Last Christmas" }, prompt: { en: "Which British pop duo released 'Last Christmas' in 1984?", id: "Duo pop Inggris mana yang merilis 'Last Christmas' pada tahun 1984?" }, options: ["Eurythmics", "Wham!", "Pet Shop Boys", "Tears for Fears"], answerIndex: 1, explanation: { en: "Wham! released 'Last Christmas' in December 1984.", id: "Wham! merilis 'Last Christmas' pada Desember 1984." } },
       { id: 3, cat: "EN", points: PTS, topic: { id: "Jingle Bell Rock", en: "Jingle Bell Rock" }, prompt: { en: "In 'Jingle Bell Rock', what time is the song riding in?", id: "Dalam lagu 'Jingle Bell Rock', suasana waktu apa yang dinyanyikan?" }, options: [{ id: "Waktu lonceng Natal", en: "Jingle bell time" }, { id: "Waktu kereta tengah malam", en: "Midnight train time" }, { id: "Waktu angin musim panas", en: "Summer breeze time" }, { id: "Waktu bulan panen", en: "Harvest moon time" }], answerIndex: 0, explanation: { en: "Lyrics: 'Jingle bells chime in jingle bell time.'", id: "Lirik: 'Jingle bells chime in jingle bell time.'" } },
@@ -974,8 +1148,6 @@
       { id: 8, cat: "EN", points: PTS, topic: { id: "White Christmas", en: "White Christmas" }, prompt: { en: "Who has the best-selling version of 'White Christmas'?", id: "Siapa penyanyi versi terlaris dari 'White Christmas'?" }, options: ["Bing Crosby", "Frank Sinatra", "Dean Martin", "Nat King Cole"], answerIndex: 0, explanation: { en: "Bing Crosby's 1942 recording is iconic.", id: "Rekaman Bing Crosby tahun 1942 sangat ikonik." } },
       { id: 9, cat: "EN", points: PTS, topic: { id: "Underneath the Tree", en: "Underneath the Tree" }, prompt: { en: "Which artist released 'Underneath the Tree' (2013)?", id: "Artis mana yang merilis 'Underneath the Tree' (2013)?" }, options: ["Kelly Clarkson", "Adele", "Katy Perry", "P!nk"], answerIndex: 0, explanation: { en: "Kelly Clarkson released it on Wrapped in Red.", id: "Kelly Clarkson merilisnya di album Wrapped in Red." } },
       { id: 10, cat: "EN", points: PTS, topic: { id: "Deck the Halls", en: "Deck the Halls" }, prompt: { en: "What traditional syllable refrain appears in 'Deck the Halls'?", id: "Refrain tradisional apa yang muncul dalam 'Deck the Halls'?" }, options: ["Fa-la-la-la-la", "La-di-da-di", "Sha-boom-boom", "Doo-wop-hey"], answerIndex: 0, explanation: { en: "'Deck the halls with boughs of holly, fa-la-la-la-la...'", id: "'Deck the halls with boughs of holly, fa-la-la-la-la...'" } },
-
-      // 11-20: Mandarin
       { id: 11, cat: "ZH", points: PTS, topic: { id: "圣诞结 (Shèngdàn Jié)", en: "圣诞结 (Shèngdàn Jié)" }, prompt: { en: "Who is famous for the Mandopop ballad '圣诞结'?", id: "Siapa penyanyi Mandopop yang terkenal dengan balada Natal '圣诞结'?" }, options: ["Eason Chan (陈奕迅)", "Jay Chou (周杰伦)", "JJ Lin (林俊杰)", "Wang Leehom (王力宏)"], answerIndex: 0, explanation: { en: "Eason Chan popularized '圣诞结'.", id: "Eason Chan (陈奕迅) mempopulerkan '圣诞结'." } },
       { id: 12, cat: "ZH", points: PTS, topic: { id: "铃儿响叮当", en: "铃儿响叮当" }, prompt: { en: "What classic song is '铃儿响叮当'?", id: "Lagu klasik apa yang dimaksud '铃儿响叮当'?" }, options: ["Jingle Bells", "White Christmas", "O Holy Night", "Deck the Halls"], answerIndex: 0, explanation: { en: "Mandarin adaptation of Jingle Bells.", id: "Adaptasi bahasa Mandarin untuk Jingle Bells." } },
       { id: 13, cat: "ZH", points: PTS, topic: { id: "平安夜 (Píng'ān Yè)", en: "平安夜 (Píng'ān Yè)" }, prompt: { en: "Which carol corresponds to '平安夜'?", id: "Lagu Natal mana yang sepadan dengan '平安夜'?" }, options: ["Silent Night", "Joy to the World", "Frosty the Snowman", "Feliz Navidad"], answerIndex: 0, explanation: { en: "Literally 'Peaceful Night', matching Silent Night.", id: "Secara harfiah 'Malam yang Damai', sepadan dengan Silent Night." } },
@@ -986,8 +1158,6 @@
       { id: 18, cat: "ZH", points: PTS, topic: { id: "平安果 (Píng'ān Guǒ)", en: "平安果 (Píng'ān Guǒ)" }, prompt: { en: "Why is an apple called '平安果' on Christmas Eve in Chinese culture?", id: "Mengapa apel disebut '平安果' pada malam Natal di budaya Tionghoa?" }, options: [{ id: "Permainan bunyi dengan 'damai' (平)", en: "Wordplay with 'peace' (平)" }, { id: "Hanya tumbuh saat musim dingin", en: "It grows in winter only" }, { id: "Menggantikan pohon pinus", en: "It replaces pine trees" }, { id: "Menandai Tahun Baru", en: "It marks New Year" }], answerIndex: 0, explanation: { en: "Píngguǒ (apple) sounds similar to píng'ān (peace).", id: "Bunyi píngguǒ (apel) mirip dengan píng'ān (damai/selamat)." } },
       { id: 19, cat: "ZH", points: PTS, topic: { id: "雪花 (Xuěhuā)", en: "雪花 (Xuěhuā)" }, prompt: { en: "What does '雪花' mean?", id: "Apa arti kata '雪花'?" }, options: [{ id: "Keping salju", en: "Snowflake" }, { id: "Lonceng", en: "Bell" }, { id: "Lilin", en: "Candle" }, { id: "Kotak hadiah", en: "Gift box" }], answerIndex: 0, explanation: { en: "雪 (snow) + 花 (flower/flake).", id: "雪 (salju) + 花 (bunga/keping)." } },
       { id: 20, cat: "ZH", points: PTS, topic: { id: "圣诞树 (Shèngdàn Shù)", en: "圣诞树 (Shèngdàn Shù)" }, prompt: { en: "What does '圣诞树' refer to?", id: "Apa yang dimaksud dengan '圣诞树'?" }, options: [{ id: "Pohon Natal", en: "Christmas tree" }, { id: "Kartu Natal", en: "Christmas card" }, { id: "Kereta luncur", en: "Sleigh" }, { id: "Kaus kaki Natal", en: "Stocking" }], answerIndex: 0, explanation: { en: "树 means tree.", id: "树 berarti pohon." } },
-
-      // 21-40: Indonesian Christmas Traditions
       { id: 21, cat: "ID_TRAD", points: PTS, topic: { id: "Pawai Lilin Ambon", en: "Ambon Candle Parade" }, prompt: { en: "What is the famous Christmas Eve torch/candle procession in Ambon?", id: "Apa nama pawai obor/lilin malam Natal yang terkenal di Ambon?" }, options: ["Pawai Lilin", "Sekaten", "Tabuik", "Grebeh"], answerIndex: 0, explanation: { en: "Pawai Lilin unites interfaith residents in Maluku.", id: "Pawai Lilin menyatukan warga lintas iman di Maluku." } },
       { id: 22, cat: "ID_TRAD", points: PTS, topic: { id: "Kunci Taon Manado", en: "Manado Kunci Taon" }, prompt: { en: "In Manado (North Sulawesi), what is 'Kunci Taon'?", id: "Di Manado (Sulawesi Utara), apa itu tradisi 'Kunci Taon'?" }, options: [{ id: "Karnaval penutup akhir tahun", en: "Year-end closing carnival" }, { id: "Penebangan pohon bambu", en: "Bamboo tree cutting" }, { id: "Tari panen padi", en: "Rice harvest dance" }, { id: "Sesajen laut", en: "Sea offering" }], answerIndex: 0, explanation: { en: "Kunci Taon concludes Christmas & New Year festivities.", id: "Kunci Taon menutup rangkaian Natal dan Tahun Baru." } },
       { id: 23, cat: "ID_TRAD", points: PTS, topic: { id: "Marbinda Batak", en: "Batak Marbinda" }, prompt: { en: "What is 'Marbinda' in Batak Christmas tradition?", id: "Apa itu 'Marbinda' dalam tradisi Natal masyarakat Batak?" }, options: [{ id: "Gotong royong penyembelihan hewan", en: "Collective livestock slaughtering" }, { id: "Mengukir bintang kayu", en: "Carving wooden stars" }, { id: "Lomba perahu", en: "Boat racing" }, { id: "Pawai lampion", en: "Lantern parade" }], answerIndex: 0, explanation: { en: "Collective buying & slaughtering for Christmas feasts.", id: "Gotong royong membeli dan menyembelih hewan untuk jamuan Natal." } },
@@ -1010,8 +1180,8 @@
       { id: 40, cat: "ID_TRAD", points: PTS, topic: { id: "Silaturahmi Keluarga", en: "Family Homecoming" }, prompt: { en: "What is the core value of 'Pulang Kampung' for Christmas?", id: "Apa nilai utama tradisi 'Pulang Kampung' saat Natal?" }, options: [{ id: "Mempersatukan keluarga besar", en: "Reuniting extended family" }, { id: "Menghindari kerabat", en: "Avoiding relatives" }, { id: "Pindah permanen", en: "Moving permanently" }, { id: "Melewatkan ibadah", en: "Skipping church" }], answerIndex: 0, explanation: { en: "Strengthening extended family bonds.", id: "Mempererat ikatan keluarga besar." } }
     ];
 
-    const STATE_KEY = "xmas_quiz_40_state_v2";
-    const HISTORY_KEY = "xmas_quiz_40_history_v2";
+    const STATE_KEY = "xmas_quiz_40_state_v3";
+    const HISTORY_KEY = "xmas_quiz_40_history_v3";
 
     const DEFAULT_GROUPS = [
       { id: "g1", name: "Kelompok A", score: 0 },
@@ -1020,11 +1190,35 @@
       { id: "g4", name: "Kelompok D", score: 0 }
     ];
 
+    function buildGreetingDeck() {
+      const deck = [];
+      for (let i = 0; i < 40; i++) {
+        const tpl = GREETING_TEMPLATES[i % GREETING_TEMPLATES.length];
+        deck.push({
+          cardNo: i + 1,
+          friendLabel: `Teman #${i + 1}`,
+          text: tpl
+        });
+      }
+      return shuffleArray(deck);
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
     let state = loadState();
     let historyStore = loadHistory();
     let activeAttemptId = null;
     let timerInterval = null;
     let remainingSeconds = 0;
+    let expiredQuestions = {}; // { [qId]: true }
+    let autoAdvanceTimeout = null;
 
     function t() {
       return I18N[state.lang] || I18N.id;
@@ -1039,10 +1233,12 @@
       try {
         const raw = localStorage.getItem(STATE_KEY);
         if (raw) {
+          const parsed = JSON.parse(raw);
           return {
             lang: "id",
             mode: "SOLO",
             projector: false,
+            snowEnabled: true,
             category: "ALL",
             name: "",
             ip: "LOCAL-DEVICE",
@@ -1051,7 +1247,8 @@
             timerSec: 0,
             activeGroupIdx: 0,
             groups: DEFAULT_GROUPS.map((g) => ({ ...g })),
-            ...JSON.parse(raw)
+            greetingDeck: buildGreetingDeck(),
+            ...parsed
           };
         }
       } catch (_) {}
@@ -1059,6 +1256,7 @@
         lang: "id",
         mode: "SOLO",
         projector: false,
+        snowEnabled: true,
         category: "ALL",
         name: "",
         ip: "LOCAL-DEVICE",
@@ -1066,7 +1264,8 @@
         answers: {},
         timerSec: 0,
         activeGroupIdx: 0,
-        groups: DEFAULT_GROUPS.map((g) => ({ ...g }))
+        groups: DEFAULT_GROUPS.map((g) => ({ ...g })),
+        greetingDeck: buildGreetingDeck()
       };
     }
 
@@ -1097,8 +1296,13 @@
       return { code: "C", note: tr.gradeNoteC };
     }
 
-    function computeStats(answersObj = state.answers) {
-      const answeredQuestions = QUESTIONS.filter((q) => answersObj[q.id] !== undefined);
+    function getFilteredQuestions() {
+      if (state.category === "ALL") return QUESTIONS;
+      return QUESTIONS.filter((q) => q.cat === state.category);
+    }
+
+    function computeStats(answersObj = state.answers, pool = QUESTIONS) {
+      const answeredQuestions = pool.filter((q) => answersObj[q.id] !== undefined);
       const answeredCount = answeredQuestions.length;
       let rawScore = 0;
       let correctCount = 0;
@@ -1115,11 +1319,6 @@
       return { answeredQuestions, answeredCount, totalScore, maxScore, correctCount, accuracy, gradeInfo };
     }
 
-    function getFilteredQuestions() {
-      if (state.category === "ALL") return QUESTIONS;
-      return QUESTIONS.filter((q) => q.cat === state.category);
-    }
-
     function getMatchingHistory() {
       const cleanName = state.name.trim();
       if (!cleanName) return [];
@@ -1129,7 +1328,7 @@
 
     function syncAttemptToHistory() {
       const cleanName = state.name.trim();
-      const stats = computeStats();
+      const stats = computeStats(state.answers, QUESTIONS);
       if (!cleanName || stats.answeredCount === 0) return;
 
       const identityKey = normalizeIdentity(state.ip, cleanName);
@@ -1171,31 +1370,55 @@
       document.getElementById("timerToggleBtn").textContent = t().timerStart;
     }
 
+    function getCurrentQuestion() {
+      const list = getFilteredQuestions();
+      const safeIdx = Math.min(state.currentIndex, Math.max(0, list.length - 1));
+      return list[safeIdx];
+    }
+
     function startTimer() {
       stopTimer();
       const sec = Number(state.timerSec || 0);
+      const readout = document.getElementById("timerReadout");
       if (!sec) {
-        document.getElementById("timerReadout").textContent = "--:--";
+        readout.textContent = "--:--";
+        readout.classList.remove("expired");
+        return;
+      }
+      const q = getCurrentQuestion();
+      if (q && expiredQuestions[q.id]) {
+        readout.textContent = "00:00";
+        readout.classList.add("expired");
         return;
       }
       remainingSeconds = remainingSeconds > 0 ? remainingSeconds : sec;
-      document.getElementById("timerReadout").textContent = formatTimer(remainingSeconds);
+      readout.classList.remove("expired");
+      readout.textContent = formatTimer(remainingSeconds);
       document.getElementById("timerToggleBtn").textContent = t().timerPause;
+
       timerInterval = setInterval(() => {
         remainingSeconds -= 1;
-        document.getElementById("timerReadout").textContent = formatTimer(Math.max(0, remainingSeconds));
+        readout.textContent = formatTimer(Math.max(0, remainingSeconds));
         if (remainingSeconds <= 0) {
           stopTimer();
-          remainingSeconds = sec;
+          remainingSeconds = 0;
+          readout.classList.add("expired");
+          const activeQ = getCurrentQuestion();
+          if (activeQ) expiredQuestions[activeQ.id] = true;
           showToast(t().toastTimeUp);
+          render();
         }
       }, 1000);
     }
 
     function buildCardHtml() {
       const tr = t();
-      const stats = computeStats();
+      const pool = getFilteredQuestions();
+      const activeQ = getCurrentQuestion();
+      const stats = computeStats(state.answers, pool);
       const locale = state.lang === "en" ? "en-US" : "id-ID";
+      const catLabel = state.category === "ALL" ? tr.tabAll : (CAT_LABELS[state.category]?.[state.lang] || state.category);
+
       const rowsHtml = stats.answeredQuestions.length === 0
         ? `<div class="empty-result">${tr.emptyResult}</div>`
         : `
@@ -1215,11 +1438,12 @@
                 ${stats.answeredQuestions.map((item) => {
                   const ans = state.answers[item.id];
                   const isRight = ans === item.answerIndex;
-                  const catName = CAT_LABELS[item.cat]?.[state.lang] || item.cat;
+                  const cName = CAT_LABELS[item.cat]?.[state.lang] || item.cat;
+                  const isSelectedQ = activeQ && item.id === activeQ.id;
                   return `
-                    <tr>
+                    <tr style="${isSelectedQ ? "background:rgba(234,179,8,0.12);" : ""}">
                       <td>${item.id}</td>
-                      <td>${catName}</td>
+                      <td>${cName}</td>
                       <td>${textOf(item.topic)}</td>
                       <td>${textOf(item.options[ans])}</td>
                       <td>${isRight ? tr.correct : tr.wrong}</td>
@@ -1237,9 +1461,10 @@
           <div>
             <h2>${tr.resultHeading}</h2>
             <div class="card-meta-pills">
+              <span class="badge">${catLabel}</span>
+              <span class="badge">${tr.questionBadge} #${activeQ ? activeQ.id : "-"}</span>
               <span class="badge">${tr.ipLabel}: ${state.ip || "LOCAL-DEVICE"}</span>
               <span class="badge">${tr.gradeLabel}: ${stats.gradeInfo.code} (${stats.gradeInfo.note})</span>
-              <span class="badge">${state.mode}</span>
             </div>
           </div>
           <div class="badge">${new Date().toLocaleString(locale)}</div>
@@ -1248,11 +1473,35 @@
           <div class="summary-box"><span>${tr.sumParticipant}</span><strong>${state.name.trim() || "-"}</strong></div>
           <div class="summary-box"><span>${tr.sumScore}</span><strong>${stats.totalScore} / 100</strong></div>
           <div class="summary-box"><span>${tr.sumGrade}</span><strong>${stats.gradeInfo.code}</strong></div>
-          <div class="summary-box"><span>${tr.sumAnswered}</span><strong>${stats.answeredCount} / 40</strong></div>
+          <div class="summary-box"><span>${tr.sumAnswered}</span><strong>${stats.answeredCount} / ${pool.length}</strong></div>
           <div class="summary-box"><span>${tr.sumAccuracy}</span><strong>${stats.accuracy}%</strong></div>
         </div>
         ${rowsHtml}
       `;
+    }
+
+    function renderGreetings() {
+      const tr = t();
+      const sender = state.name.trim() || tr.sumParticipant;
+      document.getElementById("greetingTitle").textContent = tr.greetingTitle;
+      document.getElementById("greetingSubtitle").textContent = tr.greetingSubtitle;
+      document.getElementById("shuffleCardsBtn").textContent = tr.shuffleCardsBtn;
+      document.getElementById("printCardsBtn").textContent = tr.printCardsBtn;
+
+      const deck = Array.isArray(state.greetingDeck) && state.greetingDeck.length === 40
+        ? state.greetingDeck
+        : (state.greetingDeck = buildGreetingDeck());
+
+      document.getElementById("greetingGrid").innerHTML = deck.map((card, idx) => `
+        <article class="greeting-card">
+          <div class="g-top">
+            <span>#${idx + 1} • ${card.friendLabel}</span>
+            <span>🎄</span>
+          </div>
+          <p class="g-msg">${textOf(card.text)}</p>
+          <div class="g-from">${tr.fromLabel}: <strong>${sender}</strong></div>
+        </article>
+      `).join("");
     }
 
     function renderGroupPanel() {
@@ -1316,20 +1565,23 @@
       });
     }
 
-    function renderPagination(list) {
+    function renderPagination(list, isExpired) {
       const pillsEl = document.getElementById("pagePills");
       pillsEl.innerHTML = list.map((q, idx) => {
         const isActive = idx === state.currentIndex;
         const isAnswered = state.answers[q.id] !== undefined;
-        return `<button type="button" class="page-pill ${isActive ? "active" : ""} ${isAnswered ? "answered" : ""}" data-page="${idx}">${q.id}</button>`;
+        return `<button type="button" class="page-pill ${isActive ? "active" : ""} ${isAnswered ? "answered" : ""}" data-page="${idx}" ${isExpired && !isActive ? "disabled" : ""}>${q.id}</button>`;
       }).join("");
 
       pillsEl.querySelectorAll(".page-pill").forEach((btn) => {
         btn.addEventListener("click", () => {
+          if (isExpired && Number(btn.dataset.page) !== state.currentIndex) return;
+          clearTimeout(autoAdvanceTimeout);
           state.currentIndex = Number(btn.dataset.page);
           remainingSeconds = Number(state.timerSec || 0);
           saveState();
           render();
+          if (Number(state.timerSec) > 0) startTimer();
         });
       });
     }
@@ -1366,9 +1618,14 @@
       document.documentElement.lang = state.lang;
       document.title = tr.docTitle;
       document.body.classList.toggle("class-projector", Boolean(state.projector));
+      document.body.classList.toggle("snow-on", Boolean(state.snowEnabled));
 
       document.getElementById("appTitle").textContent = tr.appTitle;
       document.getElementById("appSubtitle").textContent = tr.appSubtitle;
+      const snowBtn = document.getElementById("snowBtn");
+      snowBtn.textContent = state.snowEnabled ? tr.snowOn : tr.snowOff;
+      snowBtn.className = state.snowEnabled ? "emerald" : "";
+
       document.getElementById("langBtn").textContent = tr.langBtn;
       document.getElementById("projectorBtn").textContent = state.projector ? tr.projectorBtnOn : tr.projectorBtnOff;
       document.getElementById("openPreviewBtn").textContent = tr.openPreviewBtn;
@@ -1385,8 +1642,14 @@
       timerSelect.value = String(state.timerSec || 0);
       if (!timerInterval) {
         document.getElementById("timerToggleBtn").textContent = tr.timerStart;
-        document.getElementById("timerReadout").textContent = state.timerSec ? formatTimer(state.timerSec) : "--:--";
+        if (!state.timerSec) {
+          document.getElementById("timerReadout").textContent = "--:--";
+          document.getElementById("timerReadout").classList.remove("expired");
+        }
       }
+
+      document.getElementById("timeoutMessage").textContent = tr.timeoutMsg;
+      document.getElementById("retryTimerBtn").textContent = tr.retryTimerBtn;
 
       document.getElementById("tabAll").textContent = tr.tabAll;
       document.getElementById("tabEn").textContent = tr.tabEn;
@@ -1420,10 +1683,15 @@
       const list = getFilteredQuestions();
       if (state.currentIndex >= list.length) state.currentIndex = 0;
       const q = list[state.currentIndex];
-      const stats = computeStats();
+      const stats = computeStats(state.answers, QUESTIONS);
       const hasName = state.name.trim().length > 0;
       const selected = state.answers[q.id];
       const hasAnswered = selected !== undefined;
+
+      const timerActive = Number(state.timerSec || 0) > 0;
+      const isExpired = timerActive && Boolean(expiredQuestions[q.id]);
+
+      document.getElementById("timeoutBanner").classList.toggle("show", isExpired);
 
       document.querySelectorAll(".tab-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.cat === state.category);
@@ -1440,8 +1708,8 @@
       document.getElementById("progressBar").style.width = `${(stats.answeredCount / 40) * 100}%`;
 
       document.getElementById("openPreviewBtn").disabled = !(hasName && stats.answeredCount > 0);
-      document.getElementById("prevBtn").disabled = state.currentIndex === 0;
-      document.getElementById("nextBtn").disabled = state.currentIndex === list.length - 1;
+      document.getElementById("prevBtn").disabled = state.currentIndex === 0 || isExpired;
+      document.getElementById("nextBtn").disabled = state.currentIndex === list.length - 1 || isExpired;
 
       const qScore = hasAnswered && selected === q.answerIndex ? q.points : 0;
       const catLabel = CAT_LABELS[q.cat]?.[state.lang] || q.cat;
@@ -1470,7 +1738,8 @@
                 if (idx === q.answerIndex) cls += " correct";
                 else if (idx === selected) cls += " wrong";
               }
-              return `<button type="button" class="${cls}" data-idx="${idx}" ${!hasName ? "disabled" : ""}>${String.fromCharCode(65 + idx)}. ${textOf(opt)}</button>`;
+              const disabled = !hasName || isExpired;
+              return `<button type="button" class="${cls}" data-idx="${idx}" ${disabled ? "disabled" : ""}>${String.fromCharCode(65 + idx)}. ${textOf(opt)}</button>`;
             }).join("")}
           </div>
           ${hasAnswered ? `<div class="feedback">${textOf(q.explanation)}</div>` : ""}
@@ -1480,6 +1749,7 @@
       container.querySelectorAll(".option-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           if (!state.name.trim()) return document.getElementById("participantName").focus();
+          if (isExpired) return;
           const idx = Number(btn.dataset.idx);
           const prevAns = state.answers[q.id];
           state.answers[q.id] = idx;
@@ -1500,12 +1770,30 @@
           saveState();
           syncAttemptToHistory();
           render();
+
+          if (timerActive) {
+            stopTimer();
+            clearTimeout(autoAdvanceTimeout);
+            if (state.currentIndex < list.length - 1) {
+              showToast(tr.toastAutoNext);
+              autoAdvanceTimeout = setTimeout(() => {
+                state.currentIndex += 1;
+                remainingSeconds = Number(state.timerSec || 0);
+                saveState();
+                render();
+                startTimer();
+              }, 1100);
+            } else {
+              document.getElementById("resultSheet").scrollIntoView({ behavior: "smooth" });
+            }
+          }
         });
       });
 
       renderGroupPanel();
       document.getElementById("resultSheet").innerHTML = buildCardHtml();
-      renderPagination(list);
+      renderPagination(list, isExpired);
+      renderGreetings();
       renderHistory();
     }
 
@@ -1516,6 +1804,55 @@
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
     }
+
+    // Snow canvas animation
+    (function initSnow() {
+      const canvas = document.getElementById("snowCanvas");
+      const ctx = canvas.getContext("2d");
+      let flakes = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        if (!flakes.length) {
+          flakes = Array.from({ length: 85 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: 1.5 + Math.random() * 3,
+            vy: 0.7 + Math.random() * 1.6,
+            vx: -0.5 + Math.random() * 1
+          }));
+        }
+      }
+
+      function tick() {
+        if (state.snowEnabled) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+          for (const f of flakes) {
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+            f.y += f.vy;
+            f.x += f.vx;
+            if (f.y > canvas.height) { f.y = -6; f.x = Math.random() * canvas.width; }
+            if (f.x > canvas.width) f.x = 0;
+            if (f.x < 0) f.x = canvas.width;
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+      tick();
+    })();
+
+    document.getElementById("snowBtn").addEventListener("click", () => {
+      state.snowEnabled = !state.snowEnabled;
+      saveState();
+      render();
+    });
 
     document.querySelectorAll(".mode-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1532,17 +1869,27 @@
     });
 
     document.getElementById("timerSelect").addEventListener("change", (e) => {
+      clearTimeout(autoAdvanceTimeout);
       state.timerSec = Number(e.target.value);
       remainingSeconds = state.timerSec;
       stopTimer();
       saveState();
       render();
+      if (state.timerSec > 0) startTimer();
     });
 
     document.getElementById("timerToggleBtn").addEventListener("click", () => {
       if (!state.timerSec) return;
       if (timerInterval) stopTimer();
       else startTimer();
+    });
+
+    document.getElementById("retryTimerBtn").addEventListener("click", () => {
+      const q = getCurrentQuestion();
+      if (q) delete expiredQuestions[q.id];
+      remainingSeconds = Number(state.timerSec || 0);
+      render();
+      startTimer();
     });
 
     document.getElementById("addGroupBtn").addEventListener("click", () => {
@@ -1582,11 +1929,18 @@
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const q = getCurrentQuestion();
+        if (Number(state.timerSec) > 0 && q && expiredQuestions[q.id]) {
+          showToast(t().toastTimeUp);
+          return;
+        }
+        clearTimeout(autoAdvanceTimeout);
         state.category = btn.dataset.cat;
         state.currentIndex = 0;
         remainingSeconds = Number(state.timerSec || 0);
         saveState();
         render();
+        if (state.timerSec > 0) startTimer();
       });
     });
 
@@ -1604,26 +1958,47 @@
     });
 
     document.getElementById("prevBtn").addEventListener("click", () => {
+      const q = getCurrentQuestion();
+      if (Number(state.timerSec) > 0 && q && expiredQuestions[q.id]) return;
       if (state.currentIndex > 0) {
+        clearTimeout(autoAdvanceTimeout);
         state.currentIndex -= 1;
         remainingSeconds = Number(state.timerSec || 0);
         saveState();
         render();
+        if (state.timerSec > 0) startTimer();
       }
     });
 
     document.getElementById("nextBtn").addEventListener("click", () => {
+      const q = getCurrentQuestion();
+      if (Number(state.timerSec) > 0 && q && expiredQuestions[q.id]) return;
       const list = getFilteredQuestions();
       if (state.currentIndex < list.length - 1) {
+        clearTimeout(autoAdvanceTimeout);
         state.currentIndex += 1;
         remainingSeconds = Number(state.timerSec || 0);
         saveState();
         render();
+        if (state.timerSec > 0) startTimer();
       }
     });
 
     document.getElementById("finishBtn").addEventListener("click", () => {
       document.getElementById("resultSheet").scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("shuffleCardsBtn").addEventListener("click", () => {
+      state.greetingDeck = buildGreetingDeck();
+      saveState();
+      renderGreetings();
+      showToast(t().toastShuffled);
+    });
+
+    document.getElementById("printCardsBtn").addEventListener("click", () => {
+      document.body.classList.add("print-greetings-only");
+      window.print();
+      setTimeout(() => document.body.classList.remove("print-greetings-only"), 400);
     });
 
     document.getElementById("openPreviewBtn").addEventListener("click", () => {
@@ -1635,11 +2010,15 @@
       document.getElementById("previewModal").classList.remove("open");
     });
 
-    document.getElementById("modalPdfBtn").addEventListener("click", () => window.print());
+    document.getElementById("modalPdfBtn").addEventListener("click", () => {
+      document.body.classList.remove("print-greetings-only");
+      window.print();
+    });
 
     document.getElementById("modalJpgBtn").addEventListener("click", () => {
       const tr = t();
-      const stats = computeStats();
+      const pool = getFilteredQuestions();
+      const stats = computeStats(state.answers, pool);
       const canvas = document.createElement("canvas");
       canvas.width = 1200;
       canvas.height = 520;
@@ -1650,15 +2029,15 @@
       ctx.lineWidth = 4;
       ctx.strokeRect(24, 24, 1152, 472);
       ctx.fillStyle = "#fde047";
-      ctx.font = "700 36px system-ui, sans-serif";
+      ctx.font = "700 34px system-ui, sans-serif";
       ctx.fillText(tr.resultHeading, 70, 100);
       ctx.fillStyle = "#f8fafc";
       ctx.font = "600 26px system-ui, sans-serif";
       ctx.fillText(`${tr.sumParticipant}: ${state.name.trim() || "-"}`, 70, 180);
       ctx.fillText(`${tr.sumScore}: ${stats.totalScore} / 100   |   ${tr.sumGrade}: ${stats.gradeInfo.code} (${stats.gradeInfo.note})`, 70, 240);
-      ctx.fillText(`${tr.sumAnswered}: ${stats.answeredCount} / 40   |   ${tr.sumAccuracy}: ${stats.accuracy}%`, 70, 300);
+      ctx.fillText(`${tr.sumAnswered}: ${stats.answeredCount} / ${pool.length}   |   ${tr.sumAccuracy}: ${stats.accuracy}%`, 70, 300);
       const a = document.createElement("a");
-      a.download = "christmas-quiz-40.jpg";
+      a.download = `christmas-quiz-${state.category.toLowerCase()}.jpg`;
       a.href = canvas.toDataURL("image/jpeg", 0.94);
       a.click();
       showToast(tr.toastJpg);
@@ -1666,7 +2045,9 @@
 
     document.getElementById("resetBtn").addEventListener("click", () => {
       if (!confirm(t().confirmReset)) return;
+      clearTimeout(autoAdvanceTimeout);
       stopTimer();
+      expiredQuestions = {};
       const cleanName = state.name.trim();
       if (cleanName) {
         const key = normalizeIdentity(state.ip, cleanName);
@@ -1678,6 +2059,7 @@
         lang: state.lang,
         mode: state.mode,
         projector: false,
+        snowEnabled: true,
         category: "ALL",
         name: "",
         ip: state.ip || "LOCAL-DEVICE",
@@ -1685,7 +2067,8 @@
         answers: {},
         timerSec: state.timerSec || 0,
         activeGroupIdx: 0,
-        groups: DEFAULT_GROUPS.map((g) => ({ ...g }))
+        groups: DEFAULT_GROUPS.map((g) => ({ ...g })),
+        greetingDeck: buildGreetingDeck()
       };
       remainingSeconds = state.timerSec || 0;
       saveState();
@@ -1704,6 +2087,7 @@
     })();
 
     render();
+    if (Number(state.timerSec) > 0) startTimer();
   </script>
 </body>
 </html>
