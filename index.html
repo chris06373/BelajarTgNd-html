@@ -32,149 +32,627 @@
       color: var(--text);
       min-height: 100vh;
       padding: 20px;
-      position: relative;
-      overflow-x: hidden;
     }
 
-    #snowCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 1; display: none; }
-    body.snow-on #snowCanvas { display: block; }
-    body.class-projector #snowCanvas { display: none; }
-
-    .app { position: relative; z-index: 2; max-width: 1140px; margin: 0 auto; }
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
 
     body.class-projector .meta-bar,
     body.class-projector .panel-grid,
-    body.class-projector .category-tabs,
-    body.class-projector .play-lab { display: none; }
+    body.class-projector .category-tabs {
+      display: none;
+    }
 
-    body.class-projector .q-prompt { font-size: clamp(1.35rem, 2.8vw, 2.1rem); }
-    body.class-projector .option-btn { font-size: 1.15rem; padding: 18px 20px; }
+    body.class-projector .q-prompt {
+      font-size: clamp(1.35rem, 2.8vw, 2.1rem);
+    }
+
+    body.class-projector .option-btn {
+      font-size: 1.15rem;
+      padding: 18px 20px;
+    }
 
     header {
-      display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
       background: linear-gradient(145deg, rgba(18, 38, 31, 0.96), rgba(8, 19, 15, 0.96));
-      border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 24px; margin-bottom: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 14px;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
     }
 
-    .title-group h1 { margin: 0 0 4px; font-size: clamp(1.25rem, 2.5vw, 1.8rem); letter-spacing: -0.02em; }
-    .title-group p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .title-group h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.25rem, 2.5vw, 1.8rem);
+      letter-spacing: -0.02em;
+    }
 
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .title-group p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
 
-    button, input, select { font: inherit; border-radius: 11px; border: 1px solid var(--border); }
-    button { background: var(--surface-2); color: var(--text); padding: 9px 13px; cursor: pointer; transition: transform 0.14s ease, border-color 0.15s ease, opacity 0.15s ease; }
-    button:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--gold); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
 
-    button.primary { background: linear-gradient(135deg, var(--crimson), #991b1b); border-color: rgba(250, 204, 21, 0.45); font-weight: 600; }
-    button.gold { background: linear-gradient(135deg, #ca8a04, #eab308); color: #0b1914; border-color: transparent; font-weight: 700; }
-    button.emerald { background: linear-gradient(135deg, #059669, #10b981); color: #052e16; border-color: transparent; font-weight: 700; }
-    button.danger-soft { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.45); color: #fecdd3; }
+    button, input, select {
+      font: inherit;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
 
-    .mode-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: rgba(18, 38, 31, 0.88); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 14px; }
-    .play-lab { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; margin-bottom: 14px; }
-    .lab-card { background: rgba(18, 38, 31, 0.92); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
-    .lab-card h4 { margin: 0 0 4px; font-size: 0.98rem; color: #fde047; }
-    .lab-snippet { background: var(--surface-2); border: 1px solid rgba(234, 179, 8, 0.2); border-radius: 12px; padding: 10px 12px; font-size: 0.86rem; line-height: 1.5; color: var(--text); white-space: pre-line; min-height: 76px; }
-    .lab-meta { font-size: 0.78rem; color: var(--muted); }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
 
-    .mode-switch { display: flex; flex-wrap: wrap; gap: 8px; }
-    .mode-btn.active { background: linear-gradient(135deg, #059669, #10b981); color: #052e16; border-color: transparent; font-weight: 700; }
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--gold);
+    }
 
-    .timer-box { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.9rem; }
-    .timer-readout { padding: 6px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--gold); color: #fde047; font-weight: 700; min-width: 78px; text-align: center; }
-    .timer-readout.expired { border-color: var(--red); color: #fda4af; background: rgba(244, 63, 94, 0.16); }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
 
-    .group-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; display: none; }
+    button.primary {
+      background: linear-gradient(135deg, var(--crimson), #991b1b);
+      border-color: rgba(250, 204, 21, 0.45);
+      font-weight: 600;
+    }
+
+    button.gold {
+      background: linear-gradient(135deg, #ca8a04, #eab308);
+      color: #0b1914;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    button.emerald {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #052e16;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    button.danger-soft {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+    }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(18, 38, 31, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .mode-switch {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #052e16;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .timer-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .timer-readout {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--gold);
+      color: #fde047;
+      font-weight: 700;
+      min-width: 78px;
+      text-align: center;
+    }
+
+    .group-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
     .group-panel.active { display: block; }
-    .group-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .group-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-    .group-card { background: var(--surface-2); border: 1.5px solid rgba(234, 179, 8, 0.25); border-radius: 14px; padding: 12px 14px; cursor: pointer; }
-    .group-card.active-turn { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.25); }
-    .group-card input { width: 100%; padding: 6px 8px; margin-bottom: 8px; background: var(--surface); color: var(--text); font-weight: 600; }
-    .group-score-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-    .category-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .tab-btn { padding: 9px 14px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; background: var(--surface); }
-    .tab-btn.active { background: linear-gradient(135deg, #ca8a04, #eab308); color: #0b1914; border-color: transparent; }
+    .group-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
 
-    .meta-bar { display: grid; grid-template-columns: 1.5fr repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 16px; }
-    .card label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
-    .card input, select { padding: 10px 12px; background: var(--surface-2); color: var(--text); }
+    .group-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .group-card {
+      background: var(--surface-2);
+      border: 1.5px solid rgba(234, 179, 8, 0.25);
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+
+    .group-card.active-turn {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.25);
+    }
+
+    .group-card input {
+      width: 100%;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .group-score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .category-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: var(--surface);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #ca8a04, #eab308);
+      color: #0b1914;
+      border-color: transparent;
+    }
+
+    .meta-bar {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+    }
+
+    .card label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .card input, select {
+      padding: 10px 12px;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
     .card input { width: 100%; }
-    .name-gate-note { margin-top: 8px; font-size: 0.8rem; color: #fde047; }
-    .stat-value { font-size: 1.18rem; font-weight: 700; color: var(--gold); word-break: break-word; }
 
-    .progress-wrap { height: 9px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
-    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--crimson), var(--gold), var(--green)); transition: width 0.25s ease; }
+    .name-gate-note {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: #fde047;
+    }
 
-    .question-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; }
-    .q-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; background: var(--surface-2); border: 1px solid var(--border); }
-    .badge.locked { border-color: var(--red); color: #fda4af; background: rgba(244, 63, 94, 0.14); }
-    .q-prompt { font-size: 1.15rem; line-height: 1.5; margin: 0 0 18px; font-weight: 600; }
-    .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .option-btn { text-align: left; padding: 14px 16px; line-height: 1.4; }
-    .option-btn.correct { border-color: var(--green); background: rgba(16, 185, 129, 0.18); }
-    .option-btn.wrong { border-color: var(--red); background: rgba(244, 63, 94, 0.18); }
-    .feedback { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); border-left: 4px solid var(--gold); font-size: 0.94rem; line-height: 1.5; }
-    .feedback.locked-note { border-left-color: var(--red); }
+    .stat-value {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--gold);
+      word-break: break-word;
+    }
 
-    .pagination-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: rgba(18, 38, 31, 0.88); border: 1px solid var(--border); border-radius: 16px; padding: 12px 16px; margin-bottom: 22px; }
-    .page-pills { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; max-width: 680px; }
-    .page-pill { min-width: 32px; height: 32px; padding: 0 8px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600; background: var(--surface-2); border: 1px solid rgba(234, 179, 8, 0.24); position: relative; }
-    .page-pill.answered::after { content: ""; position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--green); }
-    .page-pill.timed-out::after { content: ""; position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--red); }
-    .page-pill.active { background: linear-gradient(135deg, #ca8a04, #eab308); color: #0b1914; border-color: transparent; }
+    .progress-wrap {
+      height: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
 
-    .panel-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
-    .joy-wall { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 24px; }
-    .joy-form { display: grid; grid-template-columns: 1fr 2fr auto; gap: 10px; margin-top: 12px; }
-    .joy-form input, .joy-form select { background: var(--surface-2); color: var(--text); padding: 10px 12px; }
-    .joy-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 16px; }
-    .joy-note { background: linear-gradient(160deg, rgba(200, 30, 58, 0.16), rgba(8, 19, 15, 0.92)); border: 1px solid rgba(234, 179, 8, 0.35); border-radius: 14px; padding: 13px 15px; }
-    .joy-note small { color: var(--muted); display: block; margin-top: 6px; }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--crimson), var(--gold), var(--green));
+      transition: width 0.25s ease;
+    }
 
-    .result-sheet { position: relative; overflow: hidden; background: radial-gradient(circle at 92% 10%, rgba(234, 179, 8, 0.22), transparent 36%), radial-gradient(circle at 8% 92%, rgba(200, 30, 58, 0.24), transparent 42%), linear-gradient(155deg, #132c23 0%, #0b1a14 55%, #16221c 100%); border: 1.5px solid rgba(234, 179, 8, 0.65); border-radius: 24px; padding: 28px; box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45); }
-    .result-banner { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid rgba(234, 179, 8, 0.32); }
-    .result-banner h2 { margin: 0 0 6px; font-size: 1.42rem; color: #fde047; }
-    .card-meta-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .result-summary-grid { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .summary-box { background: rgba(8, 19, 15, 0.78); border: 1px solid rgba(234, 179, 8, 0.3); border-radius: 14px; padding: 13px 15px; }
-    .summary-box span { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
-    .summary-box strong { font-size: 1.1rem; color: var(--text); }
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
 
-    .table-wrap { position: relative; overflow-x: auto; max-height: 420px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 9px 11px; border-bottom: 1px solid rgba(234, 179, 8, 0.18); text-align: left; }
-    th { color: #fde047; font-weight: 600; position: sticky; top: 0; background: #0d1f18; }
-    .empty-result { text-align: center; padding: 20px; color: var(--muted); font-size: 0.94rem; }
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
 
-    .history-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 24px; }
-    .history-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .history-head h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fde047; }
-    .history-list { display: grid; gap: 10px; margin-top: 12px; }
-    .history-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 14px; background: var(--surface-2); border: 1px solid rgba(234, 179, 8, 0.22); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(3, 10, 7, 0.78); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 1000; }
+    .q-prompt {
+      font-size: 1.15rem;
+      line-height: 1.5;
+      margin: 0 0 18px;
+      font-weight: 600;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 14px 16px;
+      line-height: 1.4;
+    }
+
+    .option-btn.correct {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.18);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--red);
+      background: rgba(244, 63, 94, 0.18);
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border-left: 4px solid var(--gold);
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(18, 38, 31, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 22px;
+    }
+
+    .page-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+      max-width: 680px;
+    }
+
+    .page-pill {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid rgba(234, 179, 8, 0.24);
+      position: relative;
+    }
+
+    .page-pill.answered::after {
+      content: "";
+      position: absolute;
+      bottom: 3px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .page-pill.active {
+      background: linear-gradient(135deg, #ca8a04, #eab308);
+      color: #0b1914;
+      border-color: transparent;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .result-sheet {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 92% 10%, rgba(234, 179, 8, 0.22), transparent 36%),
+        radial-gradient(circle at 8% 92%, rgba(200, 30, 58, 0.24), transparent 42%),
+        linear-gradient(155deg, #132c23 0%, #0b1a14 55%, #16221c 100%);
+      border: 1.5px solid rgba(234, 179, 8, 0.65);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .result-banner {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(234, 179, 8, 0.32);
+    }
+
+    .result-banner h2 {
+      margin: 0 0 6px;
+      font-size: 1.42rem;
+      color: #fde047;
+    }
+
+    .card-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .result-summary-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .summary-box {
+      background: rgba(8, 19, 15, 0.78);
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      border-radius: 14px;
+      padding: 13px 15px;
+    }
+
+    .summary-box span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-box strong {
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+
+    .table-wrap {
+      position: relative;
+      overflow-x: auto;
+      max-height: 420px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid rgba(234, 179, 8, 0.18);
+      text-align: left;
+    }
+
+    th {
+      color: #fde047;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      background: #0d1f18;
+    }
+
+    .empty-result {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .history-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+
+    .history-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-head h3 {
+      margin: 0 0 4px;
+      font-size: 1.15rem;
+      color: #fde047;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .history-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid rgba(234, 179, 8, 0.22);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 10, 7, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
     .modal-backdrop.open { display: flex; }
-    .modal-box { width: min(980px, 100%); max-height: 92vh; overflow: auto; background: #0d1e18; border: 1.5px solid rgba(234, 179, 8, 0.55); border-radius: 22px; padding: 22px; }
-    .modal-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(234, 179, 8, 0.24); }
-    .feature-view-card { background: linear-gradient(155deg, rgba(200, 30, 58, 0.16), rgba(8, 19, 15, 0.94)); border: 1px solid rgba(234, 179, 8, 0.45); border-radius: 18px; padding: 24px; line-height: 1.75; white-space: pre-line; font-size: 1.05rem; }
 
-    .toast { position: fixed; right: 20px; bottom: 20px; background: #0f291e; color: #fef08a; border: 1px solid var(--gold); padding: 12px 16px; border-radius: 12px; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 1200; }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .modal-box {
+      width: min(980px, 100%);
+      max-height: 92vh;
+      overflow: auto;
+      background: #0d1e18;
+      border: 1.5px solid rgba(234, 179, 8, 0.55);
+      border-radius: 22px;
+      padding: 20px;
+    }
 
-    @media (max-width: 980px) { .meta-bar { grid-template-columns: repeat(3, 1fr); } .result-summary-grid { grid-template-columns: repeat(2, 1fr); } .play-lab { grid-template-columns: 1fr; } }
-    @media (max-width: 680px) { .meta-bar { grid-template-columns: repeat(2, 1fr); } .options { grid-template-columns: 1fr; } .joy-form { grid-template-columns: 1fr; } }
-    @media print { body * { visibility: hidden !important; } #previewCardMount, #previewCardMount * { visibility: visible !important; } #previewCardMount { position: fixed; inset: 14px; } }
+    .modal-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(234, 179, 8, 0.24);
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #0f291e;
+      color: #fef08a;
+      border: 1px solid var(--gold);
+      padding: 12px 16px;
+      border-radius: 12px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .meta-bar { grid-template-columns: repeat(3, 1fr); }
+      .result-summary-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 680px) {
+      .meta-bar { grid-template-columns: repeat(2, 1fr); }
+      .options { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #previewCardMount, #previewCardMount * { visibility: visible !important; }
+      #previewCardMount { position: fixed; inset: 14px; }
+    }
   </style>
 </head>
-<body class="snow-on">
-  <canvas id="snowCanvas"></canvas>
-
+<body>
   <div class="app">
     <header>
       <div class="title-group">
@@ -182,7 +660,6 @@
         <p id="appSubtitle"></p>
       </div>
       <div class="controls">
-        <button id="snowBtn" type="button">❄️ Salju: ON</button>
         <button id="langBtn" type="button"></button>
         <button id="projectorBtn" type="button"></button>
         <button id="openPreviewBtn" type="button" class="gold" disabled></button>
@@ -209,52 +686,6 @@
       </div>
     </section>
 
-    <section class="play-lab" aria-label="Poetry, Clue & Motivation Lab">
-      <div class="lab-card">
-        <div>
-          <h4>📜 Puisi Natal Multilingual</h4>
-          <div class="lab-meta" id="poemLangMeta">Bahasa: ID</div>
-        </div>
-        <div class="lab-snippet" id="poemSnippet"></div>
-        <div class="controls">
-          <select id="poemLangSelect" aria-label="Poem Language">
-            <option value="AUTO">Auto (Ikut Quiz)</option>
-            <option value="id">Indonesia</option>
-            <option value="en">English</option>
-            <option value="zh">Mandarin (中文)</option>
-          </select>
-          <button type="button" id="nextPoemBtn">↻ Ganti</button>
-          <button type="button" id="viewPoemBtn" class="emerald">👁️ View</button>
-          <button type="button" id="sharePoemBtn" class="gold">📤 Bagikan</button>
-        </div>
-      </div>
-
-      <div class="lab-card">
-        <div>
-          <h4>💡 Petunjuk Pemahaman (Anti-Hafalan)</h4>
-          <div class="lab-meta" id="clueMeta">Konteks Lagu & Tradisi</div>
-        </div>
-        <div class="lab-snippet" id="clueText">Klik "Buka Petunjuk" untuk memahami makna lagu/tradisi tanpa sekadar menghafal huruf A/B/C/D.</div>
-        <div class="controls">
-          <button type="button" id="revealClueBtn">🔍 Buka Petunjuk</button>
-          <button type="button" id="shareJoyBtn" class="gold">🎁 Salin Ucapan</button>
-        </div>
-      </div>
-
-      <div class="lab-card">
-        <div>
-          <h4>✨ Kata Motivasi Variatif</h4>
-          <div class="lab-meta" id="motiMeta">Membangun • Mendidik • Menghibur</div>
-        </div>
-        <div class="lab-snippet" id="motiSnippet"></div>
-        <div class="controls">
-          <button type="button" id="nextMotiBtn">↻ Acak</button>
-          <button type="button" id="viewMotiBtn" class="emerald">👁️ View</button>
-          <button type="button" id="shareMotiBtn" class="gold">📤 Bagikan</button>
-        </div>
-      </div>
-    </section>
-
     <section class="group-panel" id="groupPanel">
       <div class="group-top">
         <div>
@@ -262,7 +693,6 @@
           <div id="groupTurnHint" style="font-size:0.84rem;color:var(--muted);"></div>
         </div>
         <div class="controls">
-          <button type="button" id="kindnessBonusBtn" class="emerald">🤝 Bonus Berbagi (+2.5)</button>
           <button type="button" id="addGroupBtn" class="emerald"></button>
           <button type="button" id="nextTurnBtn"></button>
           <button type="button" id="exportCsvBtn" class="gold"></button>
@@ -284,50 +714,54 @@
         <input id="participantName" type="text" autocomplete="name" required />
         <div class="name-gate-note" id="nameGateNote"></div>
       </div>
-      <div class="card"><label id="ipLabel"></label><div class="stat-value" id="ipStat" style="font-size:0.95rem;"></div></div>
-      <div class="card"><label id="progressLabel"></label><div class="stat-value" id="progressStat">0 / 40</div></div>
-      <div class="card"><label id="scoreLabel"></label><div class="stat-value" id="scoreStat">0 / 100</div></div>
-      <div class="card"><label id="gradeLabel"></label><div class="stat-value" id="gradeStat">-</div></div>
-      <div class="card"><label id="accuracyLabel"></label><div class="stat-value" id="accuracyStat">0%</div></div>
+      <div class="card">
+        <label id="ipLabel"></label>
+        <div class="stat-value" id="ipStat" style="font-size:0.95rem;"></div>
+      </div>
+      <div class="card">
+        <label id="progressLabel"></label>
+        <div class="stat-value" id="progressStat">0 / 40</div>
+      </div>
+      <div class="card">
+        <label id="scoreLabel"></label>
+        <div class="stat-value" id="scoreStat">0 / 100</div>
+      </div>
+      <div class="card">
+        <label id="gradeLabel"></label>
+        <div class="stat-value" id="gradeStat">-</div>
+      </div>
+      <div class="card">
+        <label id="accuracyLabel"></label>
+        <div class="stat-value" id="accuracyStat">0%</div>
+      </div>
     </section>
 
-    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
     <main id="quizContainer"></main>
 
     <nav class="pagination-bar" id="paginationBar">
-      <button id="prevBtn" type="button" disabled></button>
+      <button id="prevBtn" type="button"></button>
       <div class="page-pills" id="pagePills"></div>
       <div class="controls">
         <button id="finishBtn" type="button" class="primary"></button>
-        <button id="nextBtn" type="button" disabled></button>
+        <button id="nextBtn" type="button"></button>
       </div>
     </nav>
 
     <div class="panel-grid">
-      <section class="joy-wall" aria-label="Joy & Sharing Wall">
-        <h3 style="margin:0 0 4px;color:#fde047;">🌟 Pohon Harapan & Aksi Berbagi Sukacita</h3>
-        <div style="color:var(--muted);font-size:0.86rem;">Tuliskan doa Natal, salam toleransi, atau rencana berbagi sembako/kunjungan dengan sesama.</div>
-        <form class="joy-form" id="joyForm">
-          <select id="joyCategory">
-            <option value="🤝 Berbagi Sembako">🤝 Berbagi Sembako</option>
-            <option value="🕊️ Salam Toleransi">🕊️ Salam Toleransi</option>
-            <option value="🎶 Nyanyian Kasih">🎶 Nyanyian Kasih</option>
-          </select>
-          <input id="joyMessage" type="text" maxlength="160" placeholder="Contoh: Berbagi kue & doa untuk tetangga sekitar..." />
-          <button type="submit" class="gold">Gantung di Pohon</button>
-        </form>
-        <div class="joy-cards" id="joyCards"></div>
-      </section>
-
       <section class="result-sheet" id="resultSheet" aria-live="polite"></section>
-
       <section class="history-card">
         <div class="history-head">
           <div>
             <h3 id="historyTitle"></h3>
             <div id="historySubtitle" style="color: var(--muted); font-size: 0.86rem;"></div>
           </div>
-          <div class="controls"><button type="button" id="exportJsonBtn"></button></div>
+          <div class="controls">
+            <button type="button" id="exportJsonBtn"></button>
+          </div>
         </div>
         <div id="historyList" class="history-list"></div>
       </section>
@@ -348,86 +782,188 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="featureModal" role="dialog" aria-modal="true">
-    <div class="modal-box" style="width:min(680px,100%);">
-      <div class="modal-top">
-        <h3 id="featureModalTitle" style="margin:0;color:#fde047;"></h3>
-        <div class="controls">
-          <button id="featureShareBtn" type="button" class="gold">📤 Bagikan</button>
-          <button id="closeFeatureModalBtn" type="button">✕ Tutup</button>
-        </div>
-      </div>
-      <div class="feature-view-card" id="featureModalBody"></div>
-    </div>
-  </div>
-
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const PTS = 2.5;
-
-    const POEMS = [
-      { id: "Bintang Damai", en: "Star of Peace", zh: "和平之星 (Hépíng zhī Xīng)", body: { id: "Lilin menyala di malam sunyi,\nBintang kecil menuntun hati,\nNatal hadir membawa damai,\nKasih bertumbuh tanpa batas.", en: "Candles glow in the quiet night,\nA gentle star guides every heart,\nChristmas brings a lasting peace,\nWhere kindness grows and never parts.", zh: "平安夜里烛光微亮，\n一颗星辰照亮心房，\n圣诞带来温暖和平，\n愿爱与善意常在身旁。" } },
-      { id: "Nyanyian Sesama", en: "Song of Neighbors", zh: "邻里欢歌 (Línlǐ Huāngē)", body: { id: "Bukan sekadar kado berhias pita,\nMelainkan sapa yang membuka pintu,\nSatu lagu, satu doa, satu senyuman,\nMenjadikan rumah kita penuh harapan.", en: "More than ribbons on a box,\nIt is a greeting that opens doors,\nOne shared song, one prayer, one smile,\nMakes every home feel warm once more.", zh: "不止是丝带包装的礼物，\n更是推开家门的一声问候，\n一首歌、一句祝福、一个微笑，\n让希望洒满每一座小屋。" } },
-      { id: "Harmoni Nusantara", en: "Nusantara Harmony", zh: "和谐共融 (Héxié Gòngróng)", body: { id: "Dari Ambon hingga tanah Papua,\nLonceng damai bersahut mesra,\nMerajut rukun dalam perbedaan,\nSukacita Natal jadi kekuatan.", en: "From Ambon shores to Papua hills,\nBells of harmony ring out clear,\nWeaving unity through difference,\nChristmas joy draws everyone near.", zh: "从安汶海滨到巴布亚群山，\n和平的钟声温柔回响，\n在多元中编织友爱与理解，\n圣诞的喜乐凝聚人心。" } }
-    ];
-
-    const MOTIVATIONS = [
-      { id: { tag: "Membangun", text: "Sukacita paling terasa saat dibagikan—satu senyum hari ini bisa jadi terang bagi orang lain." }, en: { tag: "Uplifting", text: "Joy multiplies when shared—one kind word today can brighten someone's whole season." }, zh: { tag: "温暖鼓舞", text: "快乐在分享中加倍——今天一句善意的话，就能点亮他人的冬夜。" } },
-      { id: { tag: "Mendidik", text: "Belajar lagu lintas budaya melatih telinga, ingatan, dan empati pada tradisi sesama." }, en: { tag: "Educational", text: "Learning songs across cultures sharpens memory, rhythm, and respect for every tradition." }, zh: { tag: "寓教于乐", text: "跨文化学歌不仅锻炼记忆与节奏，更让我们学会尊重彼此的传统。" } },
-      { id: { tag: "Menghibur", text: "Salah nada bukan gagal—itu cuma intro lucu menuju 'Fa-la-la' berikutnya!" }, en: { tag: "Playful", text: "A missed note isn't a mistake—it's just a plot twist before the next 'Fa-la-la'!" }, zh: { tag: "轻松幽默", text: "唱错一个音不算失误，那只是下一句欢笑的前奏！" } }
-    ];
+    const PTS = 2.5; // 40 questions x 2.5 = 100
 
     const I18N = {
       id: {
-        docTitle: "Kuis Lagu & Tradisi Natal", appTitle: "🎄 Kuis Lagu & Tradisi Natal (40 Soal)", appSubtitle: "10 Bahasa Inggris • 10 Mandarin • 20 Tradisi Natal Indonesia • Nilai Maks 100",
-        langBtn: "🌐 EN / ID", projectorBtnOn: "🖥️ Mode Proyektor: Aktif", projectorBtnOff: "🖥️ Mode Proyektor", openPreviewBtn: "🖨️ Preview & Cetak", resetBtn: "↺ Reset",
-        modeSolo: "👤 Mode Solo", modeClass: "🏫 Mode Kelas", modeGroup: "👥 Mode Kelompok",
-        timerLabel: "Timer:", timerOff: "Mati", timerStart: "▶ Mulai", timerPause: "⏸ Jeda",
-        groupPanelTitle: "👥 Papan Skor Kelompok & Kelas", groupTurnHint: "Klik kartu untuk memilih giliran kelompok aktif. Jawaban benar otomatis menambah poin kelompok.",
-        addGroupBtn: "+ Tambah Kelompok", nextTurnBtn: "↻ Giliran Berikutnya", exportCsvBtn: "📊 Ekspor CSV Kelas", exportJsonBtn: "💾 Ekspor JSON",
-        tabAll: "Semua (40)", tabEn: "🇬🇧 Bahasa Inggris (10)", tabZh: "🇨🇳 Mandarin (10)", tabIdTrad: "🇮🇩 Tradisi Natal Indonesia (20)",
-        nameLabel: "Nama Peserta / Kelas (Wajib)", namePlaceholder: "Masukkan nama lengkap atau nama kelas", nameVerified: "Nama terverifikasi.", nameRequired: "Isi nama untuk membuka jawaban.",
-        ipLabel: "IP Address", ipDetecting: "Mendeteksi...", progressLabel: "Progres", scoreLabel: "Total Skor", gradeLabel: "Grade", accuracyLabel: "Akurasi",
-        prevBtn: "← Sebelumnya", nextBtn: "Berikutnya →", finishBtn: "✓ Hasil Akhir",
-        historyTitle: "🕒 Histori Pengerjaan (IP + Nama)", historyNeedName: "Isi nama terlebih dahulu untuk melihat histori.", historyNoIdentity: "Belum ada identitas aktif.", historyEmpty: "Belum ada histori tersimpan.",
-        modalTitle: "✨ Preview Card Hasil (JPG / PDF)", modalJpgBtn: "🖼️ Simpan JPG", modalPdfBtn: "📄 Cetak / PDF", closeModalBtn: "✕ Tutup",
-        questionBadge: "Soal", resultHeading: "✨ Rekap Hasil Kuis (40 Soal • Maks 100)",
-        colNum: "#", colCat: "Kategori", colTopic: "Topik", colAnswer: "Jawaban", colStatus: "Status", colScore: "Skor",
-        correct: "✅ Benar", wrong: "❌ Salah", emptyResult: "Belum ada soal yang dijawab. Isi nama dan jawab minimal 1 soal.",
-        sumParticipant: "Peserta", sumScore: "Skor", sumGrade: "Grade", sumAnswered: "Terjawab", sumAccuracy: "Akurasi",
-        gradeNoteNone: "Belum ada nilai", gradeNoteA: "85–100 (≥85)", gradeNoteB: "72–80 (81–84 → B)", gradeNoteC: "65–70 / Remedial",
-        toastJpg: "Card JPG diunduh.", toastCsv: "CSV kelas diunduh.", toastJson: "JSON histori diunduh.", toastReset: "Sesi & histori direset.", toastTimeUp: "Waktu habis! Soal ini terkunci dan tidak bisa dijawab lagi.",
-        confirmReset: "Reset sesi aktif dan histori IP + Nama ini?", turnLabel: "Giliran", activeGroupBadge: "Aktif", ptsSuffix: "pts", attemptPrefix: "Percobaan", answeredShort: "Terjawab", defaultGroupPrefix: "Kelompok", maxGroupsToast: "Maksimal 8 kelompok.",
-        lockedBadge: "🔒 Terkunci (Waktu Habis)", lockedExplanation: "Waktu untuk soal ini sudah habis sehingga jawaban dikunci. Pelajari penjelasannya agar paham konsepnya:"
+        docTitle: "Kuis Lagu & Tradisi Natal",
+        appTitle: "🎄 Kuis Lagu & Tradisi Natal (40 Soal)",
+        appSubtitle: "10 Bahasa Inggris • 10 Mandarin • 20 Tradisi Natal Indonesia • Nilai Maks 100",
+        langBtn: "🌐 EN / ID",
+        projectorBtnOn: "🖥️ Mode Proyektor: Aktif",
+        projectorBtnOff: "🖥️ Mode Proyektor",
+        openPreviewBtn: "🖨️ Preview & Cetak",
+        resetBtn: "↺ Reset",
+        modeSolo: "👤 Mode Solo",
+        modeClass: "🏫 Mode Kelas",
+        modeGroup: "👥 Mode Kelompok",
+        timerLabel: "Timer:",
+        timerOff: "Mati",
+        timerStart: "▶ Mulai",
+        timerPause: "⏸ Jeda",
+        groupPanelTitle: "👥 Papan Skor Kelompok & Kelas",
+        groupTurnHint: "Klik kartu untuk memilih giliran kelompok aktif. Jawaban benar otomatis menambah poin kelompok.",
+        addGroupBtn: "+ Tambah Kelompok",
+        nextTurnBtn: "↻ Giliran Berikutnya",
+        exportCsvBtn: "📊 Ekspor CSV Kelas",
+        exportJsonBtn: "💾 Ekspor JSON",
+        tabAll: "Semua (40)",
+        tabEn: "🇬🇧 Bahasa Inggris (10)",
+        tabZh: "🇨🇳 Mandarin (10)",
+        tabIdTrad: "🇮🇩 Tradisi Natal Indonesia (20)",
+        nameLabel: "Nama Peserta / Kelas (Wajib)",
+        namePlaceholder: "Masukkan nama lengkap atau nama kelas",
+        nameVerified: "Nama terverifikasi.",
+        nameRequired: "Isi nama untuk membuka jawaban.",
+        ipLabel: "IP Address",
+        ipDetecting: "Mendeteksi...",
+        progressLabel: "Progres",
+        scoreLabel: "Total Skor",
+        gradeLabel: "Grade",
+        accuracyLabel: "Akurasi",
+        prevBtn: "← Sebelumnya",
+        nextBtn: "Berikutnya →",
+        finishBtn: "✓ Hasil Akhir",
+        historyTitle: "🕒 Histori Pengerjaan (IP + Nama)",
+        historyNeedName: "Isi nama terlebih dahulu untuk melihat histori.",
+        historyNoIdentity: "Belum ada identitas aktif.",
+        historyEmpty: "Belum ada histori tersimpan.",
+        modalTitle: "✨ Preview Card Hasil (JPG / PDF)",
+        modalJpgBtn: "🖼️ Simpan JPG",
+        modalPdfBtn: "📄 Cetak / PDF",
+        closeModalBtn: "✕ Tutup",
+        questionBadge: "Soal",
+        ptsBadge: "poin",
+        resultHeading: "✨ Rekap Hasil Kuis (40 Soal • Maks 100)",
+        colNum: "#",
+        colCat: "Kategori",
+        colTopic: "Topik",
+        colAnswer: "Jawaban",
+        colStatus: "Status",
+        colScore: "Skor",
+        correct: "✅ Benar",
+        wrong: "❌ Salah",
+        emptyResult: "Belum ada soal yang dijawab. Isi nama dan jawab minimal 1 soal.",
+        sumParticipant: "Peserta",
+        sumScore: "Skor",
+        sumGrade: "Grade",
+        sumAnswered: "Terjawab",
+        sumAccuracy: "Akurasi",
+        gradeNoteNone: "Belum ada nilai",
+        gradeNoteA: "85–100 (≥85)",
+        gradeNoteB: "72–80 (81–84 → B)",
+        gradeNoteC: "65–70 / Remedial",
+        toastJpg: "Card JPG diunduh.",
+        toastCsv: "CSV kelas diunduh.",
+        toastJson: "JSON histori diunduh.",
+        toastReset: "Sesi & histori direset.",
+        toastTimeUp: "Waktu soal habis!",
+        confirmReset: "Reset sesi aktif dan histori IP + Nama ini?",
+        turnLabel: "Giliran",
+        activeGroupBadge: "Aktif",
+        ptsSuffix: "pts",
+        attemptPrefix: "Percobaan",
+        answeredShort: "Terjawab",
+        defaultGroupPrefix: "Kelompok",
+        maxGroupsToast: "Maksimal 8 kelompok.",
+        minGroupsToast: "Minimal 2 kelompok."
       },
       en: {
-        docTitle: "Christmas Songs & Traditions Quiz", appTitle: "🎄 Christmas Songs & Traditions Quiz (40 Questions)", appSubtitle: "10 English • 10 Mandarin • 20 Indonesian Traditions • Max Score 100",
-        langBtn: "🌐 ID / EN", projectorBtnOn: "🖥️ Projector Mode: ON", projectorBtnOff: "🖥️ Projector Mode", openPreviewBtn: "🖨️ Preview & Print", resetBtn: "↺ Reset",
-        modeSolo: "👤 Solo Mode", modeClass: "🏫 Class Mode", modeGroup: "👥 Group Mode",
-        timerLabel: "Timer:", timerOff: "Off", timerStart: "▶ Start", timerPause: "⏸ Pause",
-        groupPanelTitle: "👥 Group & Class Scoreboard", groupTurnHint: "Click a card to set the active group turn. Correct answers automatically add group points.",
-        addGroupBtn: "+ Add Group", nextTurnBtn: "↻ Next Turn", exportCsvBtn: "📊 Export Class CSV", exportJsonBtn: "💾 Export JSON",
-        tabAll: "All (40)", tabEn: "🇬🇧 English (10)", tabZh: "🇨🇳 Mandarin (10)", tabIdTrad: "🇮🇩 Indonesian Traditions (20)",
-        nameLabel: "Participant / Class Name (Required)", namePlaceholder: "Enter your full name or class name", nameVerified: "Name verified.", nameRequired: "Enter a name to unlock answers.",
-        ipLabel: "IP Address", ipDetecting: "Detecting...", progressLabel: "Progress", scoreLabel: "Total Score", gradeLabel: "Grade", accuracyLabel: "Accuracy",
-        prevBtn: "← Previous", nextBtn: "Next →", finishBtn: "✓ Final Result",
-        historyTitle: "🕒 Attempt History (IP + Name)", historyNeedName: "Enter a name first to view history.", historyNoIdentity: "No active identity yet.", historyEmpty: "No saved attempts yet.",
-        modalTitle: "✨ Result Card Preview (JPG / PDF)", modalJpgBtn: "🖼️ Save JPG", modalPdfBtn: "📄 Print / PDF", closeModalBtn: "✕ Close",
-        questionBadge: "Question", resultHeading: "✨ Quiz Summary Card (40 Questions • Max 100)",
-        colNum: "#", colCat: "Category", colTopic: "Topic", colAnswer: "Answer", colStatus: "Status", colScore: "Score",
-        correct: "✅ Correct", wrong: "❌ Wrong", emptyResult: "No questions answered yet. Enter a name and answer at least 1 question.",
-        sumParticipant: "Participant", sumScore: "Score", sumGrade: "Grade", sumAnswered: "Answered", sumAccuracy: "Accuracy",
-        gradeNoteNone: "No score yet", gradeNoteA: "85–100 (≥85)", gradeNoteB: "72–80 (81–84 → B)", gradeNoteC: "65–70 / Remedial",
-        toastJpg: "JPG card downloaded.", toastCsv: "Class CSV downloaded.", toastJson: "History JSON downloaded.", toastReset: "Session & history reset.", toastTimeUp: "Time is up! This question is locked.",
-        confirmReset: "Reset active session and history for this IP + Name?", turnLabel: "Turn", activeGroupBadge: "Active", ptsSuffix: "pts", attemptPrefix: "Attempt", answeredShort: "Answered", defaultGroupPrefix: "Group", maxGroupsToast: "Maximum 8 groups.",
-        lockedBadge: "🔒 Locked (Time Up)", lockedExplanation: "Time expired for this question, so answering is locked. Review the explanation to understand the concept:"
+        docTitle: "Christmas Songs & Traditions Quiz",
+        appTitle: "🎄 Christmas Songs & Traditions Quiz (40 Questions)",
+        appSubtitle: "10 English • 10 Mandarin • 20 Indonesian Traditions • Max Score 100",
+        langBtn: "🌐 ID / EN",
+        projectorBtnOn: "🖥️ Projector Mode: ON",
+        projectorBtnOff: "🖥️ Projector Mode",
+        openPreviewBtn: "🖨️ Preview & Print",
+        resetBtn: "↺ Reset",
+        modeSolo: "👤 Solo Mode",
+        modeClass: "🏫 Class Mode",
+        modeGroup: "👥 Group Mode",
+        timerLabel: "Timer:",
+        timerOff: "Off",
+        timerStart: "▶ Start",
+        timerPause: "⏸ Pause",
+        groupPanelTitle: "👥 Group & Class Scoreboard",
+        groupTurnHint: "Click a card to set the active group turn. Correct answers automatically add group points.",
+        addGroupBtn: "+ Add Group",
+        nextTurnBtn: "↻ Next Turn",
+        exportCsvBtn: "📊 Export Class CSV",
+        exportJsonBtn: "💾 Export JSON",
+        tabAll: "All (40)",
+        tabEn: "🇬🇧 English (10)",
+        tabZh: "🇨🇳 Mandarin (10)",
+        tabIdTrad: "🇮🇩 Indonesian Traditions (20)",
+        nameLabel: "Participant / Class Name (Required)",
+        namePlaceholder: "Enter your full name or class name",
+        nameVerified: "Name verified.",
+        nameRequired: "Enter a name to unlock answers.",
+        ipLabel: "IP Address",
+        ipDetecting: "Detecting...",
+        progressLabel: "Progress",
+        scoreLabel: "Total Score",
+        gradeLabel: "Grade",
+        accuracyLabel: "Accuracy",
+        prevBtn: "← Previous",
+        nextBtn: "Next →",
+        finishBtn: "✓ Final Result",
+        historyTitle: "🕒 Attempt History (IP + Name)",
+        historyNeedName: "Enter a name first to view history.",
+        historyNoIdentity: "No active identity yet.",
+        historyEmpty: "No saved attempts yet.",
+        modalTitle: "✨ Result Card Preview (JPG / PDF)",
+        modalJpgBtn: "🖼️ Save JPG",
+        modalPdfBtn: "📄 Print / PDF",
+        closeModalBtn: "✕ Close",
+        questionBadge: "Question",
+        ptsBadge: "pts",
+        resultHeading: "✨ Quiz Summary Card (40 Questions • Max 100)",
+        colNum: "#",
+        colCat: "Category",
+        colTopic: "Topic",
+        colAnswer: "Answer",
+        colStatus: "Status",
+        colScore: "Score",
+        correct: "✅ Correct",
+        wrong: "❌ Wrong",
+        emptyResult: "No questions answered yet. Enter a name and answer at least 1 question.",
+        sumParticipant: "Participant",
+        sumScore: "Score",
+        sumGrade: "Grade",
+        sumAnswered: "Answered",
+        sumAccuracy: "Accuracy",
+        gradeNoteNone: "No score yet",
+        gradeNoteA: "85–100 (≥85)",
+        gradeNoteB: "72–80 (81–84 → B)",
+        gradeNoteC: "65–70 / Remedial",
+        toastJpg: "JPG card downloaded.",
+        toastCsv: "Class CSV downloaded.",
+        toastJson: "History JSON downloaded.",
+        toastReset: "Session & history reset.",
+        toastTimeUp: "Time is up for this question!",
+        confirmReset: "Reset active session and history for this IP + Name?",
+        turnLabel: "Turn",
+        activeGroupBadge: "Active",
+        ptsSuffix: "pts",
+        attemptPrefix: "Attempt",
+        answeredShort: "Answered",
+        defaultGroupPrefix: "Group",
+        maxGroupsToast: "Maximum 8 groups.",
+        minGroupsToast: "Minimum 2 groups."
       }
     };
 
-    const CAT_LABELS = { EN: { id: "Bahasa Inggris", en: "English" }, ZH: { id: "Mandarin (中文)", en: "Mandarin (中文)" }, ID_TRAD: { id: "Tradisi Natal ID", en: "ID Traditions" } };
+    const CAT_LABELS = {
+      EN: { id: "Bahasa Inggris", en: "English" },
+      ZH: { id: "Mandarin (中文)", en: "Mandarin (中文)" },
+      ID_TRAD: { id: "Tradisi Natal ID", en: "ID Traditions" }
+    };
 
     const QUESTIONS = [
+      // 1-10: English
       { id: 1, cat: "EN", points: PTS, topic: { id: "All I Want for Christmas Is You", en: "All I Want for Christmas Is You" }, prompt: { en: "Who originally released the 1994 hit 'All I Want for Christmas Is You'?", id: "Siapa penyanyi yang merilis lagu hit tahun 1994 'All I Want for Christmas Is You'?" }, options: ["Mariah Carey", "Whitney Houston", "Celine Dion", "Ariana Grande"], answerIndex: 0, explanation: { en: "Mariah Carey released it on Merry Christmas (1994).", id: "Mariah Carey merilisnya di album Merry Christmas (1994)." } },
       { id: 2, cat: "EN", points: PTS, topic: { id: "Last Christmas", en: "Last Christmas" }, prompt: { en: "Which British pop duo released 'Last Christmas' in 1984?", id: "Duo pop Inggris mana yang merilis 'Last Christmas' pada tahun 1984?" }, options: ["Eurythmics", "Wham!", "Pet Shop Boys", "Tears for Fears"], answerIndex: 1, explanation: { en: "Wham! released 'Last Christmas' in December 1984.", id: "Wham! merilis 'Last Christmas' pada Desember 1984." } },
       { id: 3, cat: "EN", points: PTS, topic: { id: "Jingle Bell Rock", en: "Jingle Bell Rock" }, prompt: { en: "In 'Jingle Bell Rock', what time is the song riding in?", id: "Dalam lagu 'Jingle Bell Rock', suasana waktu apa yang dinyanyikan?" }, options: [{ id: "Waktu lonceng Natal", en: "Jingle bell time" }, { id: "Waktu kereta tengah malam", en: "Midnight train time" }, { id: "Waktu angin musim panas", en: "Summer breeze time" }, { id: "Waktu bulan panen", en: "Harvest moon time" }], answerIndex: 0, explanation: { en: "Lyrics: 'Jingle bells chime in jingle bell time.'", id: "Lirik: 'Jingle bells chime in jingle bell time.'" } },
@@ -438,6 +974,8 @@
       { id: 8, cat: "EN", points: PTS, topic: { id: "White Christmas", en: "White Christmas" }, prompt: { en: "Who has the best-selling version of 'White Christmas'?", id: "Siapa penyanyi versi terlaris dari 'White Christmas'?" }, options: ["Bing Crosby", "Frank Sinatra", "Dean Martin", "Nat King Cole"], answerIndex: 0, explanation: { en: "Bing Crosby's 1942 recording is iconic.", id: "Rekaman Bing Crosby tahun 1942 sangat ikonik." } },
       { id: 9, cat: "EN", points: PTS, topic: { id: "Underneath the Tree", en: "Underneath the Tree" }, prompt: { en: "Which artist released 'Underneath the Tree' (2013)?", id: "Artis mana yang merilis 'Underneath the Tree' (2013)?" }, options: ["Kelly Clarkson", "Adele", "Katy Perry", "P!nk"], answerIndex: 0, explanation: { en: "Kelly Clarkson released it on Wrapped in Red.", id: "Kelly Clarkson merilisnya di album Wrapped in Red." } },
       { id: 10, cat: "EN", points: PTS, topic: { id: "Deck the Halls", en: "Deck the Halls" }, prompt: { en: "What traditional syllable refrain appears in 'Deck the Halls'?", id: "Refrain tradisional apa yang muncul dalam 'Deck the Halls'?" }, options: ["Fa-la-la-la-la", "La-di-da-di", "Sha-boom-boom", "Doo-wop-hey"], answerIndex: 0, explanation: { en: "'Deck the halls with boughs of holly, fa-la-la-la-la...'", id: "'Deck the halls with boughs of holly, fa-la-la-la-la...'" } },
+
+      // 11-20: Mandarin
       { id: 11, cat: "ZH", points: PTS, topic: { id: "圣诞结 (Shèngdàn Jié)", en: "圣诞结 (Shèngdàn Jié)" }, prompt: { en: "Who is famous for the Mandopop ballad '圣诞结'?", id: "Siapa penyanyi Mandopop yang terkenal dengan balada Natal '圣诞结'?" }, options: ["Eason Chan (陈奕迅)", "Jay Chou (周杰伦)", "JJ Lin (林俊杰)", "Wang Leehom (王力宏)"], answerIndex: 0, explanation: { en: "Eason Chan popularized '圣诞结'.", id: "Eason Chan (陈奕迅) mempopulerkan '圣诞结'." } },
       { id: 12, cat: "ZH", points: PTS, topic: { id: "铃儿响叮当", en: "铃儿响叮当" }, prompt: { en: "What classic song is '铃儿响叮当'?", id: "Lagu klasik apa yang dimaksud '铃儿响叮当'?" }, options: ["Jingle Bells", "White Christmas", "O Holy Night", "Deck the Halls"], answerIndex: 0, explanation: { en: "Mandarin adaptation of Jingle Bells.", id: "Adaptasi bahasa Mandarin untuk Jingle Bells." } },
       { id: 13, cat: "ZH", points: PTS, topic: { id: "平安夜 (Píng'ān Yè)", en: "平安夜 (Píng'ān Yè)" }, prompt: { en: "Which carol corresponds to '平安夜'?", id: "Lagu Natal mana yang sepadan dengan '平安夜'?" }, options: ["Silent Night", "Joy to the World", "Frosty the Snowman", "Feliz Navidad"], answerIndex: 0, explanation: { en: "Literally 'Peaceful Night', matching Silent Night.", id: "Secara harfiah 'Malam yang Damai', sepadan dengan Silent Night." } },
@@ -448,6 +986,8 @@
       { id: 18, cat: "ZH", points: PTS, topic: { id: "平安果 (Píng'ān Guǒ)", en: "平安果 (Píng'ān Guǒ)" }, prompt: { en: "Why is an apple called '平安果' on Christmas Eve in Chinese culture?", id: "Mengapa apel disebut '平安果' pada malam Natal di budaya Tionghoa?" }, options: [{ id: "Permainan bunyi dengan 'damai' (平)", en: "Wordplay with 'peace' (平)" }, { id: "Hanya tumbuh saat musim dingin", en: "It grows in winter only" }, { id: "Menggantikan pohon pinus", en: "It replaces pine trees" }, { id: "Menandai Tahun Baru", en: "It marks New Year" }], answerIndex: 0, explanation: { en: "Píngguǒ (apple) sounds similar to píng'ān (peace).", id: "Bunyi píngguǒ (apel) mirip dengan píng'ān (damai/selamat)." } },
       { id: 19, cat: "ZH", points: PTS, topic: { id: "雪花 (Xuěhuā)", en: "雪花 (Xuěhuā)" }, prompt: { en: "What does '雪花' mean?", id: "Apa arti kata '雪花'?" }, options: [{ id: "Keping salju", en: "Snowflake" }, { id: "Lonceng", en: "Bell" }, { id: "Lilin", en: "Candle" }, { id: "Kotak hadiah", en: "Gift box" }], answerIndex: 0, explanation: { en: "雪 (snow) + 花 (flower/flake).", id: "雪 (salju) + 花 (bunga/keping)." } },
       { id: 20, cat: "ZH", points: PTS, topic: { id: "圣诞树 (Shèngdàn Shù)", en: "圣诞树 (Shèngdàn Shù)" }, prompt: { en: "What does '圣诞树' refer to?", id: "Apa yang dimaksud dengan '圣诞树'?" }, options: [{ id: "Pohon Natal", en: "Christmas tree" }, { id: "Kartu Natal", en: "Christmas card" }, { id: "Kereta luncur", en: "Sleigh" }, { id: "Kaus kaki Natal", en: "Stocking" }], answerIndex: 0, explanation: { en: "树 means tree.", id: "树 berarti pohon." } },
+
+      // 21-40: Indonesian Christmas Traditions
       { id: 21, cat: "ID_TRAD", points: PTS, topic: { id: "Pawai Lilin Ambon", en: "Ambon Candle Parade" }, prompt: { en: "What is the famous Christmas Eve torch/candle procession in Ambon?", id: "Apa nama pawai obor/lilin malam Natal yang terkenal di Ambon?" }, options: ["Pawai Lilin", "Sekaten", "Tabuik", "Grebeh"], answerIndex: 0, explanation: { en: "Pawai Lilin unites interfaith residents in Maluku.", id: "Pawai Lilin menyatukan warga lintas iman di Maluku." } },
       { id: 22, cat: "ID_TRAD", points: PTS, topic: { id: "Kunci Taon Manado", en: "Manado Kunci Taon" }, prompt: { en: "In Manado (North Sulawesi), what is 'Kunci Taon'?", id: "Di Manado (Sulawesi Utara), apa itu tradisi 'Kunci Taon'?" }, options: [{ id: "Karnaval penutup akhir tahun", en: "Year-end closing carnival" }, { id: "Penebangan pohon bambu", en: "Bamboo tree cutting" }, { id: "Tari panen padi", en: "Rice harvest dance" }, { id: "Sesajen laut", en: "Sea offering" }], answerIndex: 0, explanation: { en: "Kunci Taon concludes Christmas & New Year festivities.", id: "Kunci Taon menutup rangkaian Natal dan Tahun Baru." } },
       { id: 23, cat: "ID_TRAD", points: PTS, topic: { id: "Marbinda Batak", en: "Batak Marbinda" }, prompt: { en: "What is 'Marbinda' in Batak Christmas tradition?", id: "Apa itu 'Marbinda' dalam tradisi Natal masyarakat Batak?" }, options: [{ id: "Gotong royong penyembelihan hewan", en: "Collective livestock slaughtering" }, { id: "Mengukir bintang kayu", en: "Carving wooden stars" }, { id: "Lomba perahu", en: "Boat racing" }, { id: "Pawai lampion", en: "Lantern parade" }], answerIndex: 0, explanation: { en: "Collective buying & slaughtering for Christmas feasts.", id: "Gotong royong membeli dan menyembelih hewan untuk jamuan Natal." } },
@@ -470,9 +1010,8 @@
       { id: 40, cat: "ID_TRAD", points: PTS, topic: { id: "Silaturahmi Keluarga", en: "Family Homecoming" }, prompt: { en: "What is the core value of 'Pulang Kampung' for Christmas?", id: "Apa nilai utama tradisi 'Pulang Kampung' saat Natal?" }, options: [{ id: "Mempersatukan keluarga besar", en: "Reuniting extended family" }, { id: "Menghindari kerabat", en: "Avoiding relatives" }, { id: "Pindah permanen", en: "Moving permanently" }, { id: "Melewatkan ibadah", en: "Skipping church" }], answerIndex: 0, explanation: { en: "Strengthening extended family bonds.", id: "Mempererat ikatan keluarga besar." } }
     ];
 
-    const STATE_KEY = "xmas_quiz_40_state_v6";
-    const HISTORY_KEY = "xmas_quiz_40_history_v6";
-    const JOY_KEY = "xmas_quiz_40_joy_v1";
+    const STATE_KEY = "xmas_quiz_40_state_v2";
+    const HISTORY_KEY = "xmas_quiz_40_history_v2";
 
     const DEFAULT_GROUPS = [
       { id: "g1", name: "Kelompok A", score: 0 },
@@ -483,173 +1022,226 @@
 
     let state = loadState();
     let historyStore = loadHistory();
-    let joyNotes = loadJoyNotes();
     let activeAttemptId = null;
     let timerInterval = null;
     let remainingSeconds = 0;
-    let currentFeatureShareText = "";
 
-    function t() { return I18N[state.lang] || I18N.id; }
-    function textOf(val) { return (val && typeof val === "object") ? (val[state.lang] || val.id || val.en || "") : String(val ?? ""); }
+    function t() {
+      return I18N[state.lang] || I18N.id;
+    }
+
+    function textOf(val) {
+      if (val && typeof val === "object") return val[state.lang] || val.id || val.en || "";
+      return String(val ?? "");
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STATE_KEY);
-        if (raw) return { lang: "id", mode: "SOLO", projector: false, snow: true, category: "ALL", name: "", ip: "LOCAL-DEVICE", currentIndex: 0, answers: {}, timedOut: {}, missCounts: {}, optionOrders: {}, fuzzySeed: Date.now() % 99991, timerSec: 0, activeGroupIdx: 0, poemIdx: 0, poemLang: "AUTO", motiIdx: 0, groups: DEFAULT_GROUPS.map((g) => ({ ...g })), ...JSON.parse(raw) };
+        if (raw) {
+          return {
+            lang: "id",
+            mode: "SOLO",
+            projector: false,
+            category: "ALL",
+            name: "",
+            ip: "LOCAL-DEVICE",
+            currentIndex: 0,
+            answers: {},
+            timerSec: 0,
+            activeGroupIdx: 0,
+            groups: DEFAULT_GROUPS.map((g) => ({ ...g })),
+            ...JSON.parse(raw)
+          };
+        }
       } catch (_) {}
-      return { lang: "id", mode: "SOLO", projector: false, snow: true, category: "ALL", name: "", ip: "LOCAL-DEVICE", currentIndex: 0, answers: {}, timedOut: {}, missCounts: {}, optionOrders: {}, fuzzySeed: Date.now() % 99991, timerSec: 0, activeGroupIdx: 0, poemIdx: 0, poemLang: "AUTO", motiIdx: 0, groups: DEFAULT_GROUPS.map((g) => ({ ...g })) };
-    }
-    function saveState() { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (_) {} }
-    function loadHistory() { try { const p = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); return Array.isArray(p) ? p : []; } catch (_) { return []; } }
-    function saveHistory() { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(historyStore)); } catch (_) {} }
-    function loadJoyNotes() {
-      try { const p = JSON.parse(localStorage.getItem(JOY_KEY) || "[]"); if (Array.isArray(p) && p.length) return p; } catch (_) {}
-      return [
-        { author: "Komunitas Kasih", cat: "🤝 Berbagi Sembako", msg: "Menyiapkan 25 paket beras & minyak untuk tetangga sekitar.", time: Date.now() },
-        { author: "Paduan Suara", cat: "🕊️ Salam Toleransi", msg: "Menyanyikan lagu damai bersama lintas warga.", time: Date.now() }
-      ];
-    }
-    function saveJoyNotes() { try { localStorage.setItem(JOY_KEY, JSON.stringify(joyNotes)); } catch (_) {} }
-
-    function computeFuzzyDifficulty(q) {
-      const misses = Number(state.missCounts?.[q.id] || 0);
-      const catWeight = q.cat === "ZH" ? 0.35 : (q.cat === "EN" ? 0.2 : 0.15);
-      const missMembership = Math.min(1, misses / 3);
-      return Math.min(1, Number((0.35 + missMembership * 0.45 + catWeight * 0.2).toFixed(2)));
+      return {
+        lang: "id",
+        mode: "SOLO",
+        projector: false,
+        category: "ALL",
+        name: "",
+        ip: "LOCAL-DEVICE",
+        currentIndex: 0,
+        answers: {},
+        timerSec: 0,
+        activeGroupIdx: 0,
+        groups: DEFAULT_GROUPS.map((g) => ({ ...g }))
+      };
     }
 
-    function getOptionOrder(q, forceRecompute = false) {
-      if (!forceRecompute && Array.isArray(state.optionOrders?.[q.id]) && state.optionOrders[q.id].length === q.options.length) {
-        return state.optionOrders[q.id];
-      }
-      const mu = computeFuzzyDifficulty(q);
-      const base = q.options.map((_, i) => i);
-      const scored = base.map((origIdx, idx) => {
-        const phase = ((state.fuzzySeed * 31 + q.id * 17 + origIdx * 13 + idx * 7) % 1000) / 1000;
-        const fuzzyKey = mu * phase + (1 - mu) * (idx * 0.19) + Math.random() * 0.25;
-        return { origIdx, fuzzyKey };
-      });
-      scored.sort((a, b) => a.fuzzyKey - b.fuzzyKey);
-      const order = scored.map((s) => s.origIdx);
-      state.optionOrders[q.id] = order;
-      return order;
+    function saveState() {
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (_) {}
     }
 
-    function resolvePoemLang() {
-      if (state.poemLang && state.poemLang !== "AUTO") return state.poemLang;
-      const q = (getFilteredQuestions()[state.currentIndex]) || QUESTIONS[0];
-      if (q.cat === "ZH") return "zh";
-      if (q.cat === "EN") return "en";
-      return state.lang === "en" ? "en" : "id";
-    }
-    function getCurrentPoem() {
-      const poem = POEMS[state.poemIdx % POEMS.length], pLang = resolvePoemLang();
-      return { title: pLang === "zh" ? poem.zh : (pLang === "en" ? poem.en : poem.id), body: poem.body[pLang] || poem.body.id, pLang };
-    }
-    function getCurrentMotivation() { const m = MOTIVATIONS[state.motiIdx % MOTIVATIONS.length]; return m[state.lang] || m.id; }
-
-    async function shareText(text, toastMsg = "Teks disalin ke clipboard.") {
-      try { if (navigator.share) { await navigator.share({ title: "Natal & Sukacita", text }); showToast("📤 Berhasil dibagikan."); return; } } catch (_) {}
-      try { await navigator.clipboard?.writeText(text); } catch (_) {}
-      showToast(toastMsg);
-    }
-    function openFeatureModal(title, body, sharePayload) {
-      currentFeatureShareText = sharePayload;
-      document.getElementById("featureModalTitle").textContent = title;
-      document.getElementById("featureModalBody").textContent = body;
-      document.getElementById("featureModal").classList.add("open");
-    }
-    function renderPlayLab() {
-      const poem = getCurrentPoem(), labelMap = { id: "Indonesia", en: "English", zh: "Mandarin (中文)" };
-      document.getElementById("poemLangSelect").value = state.poemLang || "AUTO";
-      document.getElementById("poemLangMeta").textContent = `Bahasa: ${labelMap[poem.pLang]} • ${poem.title}`;
-      document.getElementById("poemSnippet").textContent = poem.body;
-      const moti = getCurrentMotivation();
-      document.getElementById("motiMeta").textContent = `Tema: ${moti.tag}`;
-      document.getElementById("motiSnippet").textContent = `“${moti.text}”`;
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) { return []; }
     }
 
-    function normalizeIdentity(ip, name) { return `${(ip || "LOCAL-DEVICE").trim().toLowerCase()}|${(name || "").trim().toLowerCase().replace(/\s+/g, " ")}`; }
-    function getGradeCategory(score) { const tr = t(); if (score >= 85) return { code: "A", note: tr.gradeNoteA }; if (score >= 72) return { code: "B", note: tr.gradeNoteB }; return { code: "C", note: tr.gradeNoteC }; }
+    function saveHistory() {
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(historyStore)); } catch (_) {}
+    }
+
+    function normalizeIdentity(ip, name) {
+      return `${(ip || "LOCAL-DEVICE").trim().toLowerCase()}|${(name || "").trim().toLowerCase().replace(/\s+/g, " ")}`;
+    }
+
+    function getGradeCategory(score) {
+      const tr = t();
+      if (score >= 85) return { code: "A", note: tr.gradeNoteA };
+      if (score >= 72) return { code: "B", note: tr.gradeNoteB };
+      return { code: "C", note: tr.gradeNoteC };
+    }
 
     function computeStats(answersObj = state.answers) {
       const answeredQuestions = QUESTIONS.filter((q) => answersObj[q.id] !== undefined);
       const answeredCount = answeredQuestions.length;
-      let rawScore = 0, correctCount = 0;
-      answeredQuestions.forEach((q) => { if (answersObj[q.id] === q.answerIndex) { rawScore += q.points; correctCount += 1; } });
+      let rawScore = 0;
+      let correctCount = 0;
+      answeredQuestions.forEach((q) => {
+        if (answersObj[q.id] === q.answerIndex) {
+          rawScore += q.points;
+          correctCount += 1;
+        }
+      });
       const totalScore = Math.min(100, Number(rawScore.toFixed(1)));
+      const maxScore = 100;
       const accuracy = answeredCount ? Math.round((correctCount / answeredCount) * 100) : 0;
       const gradeInfo = answeredCount > 0 ? getGradeCategory(totalScore) : { code: "-", note: t().gradeNoteNone };
-      return { answeredQuestions, answeredCount, totalScore, maxScore: 100, correctCount, accuracy, gradeInfo };
+      return { answeredQuestions, answeredCount, totalScore, maxScore, correctCount, accuracy, gradeInfo };
     }
 
-    function getFilteredQuestions() { return state.category === "ALL" ? QUESTIONS : QUESTIONS.filter((q) => q.cat === state.category); }
-    function getMatchingHistory() { const cleanName = state.name.trim(); if (!cleanName) return []; return historyStore.filter((item) => item.identityKey === normalizeIdentity(state.ip, cleanName)).sort((a, b) => b.timestamp - a.timestamp); }
+    function getFilteredQuestions() {
+      if (state.category === "ALL") return QUESTIONS;
+      return QUESTIONS.filter((q) => q.cat === state.category);
+    }
+
+    function getMatchingHistory() {
+      const cleanName = state.name.trim();
+      if (!cleanName) return [];
+      const key = normalizeIdentity(state.ip, cleanName);
+      return historyStore.filter((item) => item.identityKey === key).sort((a, b) => b.timestamp - a.timestamp);
+    }
 
     function syncAttemptToHistory() {
-      const cleanName = state.name.trim(), stats = computeStats();
+      const cleanName = state.name.trim();
+      const stats = computeStats();
       if (!cleanName || stats.answeredCount === 0) return;
+
       const identityKey = normalizeIdentity(state.ip, cleanName);
       const idx = activeAttemptId ? historyStore.findIndex((h) => h.id === activeAttemptId && h.identityKey === identityKey) : -1;
-      const record = { id: idx >= 0 ? historyStore[idx].id : `att_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, identityKey, ip: state.ip || "LOCAL-DEVICE", name: cleanName, mode: state.mode, answeredCount: stats.answeredCount, totalScore: stats.totalScore, maxScore: stats.maxScore, grade: stats.gradeInfo.code, accuracy: stats.accuracy, timestamp: Date.now() };
-      if (idx >= 0) historyStore[idx] = record; else historyStore.unshift(record);
-      activeAttemptId = record.id; saveHistory();
+
+      const record = {
+        id: idx >= 0 ? historyStore[idx].id : `att_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        identityKey,
+        ip: state.ip || "LOCAL-DEVICE",
+        name: cleanName,
+        mode: state.mode,
+        answeredCount: stats.answeredCount,
+        totalScore: stats.totalScore,
+        maxScore: stats.maxScore,
+        grade: stats.gradeInfo.code,
+        accuracy: stats.accuracy,
+        groups: state.groups.map((g) => ({ name: g.name, score: g.score })),
+        timestamp: Date.now()
+      };
+
+      if (idx >= 0) historyStore[idx] = record;
+      else historyStore.unshift(record);
+      activeAttemptId = record.id;
+      saveHistory();
     }
 
-    function renderJoyWall() {
-      const locale = state.lang === "en" ? "en-US" : "id-ID";
-      document.getElementById("joyCards").innerHTML = joyNotes.map((n) => `<div class="joy-note"><div class="badge" style="margin-bottom:6px;">${n.cat}</div><div>${n.msg}</div><small>— ${n.author} • ${new Date(n.time).toLocaleDateString(locale)}</small></div>`).join("");
+    function formatTimer(sec) {
+      if (!sec || sec <= 0) return "--:--";
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
 
-    function formatTimer(sec) { return (!sec || sec <= 0) ? "--:--" : `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`; }
-    function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } document.getElementById("timerToggleBtn").textContent = t().timerStart; }
-
-    function lockCurrentQuestionOnTimeout() {
-      const q = (getFilteredQuestions()[state.currentIndex]);
-      if (!q) return;
-      if (state.answers[q.id] === undefined) {
-        state.timedOut[q.id] = true;
-        state.missCounts[q.id] = (state.missCounts[q.id] || 0) + 1;
-        saveState();
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
       }
-      render();
-      showToast(t().toastTimeUp);
+      document.getElementById("timerToggleBtn").textContent = t().timerStart;
     }
 
     function startTimer() {
       stopTimer();
       const sec = Number(state.timerSec || 0);
-      if (!sec) { document.getElementById("timerReadout").textContent = "--:--"; return; }
+      if (!sec) {
+        document.getElementById("timerReadout").textContent = "--:--";
+        return;
+      }
       remainingSeconds = remainingSeconds > 0 ? remainingSeconds : sec;
-      const readout = document.getElementById("timerReadout");
-      readout.classList.remove("expired");
-      readout.textContent = formatTimer(remainingSeconds);
+      document.getElementById("timerReadout").textContent = formatTimer(remainingSeconds);
       document.getElementById("timerToggleBtn").textContent = t().timerPause;
       timerInterval = setInterval(() => {
         remainingSeconds -= 1;
-        readout.textContent = formatTimer(Math.max(0, remainingSeconds));
+        document.getElementById("timerReadout").textContent = formatTimer(Math.max(0, remainingSeconds));
         if (remainingSeconds <= 0) {
           stopTimer();
-          readout.classList.add("expired");
-          remainingSeconds = 0;
-          lockCurrentQuestionOnTimeout();
+          remainingSeconds = sec;
+          showToast(t().toastTimeUp);
         }
       }, 1000);
     }
 
     function buildCardHtml() {
-      const tr = t(), stats = computeStats(), locale = state.lang === "en" ? "en-US" : "id-ID";
+      const tr = t();
+      const stats = computeStats();
+      const locale = state.lang === "en" ? "en-US" : "id-ID";
       const rowsHtml = stats.answeredQuestions.length === 0
         ? `<div class="empty-result">${tr.emptyResult}</div>`
-        : `<div class="table-wrap"><table><thead><tr><th>${tr.colNum}</th><th>${tr.colCat}</th><th>${tr.colTopic}</th><th>${tr.colAnswer}</th><th>${tr.colStatus}</th><th>${tr.colScore}</th></tr></thead><tbody>${
-            stats.answeredQuestions.map((item) => {
-              const ans = state.answers[item.id], isRight = ans === item.answerIndex;
-              return `<tr><td>${item.id}</td><td>${CAT_LABELS[item.cat]?.[state.lang] || item.cat}</td><td>${textOf(item.topic)}</td><td>${textOf(item.options[ans])}</td><td>${isRight ? tr.correct : tr.wrong}</td><td><strong>${isRight ? item.points : 0} / ${item.points}</strong></td></tr>`;
-            }).join("")
-          }</tbody></table></div>`;
+        : `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>${tr.colNum}</th>
+                  <th>${tr.colCat}</th>
+                  <th>${tr.colTopic}</th>
+                  <th>${tr.colAnswer}</th>
+                  <th>${tr.colStatus}</th>
+                  <th>${tr.colScore}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${stats.answeredQuestions.map((item) => {
+                  const ans = state.answers[item.id];
+                  const isRight = ans === item.answerIndex;
+                  const catName = CAT_LABELS[item.cat]?.[state.lang] || item.cat;
+                  return `
+                    <tr>
+                      <td>${item.id}</td>
+                      <td>${catName}</td>
+                      <td>${textOf(item.topic)}</td>
+                      <td>${textOf(item.options[ans])}</td>
+                      <td>${isRight ? tr.correct : tr.wrong}</td>
+                      <td><strong>${isRight ? item.points : 0} / ${item.points}</strong></td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+
       return `
         <div class="result-banner">
-          <div><h2>${tr.resultHeading}</h2><div class="card-meta-pills"><span class="badge">${tr.ipLabel}: ${state.ip || "LOCAL-DEVICE"}</span><span class="badge">${tr.gradeLabel}: ${stats.gradeInfo.code} (${stats.gradeInfo.note})</span><span class="badge">${state.mode}</span></div></div>
+          <div>
+            <h2>${tr.resultHeading}</h2>
+            <div class="card-meta-pills">
+              <span class="badge">${tr.ipLabel}: ${state.ip || "LOCAL-DEVICE"}</span>
+              <span class="badge">${tr.gradeLabel}: ${stats.gradeInfo.code} (${stats.gradeInfo.note})</span>
+              <span class="badge">${state.mode}</span>
+            </div>
+          </div>
           <div class="badge">${new Date().toLocaleString(locale)}</div>
         </div>
         <div class="result-summary-grid">
@@ -658,81 +1250,187 @@
           <div class="summary-box"><span>${tr.sumGrade}</span><strong>${stats.gradeInfo.code}</strong></div>
           <div class="summary-box"><span>${tr.sumAnswered}</span><strong>${stats.answeredCount} / 40</strong></div>
           <div class="summary-box"><span>${tr.sumAccuracy}</span><strong>${stats.accuracy}%</strong></div>
-        </div>${rowsHtml}`;
+        </div>
+        ${rowsHtml}
+      `;
     }
 
     function renderGroupPanel() {
-      const tr = t(), panel = document.getElementById("groupPanel"), show = state.mode === "CLASS" || state.mode === "GROUP";
+      const tr = t();
+      const panel = document.getElementById("groupPanel");
+      const show = state.mode === "CLASS" || state.mode === "GROUP";
       panel.classList.toggle("active", show);
       if (!show) return;
-      document.getElementById("groupPanelTitle").textContent = tr.groupPanelTitle; document.getElementById("groupTurnHint").textContent = tr.groupTurnHint;
-      document.getElementById("addGroupBtn").textContent = tr.addGroupBtn; document.getElementById("nextTurnBtn").textContent = tr.nextTurnBtn; document.getElementById("exportCsvBtn").textContent = tr.exportCsvBtn;
+
+      document.getElementById("groupPanelTitle").textContent = tr.groupPanelTitle;
+      document.getElementById("groupTurnHint").textContent = tr.groupTurnHint;
+      document.getElementById("addGroupBtn").textContent = tr.addGroupBtn;
+      document.getElementById("nextTurnBtn").textContent = tr.nextTurnBtn;
+      document.getElementById("exportCsvBtn").textContent = tr.exportCsvBtn;
+
       const grid = document.getElementById("groupGrid");
-      grid.innerHTML = state.groups.map((g, idx) => `<div class="group-card ${idx === state.activeGroupIdx ? "active-turn" : ""}" data-gidx="${idx}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:0.78rem;"><span style="color:var(--muted);">${tr.turnLabel} #${idx + 1}</span>${idx === state.activeGroupIdx ? `<span class="badge" style="padding:2px 8px;color:#fde047;">${tr.activeGroupBadge}</span>` : ""}</div><input type="text" value="${g.name}" data-gname="${idx}" /><div class="group-score-row"><button type="button" data-gdelta="-2.5" data-gidx="${idx}">-2.5</button><strong style="font-size:1.15rem;color:#fde047;">${Number(g.score).toFixed(1)}</strong><button type="button" data-gdelta="2.5" data-gidx="${idx}">+2.5</button></div></div>`).join("");
-      grid.querySelectorAll(".group-card").forEach((c) => c.addEventListener("click", (e) => { if (["INPUT", "BUTTON"].includes(e.target.tagName)) return; state.activeGroupIdx = Number(c.dataset.gidx); saveState(); renderGroupPanel(); }));
-      grid.querySelectorAll("input[data-gname]").forEach((inp) => inp.addEventListener("input", (e) => { state.groups[Number(e.target.dataset.gname)].name = e.target.value; saveState(); }));
-      grid.querySelectorAll("button[data-gdelta]").forEach((btn) => btn.addEventListener("click", () => { const i = Number(btn.dataset.gidx), d = Number(btn.dataset.gdelta); state.groups[i].score = Math.max(0, Number((state.groups[i].score + d).toFixed(1))); saveState(); syncAttemptToHistory(); renderGroupPanel(); }));
+      grid.innerHTML = state.groups.map((g, idx) => {
+        const isActive = idx === state.activeGroupIdx;
+        return `
+          <div class="group-card ${isActive ? "active-turn" : ""}" data-gidx="${idx}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:0.78rem;">
+              <span style="color:var(--muted);">${tr.turnLabel} #${idx + 1}</span>
+              ${isActive ? `<span class="badge" style="padding:2px 8px;color:#fde047;">${tr.activeGroupBadge}</span>` : ""}
+            </div>
+            <input type="text" value="${g.name}" data-gname="${idx}" />
+            <div class="group-score-row">
+              <button type="button" data-gdelta="-2.5" data-gidx="${idx}">-2.5</button>
+              <strong style="font-size:1.15rem;color:#fde047;">${Number(g.score).toFixed(1)}</strong>
+              <button type="button" data-gdelta="2.5" data-gidx="${idx}">+2.5</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".group-card").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          if (e.target.tagName === "INPUT" || e.target.tagName === "BUTTON") return;
+          state.activeGroupIdx = Number(card.dataset.gidx);
+          saveState();
+          renderGroupPanel();
+        });
+      });
+
+      grid.querySelectorAll("input[data-gname]").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const i = Number(e.target.dataset.gname);
+          state.groups[i].name = e.target.value;
+          saveState();
+        });
+      });
+
+      grid.querySelectorAll("button[data-gdelta]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.gidx);
+          const d = Number(btn.dataset.gdelta);
+          state.groups[i].score = Math.max(0, Number((state.groups[i].score + d).toFixed(1)));
+          saveState();
+          syncAttemptToHistory();
+          renderGroupPanel();
+        });
+      });
     }
 
     function renderPagination(list) {
       const pillsEl = document.getElementById("pagePills");
       pillsEl.innerHTML = list.map((q, idx) => {
-        const cls = ["page-pill"];
-        if (idx === state.currentIndex) cls.push("active");
-        if (state.answers[q.id] !== undefined) cls.push("answered");
-        else if (state.timedOut[q.id]) cls.push("timed-out");
-        return `<button type="button" class="${cls.join(" ")}" data-page="${idx}">${q.id}</button>`;
+        const isActive = idx === state.currentIndex;
+        const isAnswered = state.answers[q.id] !== undefined;
+        return `<button type="button" class="page-pill ${isActive ? "active" : ""} ${isAnswered ? "answered" : ""}" data-page="${idx}">${q.id}</button>`;
       }).join("");
-      pillsEl.querySelectorAll(".page-pill").forEach((btn) => btn.addEventListener("click", () => {
-        state.currentIndex = Number(btn.dataset.page);
-        remainingSeconds = Number(state.timerSec || 0);
-        document.getElementById("timerReadout").classList.remove("expired");
-        saveState(); render();
-      }));
+
+      pillsEl.querySelectorAll(".page-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.currentIndex = Number(btn.dataset.page);
+          remainingSeconds = Number(state.timerSec || 0);
+          saveState();
+          render();
+        });
+      });
     }
 
     function renderHistory() {
-      const tr = t(), locale = state.lang === "en" ? "en-US" : "id-ID", listEl = document.getElementById("historyList"), subEl = document.getElementById("historySubtitle");
-      if (!state.name.trim()) { subEl.textContent = tr.historyNeedName; listEl.innerHTML = `<div class="empty-result">${tr.historyNoIdentity}</div>`; return; }
+      const tr = t();
+      const locale = state.lang === "en" ? "en-US" : "id-ID";
+      const listEl = document.getElementById("historyList");
+      const subEl = document.getElementById("historySubtitle");
+
+      if (!state.name.trim()) {
+        subEl.textContent = tr.historyNeedName;
+        listEl.innerHTML = `<div class="empty-result">${tr.historyNoIdentity}</div>`;
+        return;
+      }
       subEl.textContent = `${state.ip || "LOCAL-DEVICE"} | ${state.name.trim()}`;
       const matches = getMatchingHistory();
-      if (!matches.length) { listEl.innerHTML = `<div class="empty-result">${tr.historyEmpty}</div>`; return; }
-      listEl.innerHTML = matches.map((item, idx) => `<div class="history-item"><div><strong>${tr.attemptPrefix} #${matches.length - idx} • ${item.name} — ${item.totalScore}/100 (${tr.gradeLabel} ${item.grade}) • ${item.accuracy}%</strong><small style="color:var(--muted);display:block;">${tr.ipLabel}: ${item.ip} • ${item.mode || "SOLO"} • ${tr.answeredShort}: ${item.answeredCount}/40 • ${new Date(item.timestamp).toLocaleString(locale)}</small></div></div>`).join("");
+      if (!matches.length) {
+        listEl.innerHTML = `<div class="empty-result">${tr.historyEmpty}</div>`;
+        return;
+      }
+      listEl.innerHTML = matches.map((item, idx) => `
+        <div class="history-item">
+          <div>
+            <strong>${tr.attemptPrefix} #${matches.length - idx} • ${item.name} — ${item.totalScore}/100 (${tr.gradeLabel} ${item.grade}) • ${item.accuracy}%</strong>
+            <small style="color:var(--muted);display:block;">${tr.ipLabel}: ${item.ip} • ${item.mode || "SOLO"} • ${tr.answeredShort}: ${item.answeredCount}/40 • ${new Date(item.timestamp).toLocaleString(locale)}</small>
+          </div>
+        </div>
+      `).join("");
     }
 
     function applyStaticI18n() {
       const tr = t();
-      document.documentElement.lang = state.lang; document.title = tr.docTitle;
+      document.documentElement.lang = state.lang;
+      document.title = tr.docTitle;
       document.body.classList.toggle("class-projector", Boolean(state.projector));
-      document.body.classList.toggle("snow-on", Boolean(state.snow));
-      document.getElementById("snowBtn").textContent = state.snow ? "❄️ Salju: ON" : "❄️ Salju: OFF";
-      document.getElementById("appTitle").textContent = tr.appTitle; document.getElementById("appSubtitle").textContent = tr.appSubtitle;
-      document.getElementById("langBtn").textContent = tr.langBtn; document.getElementById("projectorBtn").textContent = state.projector ? tr.projectorBtnOn : tr.projectorBtnOff;
-      document.getElementById("openPreviewBtn").textContent = tr.openPreviewBtn; document.getElementById("resetBtn").textContent = tr.resetBtn;
-      document.getElementById("modeSoloBtn").textContent = tr.modeSolo; document.getElementById("modeClassBtn").textContent = tr.modeClass; document.getElementById("modeGroupBtn").textContent = tr.modeGroup;
+
+      document.getElementById("appTitle").textContent = tr.appTitle;
+      document.getElementById("appSubtitle").textContent = tr.appSubtitle;
+      document.getElementById("langBtn").textContent = tr.langBtn;
+      document.getElementById("projectorBtn").textContent = state.projector ? tr.projectorBtnOn : tr.projectorBtnOff;
+      document.getElementById("openPreviewBtn").textContent = tr.openPreviewBtn;
+      document.getElementById("resetBtn").textContent = tr.resetBtn;
+
+      document.getElementById("modeSoloBtn").textContent = tr.modeSolo;
+      document.getElementById("modeClassBtn").textContent = tr.modeClass;
+      document.getElementById("modeGroupBtn").textContent = tr.modeGroup;
       document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
+
       document.getElementById("timerLabel").textContent = tr.timerLabel;
-      const timerSelect = document.getElementById("timerSelect"); timerSelect.options[0].textContent = tr.timerOff; timerSelect.value = String(state.timerSec || 0);
-      if (!timerInterval) { document.getElementById("timerToggleBtn").textContent = tr.timerStart; document.getElementById("timerReadout").textContent = state.timerSec ? formatTimer(remainingSeconds || state.timerSec) : "--:--"; }
-      document.getElementById("tabAll").textContent = tr.tabAll; document.getElementById("tabEn").textContent = tr.tabEn; document.getElementById("tabZh").textContent = tr.tabZh; document.getElementById("tabIdTrad").textContent = tr.tabIdTrad;
-      document.getElementById("nameLabel").textContent = tr.nameLabel; document.getElementById("participantName").placeholder = tr.namePlaceholder;
-      document.getElementById("ipLabel").textContent = tr.ipLabel; document.getElementById("progressLabel").textContent = tr.progressLabel; document.getElementById("scoreLabel").textContent = tr.scoreLabel; document.getElementById("gradeLabel").textContent = tr.gradeLabel; document.getElementById("accuracyLabel").textContent = tr.accuracyLabel;
-      document.getElementById("prevBtn").textContent = tr.prevBtn; document.getElementById("nextBtn").textContent = tr.nextBtn; document.getElementById("finishBtn").textContent = tr.finishBtn;
-      document.getElementById("historyTitle").textContent = tr.historyTitle; document.getElementById("exportJsonBtn").textContent = tr.exportJsonBtn;
-      document.getElementById("modalTitle").textContent = tr.modalTitle; document.getElementById("modalJpgBtn").textContent = tr.modalJpgBtn; document.getElementById("modalPdfBtn").textContent = tr.modalPdfBtn; document.getElementById("closeModalBtn").textContent = tr.closeModalBtn;
+      const timerSelect = document.getElementById("timerSelect");
+      timerSelect.options[0].textContent = tr.timerOff;
+      timerSelect.value = String(state.timerSec || 0);
+      if (!timerInterval) {
+        document.getElementById("timerToggleBtn").textContent = tr.timerStart;
+        document.getElementById("timerReadout").textContent = state.timerSec ? formatTimer(state.timerSec) : "--:--";
+      }
+
+      document.getElementById("tabAll").textContent = tr.tabAll;
+      document.getElementById("tabEn").textContent = tr.tabEn;
+      document.getElementById("tabZh").textContent = tr.tabZh;
+      document.getElementById("tabIdTrad").textContent = tr.tabIdTrad;
+
+      document.getElementById("nameLabel").textContent = tr.nameLabel;
+      document.getElementById("participantName").placeholder = tr.namePlaceholder;
+      document.getElementById("ipLabel").textContent = tr.ipLabel;
+      document.getElementById("progressLabel").textContent = tr.progressLabel;
+      document.getElementById("scoreLabel").textContent = tr.scoreLabel;
+      document.getElementById("gradeLabel").textContent = tr.gradeLabel;
+      document.getElementById("accuracyLabel").textContent = tr.accuracyLabel;
+
+      document.getElementById("prevBtn").textContent = tr.prevBtn;
+      document.getElementById("nextBtn").textContent = tr.nextBtn;
+      document.getElementById("finishBtn").textContent = tr.finishBtn;
+
+      document.getElementById("historyTitle").textContent = tr.historyTitle;
+      document.getElementById("exportJsonBtn").textContent = tr.exportJsonBtn;
+
+      document.getElementById("modalTitle").textContent = tr.modalTitle;
+      document.getElementById("modalJpgBtn").textContent = tr.modalJpgBtn;
+      document.getElementById("modalPdfBtn").textContent = tr.modalPdfBtn;
+      document.getElementById("closeModalBtn").textContent = tr.closeModalBtn;
     }
 
     function render() {
       applyStaticI18n();
-      const tr = t(), list = getFilteredQuestions();
+      const tr = t();
+      const list = getFilteredQuestions();
       if (state.currentIndex >= list.length) state.currentIndex = 0;
-      const q = list[state.currentIndex], stats = computeStats(), hasName = state.name.trim().length > 0;
-      const selected = state.answers[q.id], hasAnswered = selected !== undefined;
-      const isLockedByTime = Boolean(state.timedOut[q.id]) && !hasAnswered;
-      const order = getOptionOrder(q);
+      const q = list[state.currentIndex];
+      const stats = computeStats();
+      const hasName = state.name.trim().length > 0;
+      const selected = state.answers[q.id];
+      const hasAnswered = selected !== undefined;
 
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.cat === state.category));
-      const nameInput = document.getElementById("participantName"); if (nameInput.value !== state.name) nameInput.value = state.name;
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.cat === state.category);
+      });
+
+      const nameInput = document.getElementById("participantName");
+      if (nameInput.value !== state.name) nameInput.value = state.name;
       document.getElementById("nameGateNote").textContent = hasName ? tr.nameVerified : tr.nameRequired;
       document.getElementById("ipStat").textContent = state.ip || tr.ipDetecting;
       document.getElementById("progressStat").textContent = `${stats.answeredCount} / 40`;
@@ -740,15 +1438,17 @@
       document.getElementById("gradeStat").textContent = stats.gradeInfo.code;
       document.getElementById("accuracyStat").textContent = `${stats.accuracy}%`;
       document.getElementById("progressBar").style.width = `${(stats.answeredCount / 40) * 100}%`;
+
       document.getElementById("openPreviewBtn").disabled = !(hasName && stats.answeredCount > 0);
-      // Tombol Sebelumnya dan Berikutnya sengaja dinonaktifkan sesuai permintaan
-      document.getElementById("prevBtn").disabled = true;
-      document.getElementById("nextBtn").disabled = true;
+      document.getElementById("prevBtn").disabled = state.currentIndex === 0;
+      document.getElementById("nextBtn").disabled = state.currentIndex === list.length - 1;
 
       const qScore = hasAnswered && selected === q.answerIndex ? q.points : 0;
+      const catLabel = CAT_LABELS[q.cat]?.[state.lang] || q.cat;
       const activeGroup = state.groups[state.activeGroupIdx];
-      const turnBadge = (state.mode === "GROUP" || state.mode === "CLASS") && activeGroup ? `<span class="badge" style="border-color:var(--gold);color:#fde047;">👥 ${activeGroup.name}</span>` : "";
-      const lockBadge = isLockedByTime ? `<span class="badge locked">${tr.lockedBadge}</span>` : "";
+      const turnBadge = (state.mode === "GROUP" || state.mode === "CLASS") && activeGroup
+        ? `<span class="badge" style="border-color:var(--gold);color:#fde047;">👥 ${activeGroup.name}</span>`
+        : "";
 
       const container = document.getElementById("quizContainer");
       container.innerHTML = `
@@ -756,120 +1456,252 @@
           <div class="q-header">
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <span class="badge">${tr.questionBadge} #${q.id} / 40</span>
-              <span class="badge">${CAT_LABELS[q.cat]?.[state.lang] || q.cat}</span>
+              <span class="badge">${catLabel}</span>
               <span class="badge">📌 ${textOf(q.topic)}</span>
-              ${turnBadge}${lockBadge}
+              ${turnBadge}
             </div>
             <span class="badge">⭐ ${qScore} / ${q.points} ${tr.ptsSuffix}</span>
           </div>
           <p class="q-prompt">${textOf(q.prompt)}</p>
-          <div class="options">${order.map((origIdx, dispIdx) => {
-            const opt = q.options[origIdx];
-            let cls = "option-btn";
-            if (hasAnswered) {
-              if (origIdx === q.answerIndex) cls += " correct";
-              else if (origIdx === selected) cls += " wrong";
-            }
-            const disabledAttr = (!hasName || isLockedByTime || hasAnswered) ? "disabled" : "";
-            return `<button type="button" class="${cls}" data-orig-idx="${origIdx}" ${disabledAttr}>${String.fromCharCode(65 + dispIdx)}. ${textOf(opt)}</button>`;
-          }).join("")}</div>
+          <div class="options">
+            ${q.options.map((opt, idx) => {
+              let cls = "option-btn";
+              if (hasAnswered) {
+                if (idx === q.answerIndex) cls += " correct";
+                else if (idx === selected) cls += " wrong";
+              }
+              return `<button type="button" class="${cls}" data-idx="${idx}" ${!hasName ? "disabled" : ""}>${String.fromCharCode(65 + idx)}. ${textOf(opt)}</button>`;
+            }).join("")}
+          </div>
           ${hasAnswered ? `<div class="feedback">${textOf(q.explanation)}</div>` : ""}
-          ${isLockedByTime ? `<div class="feedback locked-note"><strong>${tr.lockedBadge}</strong> — ${tr.lockedExplanation}<br/>${textOf(q.explanation)}</div>` : ""}
-        </article>`;
+        </article>
+      `;
 
-      container.querySelectorAll(".option-btn").forEach((btn) => btn.addEventListener("click", () => {
-        if (!state.name.trim()) return document.getElementById("participantName").focus();
-        if (state.timedOut[q.id] || state.answers[q.id] !== undefined) return;
-        const origIdx = Number(btn.dataset.origIdx);
-        state.answers[q.id] = origIdx;
-        const isCorrect = origIdx === q.answerIndex;
-        if (!isCorrect) state.missCounts[q.id] = (state.missCounts[q.id] || 0) + 1;
+      container.querySelectorAll(".option-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!state.name.trim()) return document.getElementById("participantName").focus();
+          const idx = Number(btn.dataset.idx);
+          const prevAns = state.answers[q.id];
+          state.answers[q.id] = idx;
 
-        if (state.mode === "GROUP" || state.mode === "CLASS") {
-          const g = state.groups[state.activeGroupIdx];
-          if (g && isCorrect) g.score = Number((g.score + q.points).toFixed(1));
-          if (state.mode === "GROUP") state.activeGroupIdx = (state.activeGroupIdx + 1) % state.groups.length;
-        }
-        saveState(); syncAttemptToHistory(); render();
-      }));
+          if (state.mode === "GROUP" || state.mode === "CLASS") {
+            const g = state.groups[state.activeGroupIdx];
+            if (g) {
+              const wasCorrect = prevAns === q.answerIndex;
+              const isCorrect = idx === q.answerIndex;
+              if (!wasCorrect && isCorrect) g.score = Number((g.score + q.points).toFixed(1));
+              if (wasCorrect && !isCorrect) g.score = Math.max(0, Number((g.score - q.points).toFixed(1)));
+              if (state.mode === "GROUP" && prevAns === undefined) {
+                state.activeGroupIdx = (state.activeGroupIdx + 1) % state.groups.length;
+              }
+            }
+          }
 
-      renderPlayLab();
+          saveState();
+          syncAttemptToHistory();
+          render();
+        });
+      });
+
       renderGroupPanel();
-      renderJoyWall();
       document.getElementById("resultSheet").innerHTML = buildCardHtml();
       renderPagination(list);
       renderHistory();
     }
 
-    function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove("show"), 2600); }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
 
-    document.getElementById("poemLangSelect").addEventListener("change", (e) => { state.poemLang = e.target.value; saveState(); renderPlayLab(); });
-    document.getElementById("nextPoemBtn").addEventListener("click", () => { state.poemIdx = (state.poemIdx + 1) % POEMS.length; saveState(); renderPlayLab(); });
-    document.getElementById("viewPoemBtn").addEventListener("click", () => { const p = getCurrentPoem(); openFeatureModal(`📜 ${p.title}`, p.body, `📜 ${p.title}\n\n${p.body}`); });
-    document.getElementById("sharePoemBtn").addEventListener("click", () => { const p = getCurrentPoem(); shareText(`📜 ${p.title}\n\n${p.body}`, "Puisi disalin ke clipboard."); });
-    document.getElementById("nextMotiBtn").addEventListener("click", () => { state.motiIdx = (state.motiIdx + 1) % MOTIVATIONS.length; saveState(); renderPlayLab(); });
-    document.getElementById("viewMotiBtn").addEventListener("click", () => { const m = getCurrentMotivation(); openFeatureModal(`✨ Motivasi (${m.tag})`, `“${m.text}”`, `✨ [${m.tag}] “${m.text}”`); });
-    document.getElementById("shareMotiBtn").addEventListener("click", () => { const m = getCurrentMotivation(); shareText(`✨ [${m.tag}] “${m.text}”`, "Motivasi disalin ke clipboard."); });
-    document.getElementById("featureShareBtn").addEventListener("click", () => shareText(currentFeatureShareText, "Teks disalin ke clipboard."));
-    document.getElementById("closeFeatureModalBtn").addEventListener("click", () => document.getElementById("featureModal").classList.remove("open"));
-
-    document.getElementById("revealClueBtn").addEventListener("click", () => {
-      const q = (getFilteredQuestions()[state.currentIndex]) || QUESTIONS[0];
-      document.getElementById("clueText").textContent = `Topik: ${textOf(q.topic)}\n${textOf(q.explanation)}`;
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        saveState();
+        render();
+      });
     });
-    document.getElementById("shareJoyBtn").addEventListener("click", () => { const name = state.name.trim() || "Sahabat Natal", stats = computeStats(); shareText(`🎄 Salam Sukacita Natal dari ${name}! Skor: ${stats.totalScore}/100 (Grade ${stats.gradeInfo.code}).`, "Ucapan disalin ke clipboard."); });
-    document.getElementById("joyForm").addEventListener("submit", (e) => { e.preventDefault(); const inp = document.getElementById("joyMessage"), msg = inp.value.trim(); if (!msg) return; joyNotes.unshift({ author: state.name.trim() || "Sahabat Natal", cat: document.getElementById("joyCategory").value, msg, time: Date.now() }); joyNotes = joyNotes.slice(0, 12); saveJoyNotes(); inp.value = ""; renderJoyWall(); showToast("🌟 Harapan ditambahkan."); });
-    document.getElementById("snowBtn").addEventListener("click", () => { state.snow = !state.snow; saveState(); render(); });
-    document.getElementById("kindnessBonusBtn").addEventListener("click", () => { const g = state.groups[state.activeGroupIdx]; if (!g) return; g.score = Number((g.score + 2.5).toFixed(1)); saveState(); syncAttemptToHistory(); renderGroupPanel(); showToast(`🤝 Bonus berbagi +2.5 pts untuk ${g.name}!`); });
-    document.querySelectorAll(".mode-btn").forEach((b) => b.addEventListener("click", () => { state.mode = b.dataset.mode; saveState(); render(); }));
-    document.getElementById("projectorBtn").addEventListener("click", () => { state.projector = !state.projector; saveState(); render(); });
-    document.getElementById("timerSelect").addEventListener("change", (e) => { state.timerSec = Number(e.target.value); remainingSeconds = state.timerSec; document.getElementById("timerReadout").classList.remove("expired"); stopTimer(); saveState(); render(); });
-    document.getElementById("timerToggleBtn").addEventListener("click", () => { if (!state.timerSec) return; if (timerInterval) stopTimer(); else startTimer(); });
-    document.getElementById("addGroupBtn").addEventListener("click", () => { if (state.groups.length >= 8) return showToast(t().maxGroupsToast); state.groups.push({ id: `g_${Date.now()}`, name: `${t().defaultGroupPrefix} ${String.fromCharCode(65 + state.groups.length)}`, score: 0 }); saveState(); renderGroupPanel(); });
-    document.getElementById("nextTurnBtn").addEventListener("click", () => { state.activeGroupIdx = (state.activeGroupIdx + 1) % state.groups.length; saveState(); renderGroupPanel(); });
-    document.getElementById("exportCsvBtn").addEventListener("click", () => { const csv = [["Group", "Score"], ...state.groups.map((g) => [g.name, g.score])].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" })); a.download = "class-group-scores.csv"; a.click(); showToast(t().toastCsv); });
-    document.getElementById("exportJsonBtn").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(historyStore, null, 2)], { type: "application/json" })); a.download = "quiz-history.json"; a.click(); showToast(t().toastJson); });
-    document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => { state.category = b.dataset.cat; state.currentIndex = 0; remainingSeconds = Number(state.timerSec || 0); document.getElementById("timerReadout").classList.remove("expired"); saveState(); render(); }));
-    document.getElementById("participantName").addEventListener("input", (e) => { state.name = e.target.value; activeAttemptId = null; saveState(); render(); });
-    document.getElementById("langBtn").addEventListener("click", () => { state.lang = state.lang === "id" ? "en" : "id"; saveState(); render(); });
-    document.getElementById("finishBtn").addEventListener("click", () => document.getElementById("resultSheet").scrollIntoView({ behavior: "smooth" }));
-    document.getElementById("openPreviewBtn").addEventListener("click", () => { document.getElementById("previewCardMount").innerHTML = `<div class="result-sheet">${buildCardHtml()}</div>`; document.getElementById("previewModal").classList.add("open"); });
-    document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("previewModal").classList.remove("open"));
+
+    document.getElementById("projectorBtn").addEventListener("click", () => {
+      state.projector = !state.projector;
+      saveState();
+      render();
+    });
+
+    document.getElementById("timerSelect").addEventListener("change", (e) => {
+      state.timerSec = Number(e.target.value);
+      remainingSeconds = state.timerSec;
+      stopTimer();
+      saveState();
+      render();
+    });
+
+    document.getElementById("timerToggleBtn").addEventListener("click", () => {
+      if (!state.timerSec) return;
+      if (timerInterval) stopTimer();
+      else startTimer();
+    });
+
+    document.getElementById("addGroupBtn").addEventListener("click", () => {
+      if (state.groups.length >= 8) return showToast(t().maxGroupsToast);
+      const letter = String.fromCharCode(65 + state.groups.length);
+      state.groups.push({ id: `g_${Date.now()}`, name: `${t().defaultGroupPrefix} ${letter}`, score: 0 });
+      saveState();
+      renderGroupPanel();
+    });
+
+    document.getElementById("nextTurnBtn").addEventListener("click", () => {
+      if (!state.groups.length) return;
+      state.activeGroupIdx = (state.activeGroupIdx + 1) % state.groups.length;
+      saveState();
+      renderGroupPanel();
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const rows = [["Group", "Score"], ...state.groups.map((g) => [g.name, g.score])];
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "class-group-scores.csv";
+      a.click();
+      showToast(t().toastCsv);
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(historyStore, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "quiz-history.json";
+      a.click();
+      showToast(t().toastJson);
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.category = btn.dataset.cat;
+        state.currentIndex = 0;
+        remainingSeconds = Number(state.timerSec || 0);
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById("participantName").addEventListener("input", (e) => {
+      state.name = e.target.value;
+      activeAttemptId = null;
+      saveState();
+      render();
+    });
+
+    document.getElementById("langBtn").addEventListener("click", () => {
+      state.lang = state.lang === "id" ? "en" : "id";
+      saveState();
+      render();
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        remainingSeconds = Number(state.timerSec || 0);
+        saveState();
+        render();
+      }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      const list = getFilteredQuestions();
+      if (state.currentIndex < list.length - 1) {
+        state.currentIndex += 1;
+        remainingSeconds = Number(state.timerSec || 0);
+        saveState();
+        render();
+      }
+    });
+
+    document.getElementById("finishBtn").addEventListener("click", () => {
+      document.getElementById("resultSheet").scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("openPreviewBtn").addEventListener("click", () => {
+      document.getElementById("previewCardMount").innerHTML = `<div class="result-sheet">${buildCardHtml()}</div>`;
+      document.getElementById("previewModal").classList.add("open");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("previewModal").classList.remove("open");
+    });
+
     document.getElementById("modalPdfBtn").addEventListener("click", () => window.print());
+
     document.getElementById("modalJpgBtn").addEventListener("click", () => {
-      const tr = t(), stats = computeStats(), canvas = document.createElement("canvas");
-      canvas.width = 1200; canvas.height = 520; const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#0e221a"; ctx.fillRect(0, 0, 1200, 520); ctx.strokeStyle = "#eab308"; ctx.lineWidth = 4; ctx.strokeRect(24, 24, 1152, 472);
-      ctx.fillStyle = "#fde047"; ctx.font = "700 36px system-ui, sans-serif"; ctx.fillText(tr.resultHeading, 70, 100);
-      ctx.fillStyle = "#f8fafc"; ctx.font = "600 26px system-ui, sans-serif";
+      const tr = t();
+      const stats = computeStats();
+      const canvas = document.createElement("canvas");
+      canvas.width = 1200;
+      canvas.height = 520;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#0e221a";
+      ctx.fillRect(0, 0, 1200, 520);
+      ctx.strokeStyle = "#eab308";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(24, 24, 1152, 472);
+      ctx.fillStyle = "#fde047";
+      ctx.font = "700 36px system-ui, sans-serif";
+      ctx.fillText(tr.resultHeading, 70, 100);
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "600 26px system-ui, sans-serif";
       ctx.fillText(`${tr.sumParticipant}: ${state.name.trim() || "-"}`, 70, 180);
       ctx.fillText(`${tr.sumScore}: ${stats.totalScore} / 100   |   ${tr.sumGrade}: ${stats.gradeInfo.code} (${stats.gradeInfo.note})`, 70, 240);
       ctx.fillText(`${tr.sumAnswered}: ${stats.answeredCount} / 40   |   ${tr.sumAccuracy}: ${stats.accuracy}%`, 70, 300);
-      const a = document.createElement("a"); a.download = "christmas-quiz-40.jpg"; a.href = canvas.toDataURL("image/jpeg", 0.94); a.click(); showToast(tr.toastJpg);
+      const a = document.createElement("a");
+      a.download = "christmas-quiz-40.jpg";
+      a.href = canvas.toDataURL("image/jpeg", 0.94);
+      a.click();
+      showToast(tr.toastJpg);
     });
+
     document.getElementById("resetBtn").addEventListener("click", () => {
       if (!confirm(t().confirmReset)) return;
       stopTimer();
       const cleanName = state.name.trim();
-      if (cleanName) { const key = normalizeIdentity(state.ip, cleanName); historyStore = historyStore.filter((h) => h.identityKey !== key); saveHistory(); }
+      if (cleanName) {
+        const key = normalizeIdentity(state.ip, cleanName);
+        historyStore = historyStore.filter((h) => h.identityKey !== key);
+        saveHistory();
+      }
       activeAttemptId = null;
-      state = { lang: state.lang, mode: state.mode, projector: false, snow: state.snow, category: "ALL", name: "", ip: state.ip || "LOCAL-DEVICE", currentIndex: 0, answers: {}, timedOut: {}, missCounts: {}, optionOrders: {}, fuzzySeed: Date.now() % 99991, timerSec: state.timerSec || 0, activeGroupIdx: 0, poemIdx: 0, poemLang: "AUTO", motiIdx: 0, groups: DEFAULT_GROUPS.map((g) => ({ ...g })) };
-      remainingSeconds = state.timerSec || 0; document.getElementById("timerReadout").classList.remove("expired"); saveState(); render(); showToast(t().toastReset);
+      state = {
+        lang: state.lang,
+        mode: state.mode,
+        projector: false,
+        category: "ALL",
+        name: "",
+        ip: state.ip || "LOCAL-DEVICE",
+        currentIndex: 0,
+        answers: {},
+        timerSec: state.timerSec || 0,
+        activeGroupIdx: 0,
+        groups: DEFAULT_GROUPS.map((g) => ({ ...g }))
+      };
+      remainingSeconds = state.timerSec || 0;
+      saveState();
+      render();
+      showToast(t().toastReset);
     });
 
-    (function initSnow() {
-      const canvas = document.getElementById("snowCanvas"), ctx = canvas.getContext("2d");
-      const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
-      resize(); window.addEventListener("resize", resize);
-      const flakes = Array.from({ length: 42 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: 1.5 + Math.random() * 2.5, s: 0.6 + Math.random() * 1.2 }));
-      (function loop() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = "rgba(255,255,255,0.65)";
-        flakes.forEach((f) => { f.y += f.s; f.x += Math.sin(f.y * 0.01) * 0.4; if (f.y > canvas.height) { f.y = -6; f.x = Math.random() * canvas.width; } ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill(); });
-        requestAnimationFrame(loop);
-      })();
+    (async function initIp() {
+      try {
+        const res = await fetch("https://api.ipify.org?format=json");
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.ip) { state.ip = data.ip; saveState(); render(); }
+        }
+      } catch (_) {}
     })();
-
-    (async function initIp() { try { const res = await fetch("https://api.ipify.org?format=json"); if (res.ok) { const d = await res.json(); if (d?.ip) { state.ip = d.ip; saveState(); render(); } } } catch (_) {} })();
 
     render();
   </script>
