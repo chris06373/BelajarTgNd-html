@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kuis Lagu & Tradisi Natal</title>
+  <title>Christmas Songs & Traditions Quiz</title>
   <style>
     :root {
       --bg: #0b1914;
@@ -35,8 +35,23 @@
     }
 
     .app {
-      max-width: 1040px;
+      max-width: 1120px;
       margin: 0 auto;
+    }
+
+    body.class-projector .meta-bar,
+    body.class-projector .panel-grid,
+    body.class-projector .category-tabs {
+      display: none;
+    }
+
+    body.class-projector .q-prompt {
+      font-size: clamp(1.35rem, 2.8vw, 2.1rem);
+    }
+
+    body.class-projector .option-btn {
+      font-size: 1.15rem;
+      padding: 18px 20px;
     }
 
     header {
@@ -72,7 +87,7 @@
       align-items: center;
     }
 
-    button, input {
+    button, input, select {
       font: inherit;
       border-radius: 11px;
       border: 1px solid var(--border);
@@ -122,6 +137,106 @@
       color: #fecdd3;
     }
 
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(18, 38, 31, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .mode-switch {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #052e16;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .timer-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .timer-readout {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--gold);
+      color: #fde047;
+      font-weight: 700;
+      min-width: 78px;
+      text-align: center;
+    }
+
+    .group-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .group-panel.active { display: block; }
+
+    .group-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .group-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .group-card {
+      background: var(--surface-2);
+      border: 1.5px solid rgba(234, 179, 8, 0.25);
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+
+    .group-card.active-turn {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.25);
+    }
+
+    .group-card input {
+      width: 100%;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .group-score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .category-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -166,12 +281,13 @@
       letter-spacing: 0.05em;
     }
 
-    .card input {
-      width: 100%;
+    .card input, select {
       padding: 10px 12px;
       background: var(--surface-2);
       color: var(--text);
     }
+
+    .card input { width: 100%; }
 
     .name-gate-note {
       margin-top: 8px;
@@ -431,6 +547,14 @@
       padding: 22px 24px;
     }
 
+    .history-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
     .history-head h3 {
       margin: 0 0 4px;
       font-size: 1.15rem;
@@ -532,47 +656,82 @@
   <div class="app">
     <header>
       <div class="title-group">
-        <h1 id="appTitle">🎄 Kuis Lagu & Tradisi Natal (40 Soal)</h1>
-        <p id="appSubtitle">10 Bahasa Inggris • 10 Mandarin • 20 Tradisi Natal Indonesia • Nilai Maks 100</p>
+        <h1 id="appTitle"></h1>
+        <p id="appSubtitle"></p>
       </div>
       <div class="controls">
-        <button id="langBtn" type="button">🌐 EN / ID</button>
-        <button id="openPreviewBtn" type="button" class="gold" disabled>🖨️ Preview & Cetak</button>
-        <button id="resetBtn" type="button" class="danger-soft">↺ Reset</button>
+        <button id="langBtn" type="button"></button>
+        <button id="projectorBtn" type="button"></button>
+        <button id="openPreviewBtn" type="button" class="gold" disabled></button>
+        <button id="resetBtn" type="button" class="danger-soft"></button>
       </div>
     </header>
 
+    <section class="mode-bar">
+      <div class="mode-switch" role="group" aria-label="Quiz Mode">
+        <button type="button" class="mode-btn active" data-mode="SOLO" id="modeSoloBtn"></button>
+        <button type="button" class="mode-btn" data-mode="CLASS" id="modeClassBtn"></button>
+        <button type="button" class="mode-btn" data-mode="GROUP" id="modeGroupBtn"></button>
+      </div>
+      <div class="timer-box">
+        <label for="timerSelect" id="timerLabel" style="color:var(--muted);"></label>
+        <select id="timerSelect">
+          <option value="0">Off</option>
+          <option value="15">15s</option>
+          <option value="30">30s</option>
+          <option value="60">60s</option>
+        </select>
+        <span class="timer-readout" id="timerReadout">--:--</span>
+        <button type="button" id="timerToggleBtn"></button>
+      </div>
+    </section>
+
+    <section class="group-panel" id="groupPanel">
+      <div class="group-top">
+        <div>
+          <strong id="groupPanelTitle" style="color:#fde047;"></strong>
+          <div id="groupTurnHint" style="font-size:0.84rem;color:var(--muted);"></div>
+        </div>
+        <div class="controls">
+          <button type="button" id="addGroupBtn" class="emerald"></button>
+          <button type="button" id="nextTurnBtn"></button>
+          <button type="button" id="exportCsvBtn" class="gold"></button>
+        </div>
+      </div>
+      <div class="group-grid" id="groupGrid"></div>
+    </section>
+
     <div class="category-tabs" id="categoryTabs">
-      <button type="button" class="tab-btn active" data-cat="ALL">Semua (40)</button>
-      <button type="button" class="tab-btn" data-cat="EN">🇬🇧 Bahasa Inggris (10)</button>
-      <button type="button" class="tab-btn" data-cat="ZH">🇨🇳 Mandarin (10)</button>
-      <button type="button" class="tab-btn" data-cat="ID_TRAD">🇮🇩 Tradisi Natal Indonesia (20)</button>
+      <button type="button" class="tab-btn active" data-cat="ALL" id="tabAll"></button>
+      <button type="button" class="tab-btn" data-cat="EN" id="tabEn"></button>
+      <button type="button" class="tab-btn" data-cat="ZH" id="tabZh"></button>
+      <button type="button" class="tab-btn" data-cat="ID_TRAD" id="tabIdTrad"></button>
     </div>
 
     <section class="meta-bar">
       <div class="card">
-        <label for="participantName">Nama Peserta (Wajib)</label>
-        <input id="participantName" type="text" autocomplete="name" placeholder="Masukkan nama lengkap Anda" required />
+        <label for="participantName" id="nameLabel"></label>
+        <input id="participantName" type="text" autocomplete="name" required />
         <div class="name-gate-note" id="nameGateNote"></div>
       </div>
       <div class="card">
-        <label>IP Address</label>
-        <div class="stat-value" id="ipStat" style="font-size:0.95rem;">Mendeteksi...</div>
+        <label id="ipLabel"></label>
+        <div class="stat-value" id="ipStat" style="font-size:0.95rem;"></div>
       </div>
       <div class="card">
-        <label>Progres</label>
+        <label id="progressLabel"></label>
         <div class="stat-value" id="progressStat">0 / 40</div>
       </div>
       <div class="card">
-        <label>Total Skor</label>
+        <label id="scoreLabel"></label>
         <div class="stat-value" id="scoreStat">0 / 100</div>
       </div>
       <div class="card">
-        <label>Grade</label>
+        <label id="gradeLabel"></label>
         <div class="stat-value" id="gradeStat">-</div>
       </div>
       <div class="card">
-        <label>Akurasi</label>
+        <label id="accuracyLabel"></label>
         <div class="stat-value" id="accuracyStat">0%</div>
       </div>
     </section>
@@ -583,12 +742,12 @@
 
     <main id="quizContainer"></main>
 
-    <nav class="pagination-bar" aria-label="Pagination Soal">
-      <button id="prevBtn" type="button">← Sebelumnya</button>
+    <nav class="pagination-bar" id="paginationBar">
+      <button id="prevBtn" type="button"></button>
       <div class="page-pills" id="pagePills"></div>
       <div class="controls">
-        <button id="finishBtn" type="button" class="primary">✓ Hasil Akhir</button>
-        <button id="nextBtn" type="button">Berikutnya →</button>
+        <button id="finishBtn" type="button" class="primary"></button>
+        <button id="nextBtn" type="button"></button>
       </div>
     </nav>
 
@@ -596,8 +755,13 @@
       <section class="result-sheet" id="resultSheet" aria-live="polite"></section>
       <section class="history-card">
         <div class="history-head">
-          <h3>🕒 Histori Pengerjaan (IP + Nama)</h3>
-          <div id="historySubtitle" style="color: var(--muted); font-size: 0.86rem;"></div>
+          <div>
+            <h3 id="historyTitle"></h3>
+            <div id="historySubtitle" style="color: var(--muted); font-size: 0.86rem;"></div>
+          </div>
+          <div class="controls">
+            <button type="button" id="exportJsonBtn"></button>
+          </div>
         </div>
         <div id="historyList" class="history-list"></div>
       </section>
@@ -607,11 +771,11 @@
   <div class="modal-backdrop" id="previewModal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-top">
-        <h3>✨ Preview Card Hasil (JPG / PDF)</h3>
+        <h3 id="modalTitle"></h3>
         <div class="controls">
-          <button id="modalJpgBtn" type="button" class="emerald">🖼️ Simpan JPG</button>
-          <button id="modalPdfBtn" type="button" class="gold">📄 Cetak / PDF</button>
-          <button id="closeModalBtn" type="button">✕ Tutup</button>
+          <button id="modalJpgBtn" type="button" class="emerald"></button>
+          <button id="modalPdfBtn" type="button" class="gold"></button>
+          <button id="closeModalBtn" type="button"></button>
         </div>
       </div>
       <div id="previewCardMount"></div>
@@ -621,71 +785,289 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const PTS = 2.5; // 40 soal x 2.5 = 100
+    const PTS = 2.5; // 40 questions x 2.5 = 100
+
+    const I18N = {
+      id: {
+        docTitle: "Kuis Lagu & Tradisi Natal",
+        appTitle: "🎄 Kuis Lagu & Tradisi Natal (40 Soal)",
+        appSubtitle: "10 Bahasa Inggris • 10 Mandarin • 20 Tradisi Natal Indonesia • Nilai Maks 100",
+        langBtn: "🌐 EN / ID",
+        projectorBtnOn: "🖥️ Mode Proyektor: Aktif",
+        projectorBtnOff: "🖥️ Mode Proyektor",
+        openPreviewBtn: "🖨️ Preview & Cetak",
+        resetBtn: "↺ Reset",
+        modeSolo: "👤 Mode Solo",
+        modeClass: "🏫 Mode Kelas",
+        modeGroup: "👥 Mode Kelompok",
+        timerLabel: "Timer:",
+        timerOff: "Mati",
+        timerStart: "▶ Mulai",
+        timerPause: "⏸ Jeda",
+        groupPanelTitle: "👥 Papan Skor Kelompok & Kelas",
+        groupTurnHint: "Klik kartu untuk memilih giliran kelompok aktif. Jawaban benar otomatis menambah poin kelompok.",
+        addGroupBtn: "+ Tambah Kelompok",
+        nextTurnBtn: "↻ Giliran Berikutnya",
+        exportCsvBtn: "📊 Ekspor CSV Kelas",
+        exportJsonBtn: "💾 Ekspor JSON",
+        tabAll: "Semua (40)",
+        tabEn: "🇬🇧 Bahasa Inggris (10)",
+        tabZh: "🇨🇳 Mandarin (10)",
+        tabIdTrad: "🇮🇩 Tradisi Natal Indonesia (20)",
+        nameLabel: "Nama Peserta / Kelas (Wajib)",
+        namePlaceholder: "Masukkan nama lengkap atau nama kelas",
+        nameVerified: "Nama terverifikasi.",
+        nameRequired: "Isi nama untuk membuka jawaban.",
+        ipLabel: "IP Address",
+        ipDetecting: "Mendeteksi...",
+        progressLabel: "Progres",
+        scoreLabel: "Total Skor",
+        gradeLabel: "Grade",
+        accuracyLabel: "Akurasi",
+        prevBtn: "← Sebelumnya",
+        nextBtn: "Berikutnya →",
+        finishBtn: "✓ Hasil Akhir",
+        historyTitle: "🕒 Histori Pengerjaan (IP + Nama)",
+        historyNeedName: "Isi nama terlebih dahulu untuk melihat histori.",
+        historyNoIdentity: "Belum ada identitas aktif.",
+        historyEmpty: "Belum ada histori tersimpan.",
+        modalTitle: "✨ Preview Card Hasil (JPG / PDF)",
+        modalJpgBtn: "🖼️ Simpan JPG",
+        modalPdfBtn: "📄 Cetak / PDF",
+        closeModalBtn: "✕ Tutup",
+        questionBadge: "Soal",
+        ptsBadge: "poin",
+        resultHeading: "✨ Rekap Hasil Kuis (40 Soal • Maks 100)",
+        colNum: "#",
+        colCat: "Kategori",
+        colTopic: "Topik",
+        colAnswer: "Jawaban",
+        colStatus: "Status",
+        colScore: "Skor",
+        correct: "✅ Benar",
+        wrong: "❌ Salah",
+        emptyResult: "Belum ada soal yang dijawab. Isi nama dan jawab minimal 1 soal.",
+        sumParticipant: "Peserta",
+        sumScore: "Skor",
+        sumGrade: "Grade",
+        sumAnswered: "Terjawab",
+        sumAccuracy: "Akurasi",
+        gradeNoteNone: "Belum ada nilai",
+        gradeNoteA: "85–100 (≥85)",
+        gradeNoteB: "72–80 (81–84 → B)",
+        gradeNoteC: "65–70 / Remedial",
+        toastJpg: "Card JPG diunduh.",
+        toastCsv: "CSV kelas diunduh.",
+        toastJson: "JSON histori diunduh.",
+        toastReset: "Sesi & histori direset.",
+        toastTimeUp: "Waktu soal habis!",
+        confirmReset: "Reset sesi aktif dan histori IP + Nama ini?",
+        turnLabel: "Giliran",
+        activeGroupBadge: "Aktif",
+        ptsSuffix: "pts",
+        attemptPrefix: "Percobaan",
+        answeredShort: "Terjawab",
+        defaultGroupPrefix: "Kelompok",
+        maxGroupsToast: "Maksimal 8 kelompok.",
+        minGroupsToast: "Minimal 2 kelompok."
+      },
+      en: {
+        docTitle: "Christmas Songs & Traditions Quiz",
+        appTitle: "🎄 Christmas Songs & Traditions Quiz (40 Questions)",
+        appSubtitle: "10 English • 10 Mandarin • 20 Indonesian Traditions • Max Score 100",
+        langBtn: "🌐 ID / EN",
+        projectorBtnOn: "🖥️ Projector Mode: ON",
+        projectorBtnOff: "🖥️ Projector Mode",
+        openPreviewBtn: "🖨️ Preview & Print",
+        resetBtn: "↺ Reset",
+        modeSolo: "👤 Solo Mode",
+        modeClass: "🏫 Class Mode",
+        modeGroup: "👥 Group Mode",
+        timerLabel: "Timer:",
+        timerOff: "Off",
+        timerStart: "▶ Start",
+        timerPause: "⏸ Pause",
+        groupPanelTitle: "👥 Group & Class Scoreboard",
+        groupTurnHint: "Click a card to set the active group turn. Correct answers automatically add group points.",
+        addGroupBtn: "+ Add Group",
+        nextTurnBtn: "↻ Next Turn",
+        exportCsvBtn: "📊 Export Class CSV",
+        exportJsonBtn: "💾 Export JSON",
+        tabAll: "All (40)",
+        tabEn: "🇬🇧 English (10)",
+        tabZh: "🇨🇳 Mandarin (10)",
+        tabIdTrad: "🇮🇩 Indonesian Traditions (20)",
+        nameLabel: "Participant / Class Name (Required)",
+        namePlaceholder: "Enter your full name or class name",
+        nameVerified: "Name verified.",
+        nameRequired: "Enter a name to unlock answers.",
+        ipLabel: "IP Address",
+        ipDetecting: "Detecting...",
+        progressLabel: "Progress",
+        scoreLabel: "Total Score",
+        gradeLabel: "Grade",
+        accuracyLabel: "Accuracy",
+        prevBtn: "← Previous",
+        nextBtn: "Next →",
+        finishBtn: "✓ Final Result",
+        historyTitle: "🕒 Attempt History (IP + Name)",
+        historyNeedName: "Enter a name first to view history.",
+        historyNoIdentity: "No active identity yet.",
+        historyEmpty: "No saved attempts yet.",
+        modalTitle: "✨ Result Card Preview (JPG / PDF)",
+        modalJpgBtn: "🖼️ Save JPG",
+        modalPdfBtn: "📄 Print / PDF",
+        closeModalBtn: "✕ Close",
+        questionBadge: "Question",
+        ptsBadge: "pts",
+        resultHeading: "✨ Quiz Summary Card (40 Questions • Max 100)",
+        colNum: "#",
+        colCat: "Category",
+        colTopic: "Topic",
+        colAnswer: "Answer",
+        colStatus: "Status",
+        colScore: "Score",
+        correct: "✅ Correct",
+        wrong: "❌ Wrong",
+        emptyResult: "No questions answered yet. Enter a name and answer at least 1 question.",
+        sumParticipant: "Participant",
+        sumScore: "Score",
+        sumGrade: "Grade",
+        sumAnswered: "Answered",
+        sumAccuracy: "Accuracy",
+        gradeNoteNone: "No score yet",
+        gradeNoteA: "85–100 (≥85)",
+        gradeNoteB: "72–80 (81–84 → B)",
+        gradeNoteC: "65–70 / Remedial",
+        toastJpg: "JPG card downloaded.",
+        toastCsv: "Class CSV downloaded.",
+        toastJson: "History JSON downloaded.",
+        toastReset: "Session & history reset.",
+        toastTimeUp: "Time is up for this question!",
+        confirmReset: "Reset active session and history for this IP + Name?",
+        turnLabel: "Turn",
+        activeGroupBadge: "Active",
+        ptsSuffix: "pts",
+        attemptPrefix: "Attempt",
+        answeredShort: "Answered",
+        defaultGroupPrefix: "Group",
+        maxGroupsToast: "Maximum 8 groups.",
+        minGroupsToast: "Minimum 2 groups."
+      }
+    };
+
+    const CAT_LABELS = {
+      EN: { id: "Bahasa Inggris", en: "English" },
+      ZH: { id: "Mandarin (中文)", en: "Mandarin (中文)" },
+      ID_TRAD: { id: "Tradisi Natal ID", en: "ID Traditions" }
+    };
 
     const QUESTIONS = [
-      // 1-10: Bahasa Inggris (10 soal)
-      { id: 1, cat: "EN", label: "English", points: PTS, topic: "All I Want for Christmas Is You", prompt: { en: "Who originally released the 1994 hit 'All I Want for Christmas Is You'?", id: "Siapa penyanyi yang merilis lagu hit tahun 1994 'All I Want for Christmas Is You'?" }, options: ["Mariah Carey", "Whitney Houston", "Celine Dion", "Ariana Grande"], answerIndex: 0, explanation: { en: "Mariah Carey released it on Merry Christmas (1994).", id: "Mariah Carey merilisnya di album Merry Christmas (1994)." } },
-      { id: 2, cat: "EN", label: "English", points: PTS, topic: "Last Christmas", prompt: { en: "Which British pop duo released 'Last Christmas' in 1984?", id: "Duo pop Inggris mana yang merilis 'Last Christmas' pada tahun 1984?" }, options: ["Eurythmics", "Wham!", "Pet Shop Boys", "Tears for Fears"], answerIndex: 1, explanation: { en: "Wham! released 'Last Christmas' in December 1984.", id: "Wham! merilis 'Last Christmas' pada Desember 1984." } },
-      { id: 3, cat: "EN", label: "English", points: PTS, topic: "Jingle Bell Rock", prompt: { en: "In 'Jingle Bell Rock', what time is the song riding in?", id: "Dalam lagu 'Jingle Bell Rock', suasana waktu apa yang dinyanyikan?" }, options: ["Jingle bell time", "Midnight train time", "Summer breeze time", "Harvest moon time"], answerIndex: 0, explanation: { en: "Lyrics: 'Jingle bells chime in jingle bell time.'", id: "Lirik: 'Jingle bells chime in jingle bell time.'" } },
-      { id: 4, cat: "EN", label: "English", points: PTS, topic: "Santa Tell Me", prompt: { en: "Which artist recorded 'Santa Tell Me' (2014)?", id: "Penyanyi mana yang membawakan 'Santa Tell Me' (2014)?" }, options: ["Taylor Swift", "Sabrina Carpenter", "Ariana Grande", "Dua Lipa"], answerIndex: 2, explanation: { en: "Ariana Grande released it on Christmas Kisses EP.", id: "Ariana Grande merilisnya di EP Christmas Kisses." } },
-      { id: 5, cat: "EN", label: "English", points: PTS, topic: "Silent Night", prompt: { en: "What central atmosphere is depicted in 'Silent Night'?", id: "Suasana utama apa yang digambarkan dalam 'Silent Night'?" }, options: ["Calm and holy peace", "Loud parade bells", "Winter harvest feast", "New Year fireworks"], answerIndex: 0, explanation: { en: "'All is calm, all is bright.'", id: "'All is calm, all is bright.'" } },
-      { id: 6, cat: "EN", label: "English", points: PTS, topic: "Rockin' Around the Christmas Tree", prompt: { en: "Who sang the classic 'Rockin' Around the Christmas Tree' (1958)?", id: "Siapa penyanyi lagu klasik 'Rockin' Around the Christmas Tree' (1958)?" }, options: ["Brenda Lee", "Dolly Parton", "Cher", "Madonna"], answerIndex: 0, explanation: { en: "Brenda Lee recorded it in 1958.", id: "Brenda Lee merekamnya pada tahun 1958." } },
-      { id: 7, cat: "EN", label: "English", points: PTS, topic: "Feliz Navidad", prompt: { en: "Which singer-songwriter wrote 'Feliz Navidad' (1970)?", id: "Penulis lagu mana yang menciptakan 'Feliz Navidad' (1970)?" }, options: ["José Feliciano", "Ricky Martin", "Marc Anthony", "Carlos Santana"], answerIndex: 0, explanation: { en: "José Feliciano released it in 1970.", id: "José Feliciano merilisnya pada tahun 1970." } },
-      { id: 8, cat: "EN", label: "English", points: PTS, topic: "White Christmas", prompt: { en: "Who has the best-selling version of 'White Christmas'?", id: "Siapa penyanyi versi terlaris dari 'White Christmas'?" }, options: ["Bing Crosby", "Frank Sinatra", "Dean Martin", "Nat King Cole"], answerIndex: 0, explanation: { en: "Bing Crosby's 1942 recording is iconic.", id: "Rekaman Bing Crosby tahun 1942 sangat ikonik." } },
-      { id: 9, cat: "EN", label: "English", points: PTS, topic: "Underneath the Tree", prompt: { en: "Which artist released 'Underneath the Tree' (2013)?", id: "Artis mana yang merilis 'Underneath the Tree' (2013)?" }, options: ["Kelly Clarkson", "Adele", "Katy Perry", "P!nk"], answerIndex: 0, explanation: { en: "Kelly Clarkson released it on Wrapped in Red.", id: "Kelly Clarkson merilisnya di album Wrapped in Red." } },
-      { id: 10, cat: "EN", label: "English", points: PTS, topic: "Deck the Halls", prompt: { en: "What traditional syllable refrain appears in 'Deck the Halls'?", id: "Refrain tradisional apa yang muncul dalam 'Deck the Halls'?" }, options: ["Fa-la-la-la-la", "La-di-da-di", "Sha-boom-boom", "Doo-wop-hey"], answerIndex: 0, explanation: { en: "'Deck the halls with boughs of holly, fa-la-la-la-la...'", id: "'Deck the halls with boughs of holly, fa-la-la-la-la...'" } },
+      // 1-10: English
+      { id: 1, cat: "EN", points: PTS, topic: { id: "All I Want for Christmas Is You", en: "All I Want for Christmas Is You" }, prompt: { en: "Who originally released the 1994 hit 'All I Want for Christmas Is You'?", id: "Siapa penyanyi yang merilis lagu hit tahun 1994 'All I Want for Christmas Is You'?" }, options: ["Mariah Carey", "Whitney Houston", "Celine Dion", "Ariana Grande"], answerIndex: 0, explanation: { en: "Mariah Carey released it on Merry Christmas (1994).", id: "Mariah Carey merilisnya di album Merry Christmas (1994)." } },
+      { id: 2, cat: "EN", points: PTS, topic: { id: "Last Christmas", en: "Last Christmas" }, prompt: { en: "Which British pop duo released 'Last Christmas' in 1984?", id: "Duo pop Inggris mana yang merilis 'Last Christmas' pada tahun 1984?" }, options: ["Eurythmics", "Wham!", "Pet Shop Boys", "Tears for Fears"], answerIndex: 1, explanation: { en: "Wham! released 'Last Christmas' in December 1984.", id: "Wham! merilis 'Last Christmas' pada Desember 1984." } },
+      { id: 3, cat: "EN", points: PTS, topic: { id: "Jingle Bell Rock", en: "Jingle Bell Rock" }, prompt: { en: "In 'Jingle Bell Rock', what time is the song riding in?", id: "Dalam lagu 'Jingle Bell Rock', suasana waktu apa yang dinyanyikan?" }, options: [{ id: "Waktu lonceng Natal", en: "Jingle bell time" }, { id: "Waktu kereta tengah malam", en: "Midnight train time" }, { id: "Waktu angin musim panas", en: "Summer breeze time" }, { id: "Waktu bulan panen", en: "Harvest moon time" }], answerIndex: 0, explanation: { en: "Lyrics: 'Jingle bells chime in jingle bell time.'", id: "Lirik: 'Jingle bells chime in jingle bell time.'" } },
+      { id: 4, cat: "EN", points: PTS, topic: { id: "Santa Tell Me", en: "Santa Tell Me" }, prompt: { en: "Which artist recorded 'Santa Tell Me' (2014)?", id: "Penyanyi mana yang membawakan 'Santa Tell Me' (2014)?" }, options: ["Taylor Swift", "Sabrina Carpenter", "Ariana Grande", "Dua Lipa"], answerIndex: 2, explanation: { en: "Ariana Grande released it on Christmas Kisses EP.", id: "Ariana Grande merilisnya di EP Christmas Kisses." } },
+      { id: 5, cat: "EN", points: PTS, topic: { id: "Silent Night", en: "Silent Night" }, prompt: { en: "What central atmosphere is depicted in 'Silent Night'?", id: "Suasana utama apa yang digambarkan dalam 'Silent Night'?" }, options: [{ id: "Kedamaian yang tenang & kudus", en: "Calm and holy peace" }, { id: "Lonceng pawai yang ramai", en: "Loud parade bells" }, { id: "Jamuan panen musim dingin", en: "Winter harvest feast" }, { id: "Kembang api Tahun Baru", en: "New Year fireworks" }], answerIndex: 0, explanation: { en: "'All is calm, all is bright.'", id: "'All is calm, all is bright.'" } },
+      { id: 6, cat: "EN", points: PTS, topic: { id: "Rockin' Around the Christmas Tree", en: "Rockin' Around the Christmas Tree" }, prompt: { en: "Who sang the classic 'Rockin' Around the Christmas Tree' (1958)?", id: "Siapa penyanyi lagu klasik 'Rockin' Around the Christmas Tree' (1958)?" }, options: ["Brenda Lee", "Dolly Parton", "Cher", "Madonna"], answerIndex: 0, explanation: { en: "Brenda Lee recorded it in 1958.", id: "Brenda Lee merekamnya pada tahun 1958." } },
+      { id: 7, cat: "EN", points: PTS, topic: { id: "Feliz Navidad", en: "Feliz Navidad" }, prompt: { en: "Which singer-songwriter wrote 'Feliz Navidad' (1970)?", id: "Penulis lagu mana yang menciptakan 'Feliz Navidad' (1970)?" }, options: ["José Feliciano", "Ricky Martin", "Marc Anthony", "Carlos Santana"], answerIndex: 0, explanation: { en: "José Feliciano released it in 1970.", id: "José Feliciano merilisnya pada tahun 1970." } },
+      { id: 8, cat: "EN", points: PTS, topic: { id: "White Christmas", en: "White Christmas" }, prompt: { en: "Who has the best-selling version of 'White Christmas'?", id: "Siapa penyanyi versi terlaris dari 'White Christmas'?" }, options: ["Bing Crosby", "Frank Sinatra", "Dean Martin", "Nat King Cole"], answerIndex: 0, explanation: { en: "Bing Crosby's 1942 recording is iconic.", id: "Rekaman Bing Crosby tahun 1942 sangat ikonik." } },
+      { id: 9, cat: "EN", points: PTS, topic: { id: "Underneath the Tree", en: "Underneath the Tree" }, prompt: { en: "Which artist released 'Underneath the Tree' (2013)?", id: "Artis mana yang merilis 'Underneath the Tree' (2013)?" }, options: ["Kelly Clarkson", "Adele", "Katy Perry", "P!nk"], answerIndex: 0, explanation: { en: "Kelly Clarkson released it on Wrapped in Red.", id: "Kelly Clarkson merilisnya di album Wrapped in Red." } },
+      { id: 10, cat: "EN", points: PTS, topic: { id: "Deck the Halls", en: "Deck the Halls" }, prompt: { en: "What traditional syllable refrain appears in 'Deck the Halls'?", id: "Refrain tradisional apa yang muncul dalam 'Deck the Halls'?" }, options: ["Fa-la-la-la-la", "La-di-da-di", "Sha-boom-boom", "Doo-wop-hey"], answerIndex: 0, explanation: { en: "'Deck the halls with boughs of holly, fa-la-la-la-la...'", id: "'Deck the halls with boughs of holly, fa-la-la-la-la...'" } },
 
-      // 11-20: Mandarin (10 soal)
-      { id: 11, cat: "ZH", label: "Mandarin (中文)", points: PTS, topic: "圣诞结 (Shèngdàn Jié)", prompt: { en: "Who is famous for the Mandopop ballad '圣诞结'?", id: "Siapa penyanyi Mandopop yang terkenal dengan balada Natal '圣诞结'?" }, options: ["Eason Chan (陈奕迅)", "Jay Chou (周杰伦)", "JJ Lin (林俊杰)", "Wang Leehom (王力宏)"], answerIndex: 0, explanation: { en: "Eason Chan popularized '圣诞结'.", id: "Eason Chan (陈奕迅) mempopulerkan '圣诞结'." } },
-      { id: 12, cat: "ZH", label: "Mandarin (中文)", points: PTS, topic: "铃儿响叮当", prompt: { en: "What classic song is '铃儿响叮当'?", id: "Lagu klasik apa yang dimaksud '铃儿响叮当'?" }, options: ["Jingle Bells", "White Christmas", "O Holy Night", "Deck the Halls"], answerIndex: 0, explanation: { en: "Mandarin adaptation of Jingle Bells.", id: "Adaptasi bahasa Mandarin untuk Jingle Bells." } },
-      { id: 13, cat: "ZH", label: "Mandarin (中文)", points: PTS, topic: "平安夜 (Píng'ān Yè)", prompt: { en: "Which carol corresponds to '平安夜'?", id: "Lagu Natal mana yang sepadan dengan '平安夜'?" }, options: ["Silent Night", "Joy to the World", "Frosty the Snowman", "Feliz Navidad"], answerIndex: 0, explanation: { en: "Literally 'Peaceful Night', matching Silent Night.", id: "Secara harfiah 'Malam yang Damai', sepadan dengan Silent Night." } },
-      { id: 14, cat: "ZH", label: "Mandarin (中文)", points: PTS, topic: "祝你圣诞快乐", prompt: { en: "What does '祝你圣诞快乐' mean?", id: "Apa arti ucapan '祝你圣诞快乐'?" }, options: ["Wish you a Merry Christmas", "Happy Lantern Festival", "Good luck on exam", "Safe travels home"], answerIndex: 0, explanation: { en: "祝你 (wish you) + 圣诞快乐 (Merry Christmas).", id: "祝你 (semoga kamu) + 圣诞快乐 (Selamat Natal)." } },
-      { id: 15, cat: "ZH", label: "Mandarin (中文)", points: PTS, topic: "冬日情歌 / 耶诞夜", prompt: { en: "Which Mandopop artist is celebrated for soulful winter/holiday works?", id: "Artis Mandopop mana yang dikenal dengan karya R&B/soul musim dingin?" }, options: ["Khalil Fong (方大同)", "A-Mei (张惠妹)", "Stefanie Sun (孙燕姿)", "David Tao (陶喆)"], answerIndex: 0, explanation: { en: "Khalil Fong (方大同) is known for soulful releases.", id: "Khalil Fong (方大同) dikenal dengan rilisan bernuansa soul." } },
-      { id: 16, cat: "ZH", label: "Mandarin (中文)", points: PTS, topic: "圣诞老人进城来", prompt: { en: "'圣诞老人进城来' is the Mandarin title of which song?", id: "'圣诞老人进城来' adalah judul Mandarin untuk lagu apa?" }, options: ["Santa Claus Is Comin' to Town", "Rudolph the Red-Nosed Reindeer", "Winter Wonderland", "Silver Bells"], answerIndex: 0, explanation: { en: "Means 'Santa Claus Comes to Town'.", id: "Artinya 'Sinterklas Datang ke Kota'." } },
-      { id: 17, cat: "ZH", label: "Mandarin (中文)", points: PTS, topic: "白色圣诞节", prompt: { en: "What does '白色圣诞节' translate to?", id: "Apa terjemahan dari '白色圣诞节'?" }, options: ["White Christmas", "Blue Christmas", "Golden Eve", "Snowy New Year"], answerIndex: 0, explanation: { en: "白色 (white) + 圣诞节 (Christmas).", id: "白色 (putih) + 圣诞节 (Natal)." } },
-      { id: 18, cat: "ZH", label: "Mandarin (中文)", points: PTS, topic: "平安果 (Píng'ān Guǒ)", prompt: { en: "Why is an apple called '平安果' on Christmas Eve in Chinese culture?", id: "Mengapa apel disebut '平安果' pada malam Natal di budaya Tionghoa?" }, options: ["Wordplay with 'peace' (平)", "It grows in winter only", "It replaces pine trees", "It marks New Year"], answerIndex: 0, explanation: { en: "Píngguǒ (apple) sounds similar to píng'ān (peace).", id: "Bunyi píngguǒ (apel) mirip dengan píng'ān (damai/selamat)." } },
-      { id: 19, cat: "ZH", label: "Mandarin (中文)", points: PTS, topic: "雪花 (Xuěhuā)", prompt: { en: "What does '雪花' mean?", id: "Apa arti kata '雪花'?" }, options: ["Snowflake", "Bell", "Candle", "Gift box"], answerIndex: 0, explanation: { en: "雪 (snow) + 花 (flower/flake).", id: "雪 (salju) + 花 (bunga/keping)." } },
-      { id: 20, cat: "ZH", label: "Mandarin (中文)", points: PTS, topic: "圣诞树 (Shèngdàn Shù)", prompt: { en: "What does '圣诞树' refer to?", id: "Apa yang dimaksud dengan '圣诞树'?" }, options: ["Christmas tree", "Christmas card", "Sleigh", "Stocking"], answerIndex: 0, explanation: { en: "树 means tree.", id: "树 berarti pohon." } },
+      // 11-20: Mandarin
+      { id: 11, cat: "ZH", points: PTS, topic: { id: "圣诞结 (Shèngdàn Jié)", en: "圣诞结 (Shèngdàn Jié)" }, prompt: { en: "Who is famous for the Mandopop ballad '圣诞结'?", id: "Siapa penyanyi Mandopop yang terkenal dengan balada Natal '圣诞结'?" }, options: ["Eason Chan (陈奕迅)", "Jay Chou (周杰伦)", "JJ Lin (林俊杰)", "Wang Leehom (王力宏)"], answerIndex: 0, explanation: { en: "Eason Chan popularized '圣诞结'.", id: "Eason Chan (陈奕迅) mempopulerkan '圣诞结'." } },
+      { id: 12, cat: "ZH", points: PTS, topic: { id: "铃儿响叮当", en: "铃儿响叮当" }, prompt: { en: "What classic song is '铃儿响叮当'?", id: "Lagu klasik apa yang dimaksud '铃儿响叮当'?" }, options: ["Jingle Bells", "White Christmas", "O Holy Night", "Deck the Halls"], answerIndex: 0, explanation: { en: "Mandarin adaptation of Jingle Bells.", id: "Adaptasi bahasa Mandarin untuk Jingle Bells." } },
+      { id: 13, cat: "ZH", points: PTS, topic: { id: "平安夜 (Píng'ān Yè)", en: "平安夜 (Píng'ān Yè)" }, prompt: { en: "Which carol corresponds to '平安夜'?", id: "Lagu Natal mana yang sepadan dengan '平安夜'?" }, options: ["Silent Night", "Joy to the World", "Frosty the Snowman", "Feliz Navidad"], answerIndex: 0, explanation: { en: "Literally 'Peaceful Night', matching Silent Night.", id: "Secara harfiah 'Malam yang Damai', sepadan dengan Silent Night." } },
+      { id: 14, cat: "ZH", points: PTS, topic: { id: "祝你圣诞快乐", en: "祝你圣诞快乐" }, prompt: { en: "What does '祝你圣诞快乐' mean?", id: "Apa arti ucapan '祝你圣诞快乐'?" }, options: [{ id: "Semoga kamu Selamat Natal", en: "Wish you a Merry Christmas" }, { id: "Selamat Festival Lentera", en: "Happy Lantern Festival" }, { id: "Semoga sukses ujian", en: "Good luck on exam" }, { id: "Selamat jalan pulang", en: "Safe travels home" }], answerIndex: 0, explanation: { en: "祝你 (wish you) + 圣诞快乐 (Merry Christmas).", id: "祝你 (semoga kamu) + 圣诞快乐 (Selamat Natal)." } },
+      { id: 15, cat: "ZH", points: PTS, topic: { id: "冬日情歌 / 耶诞夜", en: "冬日情歌 / 耶诞夜" }, prompt: { en: "Which Mandopop artist is celebrated for soulful winter/holiday works?", id: "Artis Mandopop mana yang dikenal dengan karya R&B/soul musim dingin?" }, options: ["Khalil Fong (方大同)", "A-Mei (张惠妹)", "Stefanie Sun (孙燕姿)", "David Tao (陶喆)"], answerIndex: 0, explanation: { en: "Khalil Fong (方大同) is known for soulful releases.", id: "Khalil Fong (方大同) dikenal dengan rilisan bernuansa soul." } },
+      { id: 16, cat: "ZH", points: PTS, topic: { id: "圣诞老人进城来", en: "圣诞老人进城来" }, prompt: { en: "'圣诞老人进城来' is the Mandarin title of which song?", id: "'圣诞老人进城来' adalah judul Mandarin untuk lagu apa?" }, options: ["Santa Claus Is Comin' to Town", "Rudolph the Red-Nosed Reindeer", "Winter Wonderland", "Silver Bells"], answerIndex: 0, explanation: { en: "Means 'Santa Claus Comes to Town'.", id: "Artinya 'Sinterklas Datang ke Kota'." } },
+      { id: 17, cat: "ZH", points: PTS, topic: { id: "白色圣诞节", en: "白色圣诞节" }, prompt: { en: "What does '白色圣诞节' translate to?", id: "Apa terjemahan dari '白色圣诞节'?" }, options: ["White Christmas", "Blue Christmas", "Golden Eve", "Snowy New Year"], answerIndex: 0, explanation: { en: "白色 (white) + 圣诞节 (Christmas).", id: "白色 (putih) + 圣诞节 (Natal)." } },
+      { id: 18, cat: "ZH", points: PTS, topic: { id: "平安果 (Píng'ān Guǒ)", en: "平安果 (Píng'ān Guǒ)" }, prompt: { en: "Why is an apple called '平安果' on Christmas Eve in Chinese culture?", id: "Mengapa apel disebut '平安果' pada malam Natal di budaya Tionghoa?" }, options: [{ id: "Permainan bunyi dengan 'damai' (平)", en: "Wordplay with 'peace' (平)" }, { id: "Hanya tumbuh saat musim dingin", en: "It grows in winter only" }, { id: "Menggantikan pohon pinus", en: "It replaces pine trees" }, { id: "Menandai Tahun Baru", en: "It marks New Year" }], answerIndex: 0, explanation: { en: "Píngguǒ (apple) sounds similar to píng'ān (peace).", id: "Bunyi píngguǒ (apel) mirip dengan píng'ān (damai/selamat)." } },
+      { id: 19, cat: "ZH", points: PTS, topic: { id: "雪花 (Xuěhuā)", en: "雪花 (Xuěhuā)" }, prompt: { en: "What does '雪花' mean?", id: "Apa arti kata '雪花'?" }, options: [{ id: "Keping salju", en: "Snowflake" }, { id: "Lonceng", en: "Bell" }, { id: "Lilin", en: "Candle" }, { id: "Kotak hadiah", en: "Gift box" }], answerIndex: 0, explanation: { en: "雪 (snow) + 花 (flower/flake).", id: "雪 (salju) + 花 (bunga/keping)." } },
+      { id: 20, cat: "ZH", points: PTS, topic: { id: "圣诞树 (Shèngdàn Shù)", en: "圣诞树 (Shèngdàn Shù)" }, prompt: { en: "What does '圣诞树' refer to?", id: "Apa yang dimaksud dengan '圣诞树'?" }, options: [{ id: "Pohon Natal", en: "Christmas tree" }, { id: "Kartu Natal", en: "Christmas card" }, { id: "Kereta luncur", en: "Sleigh" }, { id: "Kaus kaki Natal", en: "Stocking" }], answerIndex: 0, explanation: { en: "树 means tree.", id: "树 berarti pohon." } },
 
-      // 21-40: Tradisi Natal di Indonesia (20 soal)
-      { id: 21, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Pawai Lilin Ambon", prompt: { en: "What is the famous Christmas Eve torch/candle procession in Ambon?", id: "Apa nama pawai obor/lilin malam Natal yang terkenal di Ambon?" }, options: ["Pawai Lilin", "Sekaten", "Tabuik", "Grebeh"], answerIndex: 0, explanation: { en: "Pawai Lilin menyatukan warga lintas iman di Maluku.", id: "Pawai Lilin menyatukan warga lintas iman di Maluku." } },
-      { id: 22, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Kunci Taon Manado", prompt: { en: "In Manado (North Sulawesi), what is 'Kunci Taon'?", id: "Di Manado (Sulawesi Utara), apa itu tradisi 'Kunci Taon'?" }, options: ["Year-end closing carnival", "Bamboo tree cutting", "Rice harvest dance", "Sea offering"], answerIndex: 0, explanation: { en: "Kunci Taon menutup rangkaian Natal & Tahun Baru.", id: "Kunci Taon menutup rangkaian Natal dan Tahun Baru." } },
-      { id: 23, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Marbinda Batak", prompt: { en: "What is 'Marbinda' in Batak Christmas tradition?", id: "Apa itu 'Marbinda' dalam tradisi Natal masyarakat Batak?" }, options: ["Collective livestock slaughtering", "Carving wooden stars", "Boat racing", "Lantern parade"], answerIndex: 0, explanation: { en: "Gotong royong membeli & menyembelih hewan kurban/jamuan.", id: "Gotong royong membeli dan menyembelih hewan untuk jamuan Natal." } },
-      { id: 24, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Ngejot Bali", prompt: { en: "What is the spirit of 'Ngejot' during Christmas in Bali?", id: "Apa makna tradisi 'Ngejot' saat Natal di Bali?" }, options: ["Sharing food with neighbors", "Lighting firecrackers", "Ocean fasting", "Mask theater"], answerIndex: 0, explanation: { en: "Berbagi makanan khas sebagai wujud toleransi.", id: "Berbagi makanan khas antarwarga sebagai wujud toleransi." } },
-      { id: 25, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Lagu daerah Natal", prompt: { en: "Which region is famous for the carol 'O Betlehem' / 'Serikat Tolong'?", id: "Daerah mana yang lekat dengan nuansa paduan suara Natal gerejawi?" }, options: ["NTT & Maluku", "Aceh", "Banten", "Gorontalo"], answerIndex: 0, explanation: { en: "NTT dan Maluku memiliki tradisi koor Natal yang kuat.", id: "NTT dan Maluku memiliki tradisi koor Natal yang kuat." } },
-      { id: 26, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Barapen / Bakar Batu", prompt: { en: "What communal feast tradition is used in Papua celebrations?", id: "Tradisi masak bersama apa yang dikenal di Papua saat perayaan?" }, options: ["Bakar Batu", "Tumpengan", "Megibung", "Kenduri Laut"], answerIndex: 0, explanation: { en: "Bakar Batu mempererat persaudaraan adat.", id: "Bakar Batu mempererat persaudaraan adat." } },
-      { id: 27, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Rabo-Rabo Tugu", prompt: { en: "Which heritage community in North Jakarta celebrates Christmas with Keroncong Tugu?", id: "Komunitas bersejarah di Jakarta Utara yang merayakan Natal dengan Keroncong Tugu?" }, options: ["Masyarakat Tugu", "Baduy", "Osing", "Samin"], answerIndex: 0, explanation: { en: "Mandi Rabo-Rabo dan musik Keroncong Tugu.", id: "Tradisi Rabo-Rabo dan musik Keroncong Tugu." } },
-      { id: 28, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Pohon Kasuari", prompt: { en: "In Papua, what natural element often substitutes for a pine Christmas tree?", id: "Di Papua, elemen apa yang sering menggantikan pohon cemara Natal?" }, options: ["Kasuari / local wood", "Cactus", "Palm fronds only", "Bamboo fence"], answerIndex: 0, explanation: { en: "Ranting/kayu kasuari dihias dengan nuansa lokal.", id: "Ranting atau kayu kasuari dihias dengan nuansa lokal." } },
-      { id: 29, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Wayang Wahyu", prompt: { en: "Which Javanese art form has been used to tell Nativity stories?", id: "Seni pertunjukan Jawa mana yang digunakan untuk kisah Kelahiran?" }, options: ["Wayang Wahyu", "Reog", "Ludruk", "Ketoprak"], answerIndex: 0, explanation: { en: "Wayang Wahyu memadukan pakem wayang dengan kisah Kitab Suci.", id: "Wayang Wahyu memadukan pakem wayang dengan kisah Kitab Suci." } },
-      { id: 30, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Open House", prompt: { en: "What is a common Indonesian Christmas hospitality custom?", id: "Kebiasaan silaturahmi Natal yang umum di Indonesia?" }, options: ["Open house & kue kering", "Silent retreat only", "Closing all homes", "No visitors allowed"], answerIndex: 0, explanation: { en: "Menerima tamu, keluarga, dan tetangga dengan hidangan.", id: "Menerima tamu, keluarga, dan tetangga dengan hidangan." } },
-      { id: 31, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Kue Natal", prompt: { en: "Which cookies are classic staples on Indonesian Christmas tables?", id: "Kue kering apa yang menjadi sajian khas meja Natal di Indonesia?" }, options: ["Nastar & Kastengel", "Bakpia basah", "Klepon", "Pempek"], answerIndex: 0, explanation: { en: "Nastar, kastengel, dan putri salju sangat umum.", id: "Nastar, kastengel, dan putri salju sangat umum." } },
-      { id: 32, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Penjor Natal", prompt: { en: "In Bali, what bamboo decoration is adapted for festive occasions?", id: "Di Bali, hiasan bambu apa yang diadaptasi untuk suasana meriah?" }, options: ["Penjor", "Gapura", "Banten", "Udeng"], answerIndex: 0, explanation: { en: "Penjor melengkung dihias bernuansa perayaan.", id: "Penjor melengkung dihias bernuansa perayaan." } },
-      { id: 33, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Baju Baru", prompt: { en: "Why do many Indonesian families wear new clothes on Christmas?", id: "Mengapa banyak keluarga di Indonesia mengenakan baju baru saat Natal?" }, options: ["Symbol of renewal & joy", "Strict dress code law", "Rain protection", "School uniform"], answerIndex: 0, explanation: { en: "Melambangkan sukacita dan pembaruan.", id: "Melambangkan sukacita dan pembaruan." } },
-      { id: 34, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Meriam Bambu", prompt: { en: "In Flores/NTT, what traditional sound accompanies festive nights?", id: "Di Flores/NTT, bunyi tradisional apa yang meramaikan malam perayaan?" }, options: ["Meriam bambu / gong", "Sirene", "Terompet kapal", "Bedug masjid"], answerIndex: 0, explanation: { en: "Musik dan bunyi tradisional meramaikan kampung.", id: "Musik dan bunyi tradisional meramaikan kampung." } },
-      { id: 35, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Ibadah Oikumene", prompt: { en: "What is 'Natal Oikumene' in Indonesia?", id: "Apa yang dimaksud dengan 'Natal Oikumene' di Indonesia?" }, options: ["Joint inter-church service", "Sports tournament", "Market festival", "Film award"], answerIndex: 0, explanation: { en: "Perayaan bersama lintas denominasi gereja.", id: "Perayaan bersama lintas denominasi gereja." } },
-      { id: 36, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Bakti Sosial", prompt: { en: "What community activity often accompanies Christmas committees?", id: "Kegiatan sosial apa yang sering menyertai kepanitiaan Natal?" }, options: ["Sembako & donor darah", "Lelang tanah", "Pajak daerah", "Sensus"], answerIndex: 0, explanation: { en: "Berbagi paket sembako dan kepedulian sosial.", id: "Berbagi paket sembako dan kepedulian sosial." } },
-      { id: 37, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Kandang Natal Lokal", prompt: { en: "How do some Indonesian parishes localize the Nativity scene?", id: "Bagaimana beberapa paroki melokalkan adegan Kandang Natal?" }, options: ["Local attire & houses", "Removing figures", "Using only neon", "No Bethlehem star"], answerIndex: 0, explanation: { en: "Memakai busana adat dan arsitektur Nusantara.", id: "Memakai busana adat dan arsitektur Nusantara." } },
-      { id: 38, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Ucapan Toleransi", prompt: { en: "What is the role of neighborhood youth (karang taruna) in many areas?", id: "Apa peran pemuda setempat saat Natal di banyak daerah?" }, options: ["Security & parking help", "Closing roads forever", "Canceling services", "Tax collection"], answerIndex: 0, explanation: { en: "Membantu pengamanan dan kelancaran ibadah.", id: "Membantu pengamanan dan kelancaran ibadah." } },
-      { id: 39, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Lagu Natal Nusantara", prompt: { en: "What characterizes 'Lagu Natal Nusantara'?", id: "Apa ciri khas 'Lagu Natal Nusantara'?" }, options: ["Regional melodies & languages", "Only Latin chants", "No instruments", "Only rock drums"], answerIndex: 0, explanation: { en: "Memadukan melodi dan bahasa daerah Indonesia.", id: "Memadukan melodi dan bahasa daerah Indonesia." } },
-      { id: 40, cat: "ID_TRAD", label: "Tradisi Natal ID", points: PTS, topic: "Silaturahmi Keluarga", prompt: { en: "What is the core value of 'Pulang Kampung' for Christmas?", id: "Apa nilai utama tradisi 'Pulang Kampung' saat Natal?" }, options: ["Reuniting extended family", "Avoiding relatives", "Moving permanently", "Skipping church"], answerIndex: 0, explanation: { en: "Mempererat ikatan keluarga besar.", id: "Mempererat ikatan keluarga besar." } }
+      // 21-40: Indonesian Christmas Traditions
+      { id: 21, cat: "ID_TRAD", points: PTS, topic: { id: "Pawai Lilin Ambon", en: "Ambon Candle Parade" }, prompt: { en: "What is the famous Christmas Eve torch/candle procession in Ambon?", id: "Apa nama pawai obor/lilin malam Natal yang terkenal di Ambon?" }, options: ["Pawai Lilin", "Sekaten", "Tabuik", "Grebeh"], answerIndex: 0, explanation: { en: "Pawai Lilin unites interfaith residents in Maluku.", id: "Pawai Lilin menyatukan warga lintas iman di Maluku." } },
+      { id: 22, cat: "ID_TRAD", points: PTS, topic: { id: "Kunci Taon Manado", en: "Manado Kunci Taon" }, prompt: { en: "In Manado (North Sulawesi), what is 'Kunci Taon'?", id: "Di Manado (Sulawesi Utara), apa itu tradisi 'Kunci Taon'?" }, options: [{ id: "Karnaval penutup akhir tahun", en: "Year-end closing carnival" }, { id: "Penebangan pohon bambu", en: "Bamboo tree cutting" }, { id: "Tari panen padi", en: "Rice harvest dance" }, { id: "Sesajen laut", en: "Sea offering" }], answerIndex: 0, explanation: { en: "Kunci Taon concludes Christmas & New Year festivities.", id: "Kunci Taon menutup rangkaian Natal dan Tahun Baru." } },
+      { id: 23, cat: "ID_TRAD", points: PTS, topic: { id: "Marbinda Batak", en: "Batak Marbinda" }, prompt: { en: "What is 'Marbinda' in Batak Christmas tradition?", id: "Apa itu 'Marbinda' dalam tradisi Natal masyarakat Batak?" }, options: [{ id: "Gotong royong penyembelihan hewan", en: "Collective livestock slaughtering" }, { id: "Mengukir bintang kayu", en: "Carving wooden stars" }, { id: "Lomba perahu", en: "Boat racing" }, { id: "Pawai lampion", en: "Lantern parade" }], answerIndex: 0, explanation: { en: "Collective buying & slaughtering for Christmas feasts.", id: "Gotong royong membeli dan menyembelih hewan untuk jamuan Natal." } },
+      { id: 24, cat: "ID_TRAD", points: PTS, topic: { id: "Ngejot Bali", en: "Bali Ngejot" }, prompt: { en: "What is the spirit of 'Ngejot' during Christmas in Bali?", id: "Apa makna tradisi 'Ngejot' saat Natal di Bali?" }, options: [{ id: "Berbagi makanan ke tetangga", en: "Sharing food with neighbors" }, { id: "Menyalakan petasan", en: "Lighting firecrackers" }, { id: "Puasa di laut", en: "Ocean fasting" }, { id: "Teater topeng", en: "Mask theater" }], answerIndex: 0, explanation: { en: "Sharing traditional food as a sign of tolerance.", id: "Berbagi makanan khas antarwarga sebagai wujud toleransi." } },
+      { id: 25, cat: "ID_TRAD", points: PTS, topic: { id: "Lagu daerah Natal", en: "Regional Christmas Choirs" }, prompt: { en: "Which region is famous for strong church Christmas choir traditions?", id: "Daerah mana yang lekat dengan tradisi paduan suara Natal gerejawi?" }, options: [{ id: "NTT & Maluku", en: "NTT & Maluku" }, "Aceh", "Banten", "Gorontalo"], answerIndex: 0, explanation: { en: "NTT and Maluku have vibrant Christmas choir traditions.", id: "NTT dan Maluku memiliki tradisi koor Natal yang kuat." } },
+      { id: 26, cat: "ID_TRAD", points: PTS, topic: { id: "Bakar Batu Papua", en: "Papua Bakar Batu" }, prompt: { en: "What communal feast tradition is used in Papua celebrations?", id: "Tradisi masak bersama apa yang dikenal di Papua saat perayaan?" }, options: ["Bakar Batu", "Tumpengan", "Megibung", "Kenduri Laut"], answerIndex: 0, explanation: { en: "Bakar Batu strengthens customary brotherhood.", id: "Bakar Batu mempererat persaudaraan adat." } },
+      { id: 27, cat: "ID_TRAD", points: PTS, topic: { id: "Rabo-Rabo Tugu", en: "Tugu Rabo-Rabo" }, prompt: { en: "Which heritage community in North Jakarta celebrates Christmas with Keroncong Tugu?", id: "Komunitas bersejarah di Jakarta Utara yang merayakan Natal dengan Keroncong Tugu?" }, options: [{ id: "Masyarakat Tugu", en: "Tugu Community" }, "Baduy", "Osing", "Samin"], answerIndex: 0, explanation: { en: "Rabo-Rabo tradition and Keroncong Tugu music.", id: "Tradisi Rabo-Rabo dan musik Keroncong Tugu." } },
+      { id: 28, cat: "ID_TRAD", points: PTS, topic: { id: "Pohon Kasuari", en: "Kasuari Tree" }, prompt: { en: "In Papua, what natural element often substitutes for a pine Christmas tree?", id: "Di Papua, elemen apa yang sering menggantikan pohon cemara Natal?" }, options: [{ id: "Kayu/ranting kasuari lokal", en: "Kasuari / local wood" }, { id: "Kaktus", en: "Cactus" }, { id: "Daun palem saja", en: "Palm fronds only" }, { id: "Pagar bambu", en: "Bamboo fence" }], answerIndex: 0, explanation: { en: "Local kasuari branches decorated in regional style.", id: "Ranting atau kayu kasuari dihias dengan nuansa lokal." } },
+      { id: 29, cat: "ID_TRAD", points: PTS, topic: { id: "Wayang Wahyu", en: "Wayang Wahyu" }, prompt: { en: "Which Javanese art form has been used to tell Nativity stories?", id: "Seni pertunjukan Jawa mana yang digunakan untuk kisah Kelahiran?" }, options: ["Wayang Wahyu", "Reog", "Ludruk", "Ketoprak"], answerIndex: 0, explanation: { en: "Wayang Wahyu blends Javanese puppetry with Scripture stories.", id: "Wayang Wahyu memadukan pakem wayang dengan kisah Kitab Suci." } },
+      { id: 30, cat: "ID_TRAD", points: PTS, topic: { id: "Open House", en: "Open House" }, prompt: { en: "What is a common Indonesian Christmas hospitality custom?", id: "Kebiasaan silaturahmi Natal yang umum di Indonesia?" }, options: [{ id: "Open house & kue kering", en: "Open house & cookies" }, { id: "Retret sunyi saja", en: "Silent retreat only" }, { id: "Menutup semua rumah", en: "Closing all homes" }, { id: "Melarang tamu", en: "No visitors allowed" }], answerIndex: 0, explanation: { en: "Welcoming guests, family, and neighbors with treats.", id: "Menerima tamu, keluarga, dan tetangga dengan hidangan." } },
+      { id: 31, cat: "ID_TRAD", points: PTS, topic: { id: "Kue Natal", en: "Christmas Cookies" }, prompt: { en: "Which cookies are classic staples on Indonesian Christmas tables?", id: "Kue kering apa yang menjadi sajian khas meja Natal di Indonesia?" }, options: ["Nastar & Kastengel", { id: "Bakpia basah", en: "Wet bakpia" }, "Klepon", "Pempek"], answerIndex: 0, explanation: { en: "Nastar, kastengel, and putri salju are very common.", id: "Nastar, kastengel, dan putri salju sangat umum." } },
+      { id: 32, cat: "ID_TRAD", points: PTS, topic: { id: "Penjor Natal", en: "Christmas Penjor" }, prompt: { en: "In Bali, what bamboo decoration is adapted for festive occasions?", id: "Di Bali, hiasan bambu apa yang diadaptasi untuk suasana meriah?" }, options: ["Penjor", "Gapura", "Banten", "Udeng"], answerIndex: 0, explanation: { en: "Arched penjor decorated for celebrations.", id: "Penjor melengkung dihias bernuansa perayaan." } },
+      { id: 33, cat: "ID_TRAD", points: PTS, topic: { id: "Baju Baru", en: "New Clothes" }, prompt: { en: "Why do many Indonesian families wear new clothes on Christmas?", id: "Mengapa banyak keluarga di Indonesia mengenakan baju baru saat Natal?" }, options: [{ id: "Simbol sukacita & pembaruan", en: "Symbol of renewal & joy" }, { id: "Aturan hukum ketat", en: "Strict dress code law" }, { id: "Pelindung hujan", en: "Rain protection" }, { id: "Seragam sekolah", en: "School uniform" }], answerIndex: 0, explanation: { en: "Symbolizes joy and renewal.", id: "Melambangkan sukacita dan pembaruan." } },
+      { id: 34, cat: "ID_TRAD", points: PTS, topic: { id: "Meriam Bambu", en: "Bamboo Cannons" }, prompt: { en: "In Flores/NTT, what traditional sound accompanies festive nights?", id: "Di Flores/NTT, bunyi tradisional apa yang meramaikan malam perayaan?" }, options: [{ id: "Meriam bambu / gong", en: "Bamboo cannons / gong" }, { id: "Sirene", en: "Sirens" }, { id: "Terompet kapal", en: "Ship horns" }, { id: "Bedug masjid", en: "Mosque drum" }], answerIndex: 0, explanation: { en: "Traditional music and sounds enliven villages.", id: "Musik dan bunyi tradisional meramaikan kampung." } },
+      { id: 35, cat: "ID_TRAD", points: PTS, topic: { id: "Ibadah Oikumene", en: "Ecumenical Service" }, prompt: { en: "What is 'Natal Oikumene' in Indonesia?", id: "Apa yang dimaksud dengan 'Natal Oikumene' di Indonesia?" }, options: [{ id: "Ibadah bersama lintas gereja", en: "Joint inter-church service" }, { id: "Turnamen olahraga", en: "Sports tournament" }, { id: "Festival pasar", en: "Market festival" }, { id: "Penghargaan film", en: "Film award" }], answerIndex: 0, explanation: { en: "Joint celebration across church denominations.", id: "Perayaan bersama lintas denominasi gereja." } },
+      { id: 36, cat: "ID_TRAD", points: PTS, topic: { id: "Bakti Sosial", en: "Charity Drives" }, prompt: { en: "What community activity often accompanies Christmas committees?", id: "Kegiatan sosial apa yang sering menyertai kepanitiaan Natal?" }, options: [{ id: "Sembako & donor darah", en: "Food aid & blood drives" }, { id: "Lelang tanah", en: "Land auction" }, { id: "Pajak daerah", en: "Local tax" }, { id: "Sensus", en: "Census" }], answerIndex: 0, explanation: { en: "Sharing staple packages and social care.", id: "Berbagi paket sembako dan kepedulian sosial." } },
+      { id: 37, cat: "ID_TRAD", points: PTS, topic: { id: "Kandang Natal Lokal", en: "Local Nativity" }, prompt: { en: "How do some Indonesian parishes localize the Nativity scene?", id: "Bagaimana beberapa paroki melokalkan adegan Kandang Natal?" }, options: [{ id: "Busana adat & rumah lokal", en: "Local attire & houses" }, { id: "Menghapus tokoh", en: "Removing figures" }, { id: "Hanya lampu neon", en: "Using only neon" }, { id: "Tanpa bintang Betlehem", en: "No Bethlehem star" }], answerIndex: 0, explanation: { en: "Using traditional attire and Nusantara architecture.", id: "Memakai busana adat dan arsitektur Nusantara." } },
+      { id: 38, cat: "ID_TRAD", points: PTS, topic: { id: "Ucapan Toleransi", en: "Community Tolerance" }, prompt: { en: "What is the role of neighborhood youth during Christmas in many areas?", id: "Apa peran pemuda setempat saat Natal di banyak daerah?" }, options: [{ id: "Bantu keamanan & parkir", en: "Security & parking help" }, { id: "Menutup jalan selamanya", en: "Closing roads forever" }, { id: "Membatalkan ibadah", en: "Canceling services" }, { id: "Menarik pajak", en: "Tax collection" }], answerIndex: 0, explanation: { en: "Helping ensure safety and smooth services.", id: "Membantu pengamanan dan kelancaran ibadah." } },
+      { id: 39, cat: "ID_TRAD", points: PTS, topic: { id: "Lagu Natal Nusantara", en: "Nusantara Carols" }, prompt: { en: "What characterizes 'Lagu Natal Nusantara'?", id: "Apa ciri khas 'Lagu Natal Nusantara'?" }, options: [{ id: "Melodi & bahasa daerah", en: "Regional melodies & languages" }, { id: "Hanya nyanyian Latin", en: "Only Latin chants" }, { id: "Tanpa instrumen", en: "No instruments" }, { id: "Hanya drum rock", en: "Only rock drums" }], answerIndex: 0, explanation: { en: "Blends Indonesian regional melodies and languages.", id: "Memadukan melodi dan bahasa daerah Indonesia." } },
+      { id: 40, cat: "ID_TRAD", points: PTS, topic: { id: "Silaturahmi Keluarga", en: "Family Homecoming" }, prompt: { en: "What is the core value of 'Pulang Kampung' for Christmas?", id: "Apa nilai utama tradisi 'Pulang Kampung' saat Natal?" }, options: [{ id: "Mempersatukan keluarga besar", en: "Reuniting extended family" }, { id: "Menghindari kerabat", en: "Avoiding relatives" }, { id: "Pindah permanen", en: "Moving permanently" }, { id: "Melewatkan ibadah", en: "Skipping church" }], answerIndex: 0, explanation: { en: "Strengthening extended family bonds.", id: "Mempererat ikatan keluarga besar." } }
     ];
 
-    const STATE_KEY = "xmas_quiz_40_state_v1";
-    const HISTORY_KEY = "xmas_quiz_40_history_v1";
+    const STATE_KEY = "xmas_quiz_40_state_v2";
+    const HISTORY_KEY = "xmas_quiz_40_history_v2";
+
+    const DEFAULT_GROUPS = [
+      { id: "g1", name: "Kelompok A", score: 0 },
+      { id: "g2", name: "Kelompok B", score: 0 },
+      { id: "g3", name: "Kelompok C", score: 0 },
+      { id: "g4", name: "Kelompok D", score: 0 }
+    ];
 
     let state = loadState();
     let historyStore = loadHistory();
     let activeAttemptId = null;
+    let timerInterval = null;
+    let remainingSeconds = 0;
+
+    function t() {
+      return I18N[state.lang] || I18N.id;
+    }
+
+    function textOf(val) {
+      if (val && typeof val === "object") return val[state.lang] || val.id || val.en || "";
+      return String(val ?? "");
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STATE_KEY);
         if (raw) {
-          return { lang: "id", category: "ALL", name: "", ip: "LOCAL-DEVICE", currentIndex: 0, answers: {}, ...JSON.parse(raw) };
+          return {
+            lang: "id",
+            mode: "SOLO",
+            projector: false,
+            category: "ALL",
+            name: "",
+            ip: "LOCAL-DEVICE",
+            currentIndex: 0,
+            answers: {},
+            timerSec: 0,
+            activeGroupIdx: 0,
+            groups: DEFAULT_GROUPS.map((g) => ({ ...g })),
+            ...JSON.parse(raw)
+          };
         }
       } catch (_) {}
-      return { lang: "id", category: "ALL", name: "", ip: "LOCAL-DEVICE", currentIndex: 0, answers: {} };
+      return {
+        lang: "id",
+        mode: "SOLO",
+        projector: false,
+        category: "ALL",
+        name: "",
+        ip: "LOCAL-DEVICE",
+        currentIndex: 0,
+        answers: {},
+        timerSec: 0,
+        activeGroupIdx: 0,
+        groups: DEFAULT_GROUPS.map((g) => ({ ...g }))
+      };
     }
 
     function saveState() {
@@ -708,18 +1090,11 @@
       return `${(ip || "LOCAL-DEVICE").trim().toLowerCase()}|${(name || "").trim().toLowerCase().replace(/\s+/g, " ")}`;
     }
 
-    /**
-     * Aturan Grade:
-     * A = 85-100
-     * B = 72-80
-     * C = 65-70
-     * Nilai di luar itu tetap dikategorikan sesuai A, B, C terdekat (dengan penanda rentang luar).
-     */
     function getGradeCategory(score) {
-      if (score >= 85) return { code: "A", note: "85–100 (≥85)" };
-      if (score >= 72) return { code: "B", note: score <= 80 ? "72–80" : "81–84 → B" };
-      if (score >= 65) return { code: "C", note: score <= 70 ? "65–70" : "71 → C" };
-      return { code: "C", note: "<65 → C (Remedial)" };
+      const tr = t();
+      if (score >= 85) return { code: "A", note: tr.gradeNoteA };
+      if (score >= 72) return { code: "B", note: tr.gradeNoteB };
+      return { code: "C", note: tr.gradeNoteC };
     }
 
     function computeStats(answersObj = state.answers) {
@@ -736,7 +1111,7 @@
       const totalScore = Math.min(100, Number(rawScore.toFixed(1)));
       const maxScore = 100;
       const accuracy = answeredCount ? Math.round((correctCount / answeredCount) * 100) : 0;
-      const gradeInfo = answeredCount > 0 ? getGradeCategory(totalScore) : { code: "-", note: "Belum ada nilai" };
+      const gradeInfo = answeredCount > 0 ? getGradeCategory(totalScore) : { code: "-", note: t().gradeNoteNone };
       return { answeredQuestions, answeredCount, totalScore, maxScore, correctCount, accuracy, gradeInfo };
     }
 
@@ -765,11 +1140,13 @@
         identityKey,
         ip: state.ip || "LOCAL-DEVICE",
         name: cleanName,
+        mode: state.mode,
         answeredCount: stats.answeredCount,
         totalScore: stats.totalScore,
         maxScore: stats.maxScore,
         grade: stats.gradeInfo.code,
         accuracy: stats.accuracy,
+        groups: state.groups.map((g) => ({ name: g.name, score: g.score })),
         timestamp: Date.now()
       };
 
@@ -779,34 +1156,73 @@
       saveHistory();
     }
 
+    function formatTimer(sec) {
+      if (!sec || sec <= 0) return "--:--";
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      document.getElementById("timerToggleBtn").textContent = t().timerStart;
+    }
+
+    function startTimer() {
+      stopTimer();
+      const sec = Number(state.timerSec || 0);
+      if (!sec) {
+        document.getElementById("timerReadout").textContent = "--:--";
+        return;
+      }
+      remainingSeconds = remainingSeconds > 0 ? remainingSeconds : sec;
+      document.getElementById("timerReadout").textContent = formatTimer(remainingSeconds);
+      document.getElementById("timerToggleBtn").textContent = t().timerPause;
+      timerInterval = setInterval(() => {
+        remainingSeconds -= 1;
+        document.getElementById("timerReadout").textContent = formatTimer(Math.max(0, remainingSeconds));
+        if (remainingSeconds <= 0) {
+          stopTimer();
+          remainingSeconds = sec;
+          showToast(t().toastTimeUp);
+        }
+      }, 1000);
+    }
+
     function buildCardHtml() {
+      const tr = t();
       const stats = computeStats();
+      const locale = state.lang === "en" ? "en-US" : "id-ID";
       const rowsHtml = stats.answeredQuestions.length === 0
-        ? `<div class="empty-result">Belum ada soal yang dijawab. Isi nama dan jawab minimal 1 soal.</div>`
+        ? `<div class="empty-result">${tr.emptyResult}</div>`
         : `
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>Kategori</th>
-                  <th>Topik</th>
-                  <th>Jawaban</th>
-                  <th>Status</th>
-                  <th>Skor</th>
+                  <th>${tr.colNum}</th>
+                  <th>${tr.colCat}</th>
+                  <th>${tr.colTopic}</th>
+                  <th>${tr.colAnswer}</th>
+                  <th>${tr.colStatus}</th>
+                  <th>${tr.colScore}</th>
                 </tr>
               </thead>
               <tbody>
                 ${stats.answeredQuestions.map((item) => {
                   const ans = state.answers[item.id];
                   const isRight = ans === item.answerIndex;
+                  const catName = CAT_LABELS[item.cat]?.[state.lang] || item.cat;
                   return `
                     <tr>
                       <td>${item.id}</td>
-                      <td>${item.label}</td>
-                      <td>${item.topic}</td>
-                      <td>${item.options[ans]}</td>
-                      <td>${isRight ? "✅ Benar" : "❌ Salah"}</td>
+                      <td>${catName}</td>
+                      <td>${textOf(item.topic)}</td>
+                      <td>${textOf(item.options[ans])}</td>
+                      <td>${isRight ? tr.correct : tr.wrong}</td>
                       <td><strong>${isRight ? item.points : 0} / ${item.points}</strong></td>
                     </tr>
                   `;
@@ -819,23 +1235,85 @@
       return `
         <div class="result-banner">
           <div>
-            <h2>✨ Rekap Hasil Kuis (40 Soal • Maks 100)</h2>
+            <h2>${tr.resultHeading}</h2>
             <div class="card-meta-pills">
-              <span class="badge">IP: ${state.ip || "LOCAL-DEVICE"}</span>
-              <span class="badge">Grade: ${stats.gradeInfo.code} (${stats.gradeInfo.note})</span>
+              <span class="badge">${tr.ipLabel}: ${state.ip || "LOCAL-DEVICE"}</span>
+              <span class="badge">${tr.gradeLabel}: ${stats.gradeInfo.code} (${stats.gradeInfo.note})</span>
+              <span class="badge">${state.mode}</span>
             </div>
           </div>
-          <div class="badge">${new Date().toLocaleString("id-ID")}</div>
+          <div class="badge">${new Date().toLocaleString(locale)}</div>
         </div>
         <div class="result-summary-grid">
-          <div class="summary-box"><span>Peserta</span><strong>${state.name.trim() || "-"}</strong></div>
-          <div class="summary-box"><span>Skor</span><strong>${stats.totalScore} / 100</strong></div>
-          <div class="summary-box"><span>Grade</span><strong>${stats.gradeInfo.code}</strong></div>
-          <div class="summary-box"><span>Terjawab</span><strong>${stats.answeredCount} / 40</strong></div>
-          <div class="summary-box"><span>Akurasi</span><strong>${stats.accuracy}%</strong></div>
+          <div class="summary-box"><span>${tr.sumParticipant}</span><strong>${state.name.trim() || "-"}</strong></div>
+          <div class="summary-box"><span>${tr.sumScore}</span><strong>${stats.totalScore} / 100</strong></div>
+          <div class="summary-box"><span>${tr.sumGrade}</span><strong>${stats.gradeInfo.code}</strong></div>
+          <div class="summary-box"><span>${tr.sumAnswered}</span><strong>${stats.answeredCount} / 40</strong></div>
+          <div class="summary-box"><span>${tr.sumAccuracy}</span><strong>${stats.accuracy}%</strong></div>
         </div>
         ${rowsHtml}
       `;
+    }
+
+    function renderGroupPanel() {
+      const tr = t();
+      const panel = document.getElementById("groupPanel");
+      const show = state.mode === "CLASS" || state.mode === "GROUP";
+      panel.classList.toggle("active", show);
+      if (!show) return;
+
+      document.getElementById("groupPanelTitle").textContent = tr.groupPanelTitle;
+      document.getElementById("groupTurnHint").textContent = tr.groupTurnHint;
+      document.getElementById("addGroupBtn").textContent = tr.addGroupBtn;
+      document.getElementById("nextTurnBtn").textContent = tr.nextTurnBtn;
+      document.getElementById("exportCsvBtn").textContent = tr.exportCsvBtn;
+
+      const grid = document.getElementById("groupGrid");
+      grid.innerHTML = state.groups.map((g, idx) => {
+        const isActive = idx === state.activeGroupIdx;
+        return `
+          <div class="group-card ${isActive ? "active-turn" : ""}" data-gidx="${idx}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:0.78rem;">
+              <span style="color:var(--muted);">${tr.turnLabel} #${idx + 1}</span>
+              ${isActive ? `<span class="badge" style="padding:2px 8px;color:#fde047;">${tr.activeGroupBadge}</span>` : ""}
+            </div>
+            <input type="text" value="${g.name}" data-gname="${idx}" />
+            <div class="group-score-row">
+              <button type="button" data-gdelta="-2.5" data-gidx="${idx}">-2.5</button>
+              <strong style="font-size:1.15rem;color:#fde047;">${Number(g.score).toFixed(1)}</strong>
+              <button type="button" data-gdelta="2.5" data-gidx="${idx}">+2.5</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".group-card").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          if (e.target.tagName === "INPUT" || e.target.tagName === "BUTTON") return;
+          state.activeGroupIdx = Number(card.dataset.gidx);
+          saveState();
+          renderGroupPanel();
+        });
+      });
+
+      grid.querySelectorAll("input[data-gname]").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const i = Number(e.target.dataset.gname);
+          state.groups[i].name = e.target.value;
+          saveState();
+        });
+      });
+
+      grid.querySelectorAll("button[data-gdelta]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.gidx);
+          const d = Number(btn.dataset.gdelta);
+          state.groups[i].score = Math.max(0, Number((state.groups[i].score + d).toFixed(1)));
+          saveState();
+          syncAttemptToHistory();
+          renderGroupPanel();
+        });
+      });
     }
 
     function renderPagination(list) {
@@ -849,6 +1327,7 @@
       pillsEl.querySelectorAll(".page-pill").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.currentIndex = Number(btn.dataset.page);
+          remainingSeconds = Number(state.timerSec || 0);
           saveState();
           render();
         });
@@ -856,30 +1335,88 @@
     }
 
     function renderHistory() {
+      const tr = t();
+      const locale = state.lang === "en" ? "en-US" : "id-ID";
       const listEl = document.getElementById("historyList");
       const subEl = document.getElementById("historySubtitle");
+
       if (!state.name.trim()) {
-        subEl.textContent = "Isi nama terlebih dahulu untuk melihat histori.";
-        listEl.innerHTML = `<div class="empty-result">Belum ada identitas aktif.</div>`;
+        subEl.textContent = tr.historyNeedName;
+        listEl.innerHTML = `<div class="empty-result">${tr.historyNoIdentity}</div>`;
         return;
       }
       subEl.textContent = `${state.ip || "LOCAL-DEVICE"} | ${state.name.trim()}`;
       const matches = getMatchingHistory();
       if (!matches.length) {
-        listEl.innerHTML = `<div class="empty-result">Belum ada histori tersimpan.</div>`;
+        listEl.innerHTML = `<div class="empty-result">${tr.historyEmpty}</div>`;
         return;
       }
       listEl.innerHTML = matches.map((item, idx) => `
         <div class="history-item">
           <div>
-            <strong>#${matches.length - idx} • ${item.name} — ${item.totalScore}/100 (Grade ${item.grade}) • ${item.accuracy}%</strong>
-            <small style="color:var(--muted);">IP: ${item.ip} • Terjawab: ${item.answeredCount}/40 • ${new Date(item.timestamp).toLocaleString("id-ID")}</small>
+            <strong>${tr.attemptPrefix} #${matches.length - idx} • ${item.name} — ${item.totalScore}/100 (${tr.gradeLabel} ${item.grade}) • ${item.accuracy}%</strong>
+            <small style="color:var(--muted);display:block;">${tr.ipLabel}: ${item.ip} • ${item.mode || "SOLO"} • ${tr.answeredShort}: ${item.answeredCount}/40 • ${new Date(item.timestamp).toLocaleString(locale)}</small>
           </div>
         </div>
       `).join("");
     }
 
+    function applyStaticI18n() {
+      const tr = t();
+      document.documentElement.lang = state.lang;
+      document.title = tr.docTitle;
+      document.body.classList.toggle("class-projector", Boolean(state.projector));
+
+      document.getElementById("appTitle").textContent = tr.appTitle;
+      document.getElementById("appSubtitle").textContent = tr.appSubtitle;
+      document.getElementById("langBtn").textContent = tr.langBtn;
+      document.getElementById("projectorBtn").textContent = state.projector ? tr.projectorBtnOn : tr.projectorBtnOff;
+      document.getElementById("openPreviewBtn").textContent = tr.openPreviewBtn;
+      document.getElementById("resetBtn").textContent = tr.resetBtn;
+
+      document.getElementById("modeSoloBtn").textContent = tr.modeSolo;
+      document.getElementById("modeClassBtn").textContent = tr.modeClass;
+      document.getElementById("modeGroupBtn").textContent = tr.modeGroup;
+      document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
+
+      document.getElementById("timerLabel").textContent = tr.timerLabel;
+      const timerSelect = document.getElementById("timerSelect");
+      timerSelect.options[0].textContent = tr.timerOff;
+      timerSelect.value = String(state.timerSec || 0);
+      if (!timerInterval) {
+        document.getElementById("timerToggleBtn").textContent = tr.timerStart;
+        document.getElementById("timerReadout").textContent = state.timerSec ? formatTimer(state.timerSec) : "--:--";
+      }
+
+      document.getElementById("tabAll").textContent = tr.tabAll;
+      document.getElementById("tabEn").textContent = tr.tabEn;
+      document.getElementById("tabZh").textContent = tr.tabZh;
+      document.getElementById("tabIdTrad").textContent = tr.tabIdTrad;
+
+      document.getElementById("nameLabel").textContent = tr.nameLabel;
+      document.getElementById("participantName").placeholder = tr.namePlaceholder;
+      document.getElementById("ipLabel").textContent = tr.ipLabel;
+      document.getElementById("progressLabel").textContent = tr.progressLabel;
+      document.getElementById("scoreLabel").textContent = tr.scoreLabel;
+      document.getElementById("gradeLabel").textContent = tr.gradeLabel;
+      document.getElementById("accuracyLabel").textContent = tr.accuracyLabel;
+
+      document.getElementById("prevBtn").textContent = tr.prevBtn;
+      document.getElementById("nextBtn").textContent = tr.nextBtn;
+      document.getElementById("finishBtn").textContent = tr.finishBtn;
+
+      document.getElementById("historyTitle").textContent = tr.historyTitle;
+      document.getElementById("exportJsonBtn").textContent = tr.exportJsonBtn;
+
+      document.getElementById("modalTitle").textContent = tr.modalTitle;
+      document.getElementById("modalJpgBtn").textContent = tr.modalJpgBtn;
+      document.getElementById("modalPdfBtn").textContent = tr.modalPdfBtn;
+      document.getElementById("closeModalBtn").textContent = tr.closeModalBtn;
+    }
+
     function render() {
+      applyStaticI18n();
+      const tr = t();
       const list = getFilteredQuestions();
       if (state.currentIndex >= list.length) state.currentIndex = 0;
       const q = list[state.currentIndex];
@@ -894,8 +1431,8 @@
 
       const nameInput = document.getElementById("participantName");
       if (nameInput.value !== state.name) nameInput.value = state.name;
-      document.getElementById("nameGateNote").textContent = hasName ? "Nama terverifikasi." : "Isi nama untuk membuka jawaban.";
-      document.getElementById("ipStat").textContent = state.ip || "LOCAL-DEVICE";
+      document.getElementById("nameGateNote").textContent = hasName ? tr.nameVerified : tr.nameRequired;
+      document.getElementById("ipStat").textContent = state.ip || tr.ipDetecting;
       document.getElementById("progressStat").textContent = `${stats.answeredCount} / 40`;
       document.getElementById("scoreStat").textContent = `${stats.totalScore} / 100`;
       document.getElementById("gradeStat").textContent = stats.gradeInfo.code;
@@ -907,18 +1444,25 @@
       document.getElementById("nextBtn").disabled = state.currentIndex === list.length - 1;
 
       const qScore = hasAnswered && selected === q.answerIndex ? q.points : 0;
+      const catLabel = CAT_LABELS[q.cat]?.[state.lang] || q.cat;
+      const activeGroup = state.groups[state.activeGroupIdx];
+      const turnBadge = (state.mode === "GROUP" || state.mode === "CLASS") && activeGroup
+        ? `<span class="badge" style="border-color:var(--gold);color:#fde047;">👥 ${activeGroup.name}</span>`
+        : "";
+
       const container = document.getElementById("quizContainer");
       container.innerHTML = `
         <article class="question-card">
           <div class="q-header">
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <span class="badge">Soal #${q.id} / 40</span>
-              <span class="badge">${q.label}</span>
-              <span class="badge">📌 ${q.topic}</span>
+              <span class="badge">${tr.questionBadge} #${q.id} / 40</span>
+              <span class="badge">${catLabel}</span>
+              <span class="badge">📌 ${textOf(q.topic)}</span>
+              ${turnBadge}
             </div>
-            <span class="badge">⭐ ${qScore} / ${q.points} pts</span>
+            <span class="badge">⭐ ${qScore} / ${q.points} ${tr.ptsSuffix}</span>
           </div>
-          <p class="q-prompt">${q.prompt[state.lang]}</p>
+          <p class="q-prompt">${textOf(q.prompt)}</p>
           <div class="options">
             ${q.options.map((opt, idx) => {
               let cls = "option-btn";
@@ -926,23 +1470,40 @@
                 if (idx === q.answerIndex) cls += " correct";
                 else if (idx === selected) cls += " wrong";
               }
-              return `<button type="button" class="${cls}" data-idx="${idx}" ${!hasName ? "disabled" : ""}>${String.fromCharCode(65 + idx)}. ${opt}</button>`;
+              return `<button type="button" class="${cls}" data-idx="${idx}" ${!hasName ? "disabled" : ""}>${String.fromCharCode(65 + idx)}. ${textOf(opt)}</button>`;
             }).join("")}
           </div>
-          ${hasAnswered ? `<div class="feedback">${q.explanation[state.lang]}</div>` : ""}
+          ${hasAnswered ? `<div class="feedback">${textOf(q.explanation)}</div>` : ""}
         </article>
       `;
 
       container.querySelectorAll(".option-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           if (!state.name.trim()) return document.getElementById("participantName").focus();
-          state.answers[q.id] = Number(btn.dataset.idx);
+          const idx = Number(btn.dataset.idx);
+          const prevAns = state.answers[q.id];
+          state.answers[q.id] = idx;
+
+          if (state.mode === "GROUP" || state.mode === "CLASS") {
+            const g = state.groups[state.activeGroupIdx];
+            if (g) {
+              const wasCorrect = prevAns === q.answerIndex;
+              const isCorrect = idx === q.answerIndex;
+              if (!wasCorrect && isCorrect) g.score = Number((g.score + q.points).toFixed(1));
+              if (wasCorrect && !isCorrect) g.score = Math.max(0, Number((g.score - q.points).toFixed(1)));
+              if (state.mode === "GROUP" && prevAns === undefined) {
+                state.activeGroupIdx = (state.activeGroupIdx + 1) % state.groups.length;
+              }
+            }
+          }
+
           saveState();
           syncAttemptToHistory();
           render();
         });
       });
 
+      renderGroupPanel();
       document.getElementById("resultSheet").innerHTML = buildCardHtml();
       renderPagination(list);
       renderHistory();
@@ -956,10 +1517,74 @@
       showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById("projectorBtn").addEventListener("click", () => {
+      state.projector = !state.projector;
+      saveState();
+      render();
+    });
+
+    document.getElementById("timerSelect").addEventListener("change", (e) => {
+      state.timerSec = Number(e.target.value);
+      remainingSeconds = state.timerSec;
+      stopTimer();
+      saveState();
+      render();
+    });
+
+    document.getElementById("timerToggleBtn").addEventListener("click", () => {
+      if (!state.timerSec) return;
+      if (timerInterval) stopTimer();
+      else startTimer();
+    });
+
+    document.getElementById("addGroupBtn").addEventListener("click", () => {
+      if (state.groups.length >= 8) return showToast(t().maxGroupsToast);
+      const letter = String.fromCharCode(65 + state.groups.length);
+      state.groups.push({ id: `g_${Date.now()}`, name: `${t().defaultGroupPrefix} ${letter}`, score: 0 });
+      saveState();
+      renderGroupPanel();
+    });
+
+    document.getElementById("nextTurnBtn").addEventListener("click", () => {
+      if (!state.groups.length) return;
+      state.activeGroupIdx = (state.activeGroupIdx + 1) % state.groups.length;
+      saveState();
+      renderGroupPanel();
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const rows = [["Group", "Score"], ...state.groups.map((g) => [g.name, g.score])];
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "class-group-scores.csv";
+      a.click();
+      showToast(t().toastCsv);
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(historyStore, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "quiz-history.json";
+      a.click();
+      showToast(t().toastJson);
+    });
+
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.category = btn.dataset.cat;
         state.currentIndex = 0;
+        remainingSeconds = Number(state.timerSec || 0);
         saveState();
         render();
       });
@@ -979,12 +1604,22 @@
     });
 
     document.getElementById("prevBtn").addEventListener("click", () => {
-      if (state.currentIndex > 0) { state.currentIndex -= 1; saveState(); render(); }
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        remainingSeconds = Number(state.timerSec || 0);
+        saveState();
+        render();
+      }
     });
 
     document.getElementById("nextBtn").addEventListener("click", () => {
       const list = getFilteredQuestions();
-      if (state.currentIndex < list.length - 1) { state.currentIndex += 1; saveState(); render(); }
+      if (state.currentIndex < list.length - 1) {
+        state.currentIndex += 1;
+        remainingSeconds = Number(state.timerSec || 0);
+        saveState();
+        render();
+      }
     });
 
     document.getElementById("finishBtn").addEventListener("click", () => {
@@ -1003,6 +1638,7 @@
     document.getElementById("modalPdfBtn").addEventListener("click", () => window.print());
 
     document.getElementById("modalJpgBtn").addEventListener("click", () => {
+      const tr = t();
       const stats = computeStats();
       const canvas = document.createElement("canvas");
       canvas.width = 1200;
@@ -1015,21 +1651,22 @@
       ctx.strokeRect(24, 24, 1152, 472);
       ctx.fillStyle = "#fde047";
       ctx.font = "700 36px system-ui, sans-serif";
-      ctx.fillText("🎄 Rekap Kuis Natal (40 Soal)", 70, 100);
+      ctx.fillText(tr.resultHeading, 70, 100);
       ctx.fillStyle = "#f8fafc";
       ctx.font = "600 26px system-ui, sans-serif";
-      ctx.fillText(`Peserta: ${state.name.trim() || "-"}`, 70, 180);
-      ctx.fillText(`Skor: ${stats.totalScore} / 100   |   Grade: ${stats.gradeInfo.code} (${stats.gradeInfo.note})`, 70, 240);
-      ctx.fillText(`Terjawab: ${stats.answeredCount} / 40   |   Akurasi: ${stats.accuracy}%`, 70, 300);
+      ctx.fillText(`${tr.sumParticipant}: ${state.name.trim() || "-"}`, 70, 180);
+      ctx.fillText(`${tr.sumScore}: ${stats.totalScore} / 100   |   ${tr.sumGrade}: ${stats.gradeInfo.code} (${stats.gradeInfo.note})`, 70, 240);
+      ctx.fillText(`${tr.sumAnswered}: ${stats.answeredCount} / 40   |   ${tr.sumAccuracy}: ${stats.accuracy}%`, 70, 300);
       const a = document.createElement("a");
-      a.download = "rekap-kuis-natal-40.jpg";
+      a.download = "christmas-quiz-40.jpg";
       a.href = canvas.toDataURL("image/jpeg", 0.94);
       a.click();
-      showToast("Card JPG diunduh.");
+      showToast(tr.toastJpg);
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
-      if (!confirm("Reset sesi aktif dan histori IP + Nama ini?")) return;
+      if (!confirm(t().confirmReset)) return;
+      stopTimer();
       const cleanName = state.name.trim();
       if (cleanName) {
         const key = normalizeIdentity(state.ip, cleanName);
@@ -1037,10 +1674,23 @@
         saveHistory();
       }
       activeAttemptId = null;
-      state = { lang: state.lang, category: "ALL", name: "", ip: state.ip || "LOCAL-DEVICE", currentIndex: 0, answers: {} };
+      state = {
+        lang: state.lang,
+        mode: state.mode,
+        projector: false,
+        category: "ALL",
+        name: "",
+        ip: state.ip || "LOCAL-DEVICE",
+        currentIndex: 0,
+        answers: {},
+        timerSec: state.timerSec || 0,
+        activeGroupIdx: 0,
+        groups: DEFAULT_GROUPS.map((g) => ({ ...g }))
+      };
+      remainingSeconds = state.timerSec || 0;
       saveState();
       render();
-      showToast("Sesi & histori direset.");
+      showToast(t().toastReset);
     });
 
     (async function initIp() {
