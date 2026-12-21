@@ -183,7 +183,6 @@
       </div>
       <div class="controls">
         <button id="snowBtn" type="button">❄️ Salju: ON</button>
-        <button id="reshuffleFuzzyBtn" type="button" class="emerald">🔀 Acak Fuzzy</button>
         <button id="langBtn" type="button"></button>
         <button id="projectorBtn" type="button"></button>
         <button id="openPreviewBtn" type="button" class="gold" disabled></button>
@@ -233,7 +232,7 @@
       <div class="lab-card">
         <div>
           <h4>💡 Petunjuk Pemahaman (Anti-Hafalan)</h4>
-          <div class="lab-meta" id="clueMeta">Fuzzy Difficulty Index</div>
+          <div class="lab-meta" id="clueMeta">Konteks Lagu & Tradisi</div>
         </div>
         <div class="lab-snippet" id="clueText">Klik "Buka Petunjuk" untuk memahami makna lagu/tradisi tanpa sekadar menghafal huruf A/B/C/D.</div>
         <div class="controls">
@@ -296,11 +295,11 @@
     <main id="quizContainer"></main>
 
     <nav class="pagination-bar" id="paginationBar">
-      <button id="prevBtn" type="button"></button>
+      <button id="prevBtn" type="button" disabled></button>
       <div class="page-pills" id="pagePills"></div>
       <div class="controls">
         <button id="finishBtn" type="button" class="primary"></button>
-        <button id="nextBtn" type="button"></button>
+        <button id="nextBtn" type="button" disabled></button>
       </div>
     </nav>
 
@@ -395,7 +394,7 @@
         modalTitle: "✨ Preview Card Hasil (JPG / PDF)", modalJpgBtn: "🖼️ Simpan JPG", modalPdfBtn: "📄 Cetak / PDF", closeModalBtn: "✕ Tutup",
         questionBadge: "Soal", resultHeading: "✨ Rekap Hasil Kuis (40 Soal • Maks 100)",
         colNum: "#", colCat: "Kategori", colTopic: "Topik", colAnswer: "Jawaban", colStatus: "Status", colScore: "Skor",
-        correct: "✅ Benar", wrong: "❌ Salah", timedOutStatus: "⏱️ Waktu Habis", emptyResult: "Belum ada soal yang dijawab. Isi nama dan jawab minimal 1 soal.",
+        correct: "✅ Benar", wrong: "❌ Salah", emptyResult: "Belum ada soal yang dijawab. Isi nama dan jawab minimal 1 soal.",
         sumParticipant: "Peserta", sumScore: "Skor", sumGrade: "Grade", sumAnswered: "Terjawab", sumAccuracy: "Akurasi",
         gradeNoteNone: "Belum ada nilai", gradeNoteA: "85–100 (≥85)", gradeNoteB: "72–80 (81–84 → B)", gradeNoteC: "65–70 / Remedial",
         toastJpg: "Card JPG diunduh.", toastCsv: "CSV kelas diunduh.", toastJson: "JSON histori diunduh.", toastReset: "Sesi & histori direset.", toastTimeUp: "Waktu habis! Soal ini terkunci dan tidak bisa dijawab lagi.",
@@ -417,7 +416,7 @@
         modalTitle: "✨ Result Card Preview (JPG / PDF)", modalJpgBtn: "🖼️ Save JPG", modalPdfBtn: "📄 Print / PDF", closeModalBtn: "✕ Close",
         questionBadge: "Question", resultHeading: "✨ Quiz Summary Card (40 Questions • Max 100)",
         colNum: "#", colCat: "Category", colTopic: "Topic", colAnswer: "Answer", colStatus: "Status", colScore: "Score",
-        correct: "✅ Correct", wrong: "❌ Wrong", timedOutStatus: "⏱️ Timed Out", emptyResult: "No questions answered yet. Enter a name and answer at least 1 question.",
+        correct: "✅ Correct", wrong: "❌ Wrong", emptyResult: "No questions answered yet. Enter a name and answer at least 1 question.",
         sumParticipant: "Participant", sumScore: "Score", sumGrade: "Grade", sumAnswered: "Answered", sumAccuracy: "Accuracy",
         gradeNoteNone: "No score yet", gradeNoteA: "85–100 (≥85)", gradeNoteB: "72–80 (81–84 → B)", gradeNoteC: "65–70 / Remedial",
         toastJpg: "JPG card downloaded.", toastCsv: "Class CSV downloaded.", toastJson: "History JSON downloaded.", toastReset: "Session & history reset.", toastTimeUp: "Time is up! This question is locked.",
@@ -471,8 +470,8 @@
       { id: 40, cat: "ID_TRAD", points: PTS, topic: { id: "Silaturahmi Keluarga", en: "Family Homecoming" }, prompt: { en: "What is the core value of 'Pulang Kampung' for Christmas?", id: "Apa nilai utama tradisi 'Pulang Kampung' saat Natal?" }, options: [{ id: "Mempersatukan keluarga besar", en: "Reuniting extended family" }, { id: "Menghindari kerabat", en: "Avoiding relatives" }, { id: "Pindah permanen", en: "Moving permanently" }, { id: "Melewatkan ibadah", en: "Skipping church" }], answerIndex: 0, explanation: { en: "Strengthening extended family bonds.", id: "Mempererat ikatan keluarga besar." } }
     ];
 
-    const STATE_KEY = "xmas_quiz_40_state_v5";
-    const HISTORY_KEY = "xmas_quiz_40_history_v5";
+    const STATE_KEY = "xmas_quiz_40_state_v6";
+    const HISTORY_KEY = "xmas_quiz_40_history_v6";
     const JOY_KEY = "xmas_quiz_40_joy_v1";
 
     const DEFAULT_GROUPS = [
@@ -512,17 +511,11 @@
     }
     function saveJoyNotes() { try { localStorage.setItem(JOY_KEY, JSON.stringify(joyNotes)); } catch (_) {} }
 
-    /**
-     * Fuzzy Shuffle Engine:
-     * Menghitung derajat keanggotaan kesulitan (mu) dari riwayat salah, kategori, dan seed sesi.
-     * Semakin tinggi mu, semakin kuat pengacakan posisi opsi agar anak memahami konsep, bukan hafal huruf.
-     */
     function computeFuzzyDifficulty(q) {
       const misses = Number(state.missCounts?.[q.id] || 0);
       const catWeight = q.cat === "ZH" ? 0.35 : (q.cat === "EN" ? 0.2 : 0.15);
       const missMembership = Math.min(1, misses / 3);
-      const mu = Math.min(1, Number((0.35 + missMembership * 0.45 + catWeight * 0.2).toFixed(2)));
-      return mu;
+      return Math.min(1, Number((0.35 + missMembership * 0.45 + catWeight * 0.2).toFixed(2)));
     }
 
     function getOptionOrder(q, forceRecompute = false) {
@@ -540,17 +533,6 @@
       const order = scored.map((s) => s.origIdx);
       state.optionOrders[q.id] = order;
       return order;
-    }
-
-    function reshuffleAllFuzzy(notify = true) {
-      state.fuzzySeed = (state.fuzzySeed + Math.floor(Math.random() * 977) + 13) % 999991;
-      state.optionOrders = {};
-      QUESTIONS.forEach((q) => {
-        if (state.answers[q.id] === undefined) getOptionOrder(q, true);
-      });
-      saveState();
-      render();
-      if (notify) showToast("🔀 Opsi diacak ulang dengan logika fuzzy.");
     }
 
     function resolvePoemLang() {
@@ -623,8 +605,7 @@
     function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } document.getElementById("timerToggleBtn").textContent = t().timerStart; }
 
     function lockCurrentQuestionOnTimeout() {
-      const list = getFilteredQuestions();
-      const q = list[state.currentIndex];
+      const q = (getFilteredQuestions()[state.currentIndex]);
       if (!q) return;
       if (state.answers[q.id] === undefined) {
         state.timedOut[q.id] = true;
@@ -749,7 +730,6 @@
       const selected = state.answers[q.id], hasAnswered = selected !== undefined;
       const isLockedByTime = Boolean(state.timedOut[q.id]) && !hasAnswered;
       const order = getOptionOrder(q);
-      const mu = computeFuzzyDifficulty(q);
 
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.cat === state.category));
       const nameInput = document.getElementById("participantName"); if (nameInput.value !== state.name) nameInput.value = state.name;
@@ -761,8 +741,9 @@
       document.getElementById("accuracyStat").textContent = `${stats.accuracy}%`;
       document.getElementById("progressBar").style.width = `${(stats.answeredCount / 40) * 100}%`;
       document.getElementById("openPreviewBtn").disabled = !(hasName && stats.answeredCount > 0);
-      document.getElementById("prevBtn").disabled = state.currentIndex === 0;
-      document.getElementById("nextBtn").disabled = state.currentIndex === list.length - 1;
+      // Tombol Sebelumnya dan Berikutnya sengaja dinonaktifkan sesuai permintaan
+      document.getElementById("prevBtn").disabled = true;
+      document.getElementById("nextBtn").disabled = true;
 
       const qScore = hasAnswered && selected === q.answerIndex ? q.points : 0;
       const activeGroup = state.groups[state.activeGroupIdx];
@@ -777,7 +758,6 @@
               <span class="badge">${tr.questionBadge} #${q.id} / 40</span>
               <span class="badge">${CAT_LABELS[q.cat]?.[state.lang] || q.cat}</span>
               <span class="badge">📌 ${textOf(q.topic)}</span>
-              <span class="badge">🔀 Fuzzy μ=${mu.toFixed(2)}</span>
               ${turnBadge}${lockBadge}
             </div>
             <span class="badge">⭐ ${qScore} / ${q.points} ${tr.ptsSuffix}</span>
@@ -823,7 +803,6 @@
 
     function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove("show"), 2600); }
 
-    document.getElementById("reshuffleFuzzyBtn").addEventListener("click", () => reshuffleAllFuzzy(true));
     document.getElementById("poemLangSelect").addEventListener("change", (e) => { state.poemLang = e.target.value; saveState(); renderPlayLab(); });
     document.getElementById("nextPoemBtn").addEventListener("click", () => { state.poemIdx = (state.poemIdx + 1) % POEMS.length; saveState(); renderPlayLab(); });
     document.getElementById("viewPoemBtn").addEventListener("click", () => { const p = getCurrentPoem(); openFeatureModal(`📜 ${p.title}`, p.body, `📜 ${p.title}\n\n${p.body}`); });
@@ -836,7 +815,7 @@
 
     document.getElementById("revealClueBtn").addEventListener("click", () => {
       const q = (getFilteredQuestions()[state.currentIndex]) || QUESTIONS[0];
-      document.getElementById("clueText").textContent = `Topik: ${textOf(q.topic)} • Fuzzy μ=${computeFuzzyDifficulty(q).toFixed(2)}\n${textOf(q.explanation)}`;
+      document.getElementById("clueText").textContent = `Topik: ${textOf(q.topic)}\n${textOf(q.explanation)}`;
     });
     document.getElementById("shareJoyBtn").addEventListener("click", () => { const name = state.name.trim() || "Sahabat Natal", stats = computeStats(); shareText(`🎄 Salam Sukacita Natal dari ${name}! Skor: ${stats.totalScore}/100 (Grade ${stats.gradeInfo.code}).`, "Ucapan disalin ke clipboard."); });
     document.getElementById("joyForm").addEventListener("submit", (e) => { e.preventDefault(); const inp = document.getElementById("joyMessage"), msg = inp.value.trim(); if (!msg) return; joyNotes.unshift({ author: state.name.trim() || "Sahabat Natal", cat: document.getElementById("joyCategory").value, msg, time: Date.now() }); joyNotes = joyNotes.slice(0, 12); saveJoyNotes(); inp.value = ""; renderJoyWall(); showToast("🌟 Harapan ditambahkan."); });
@@ -853,8 +832,6 @@
     document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => { state.category = b.dataset.cat; state.currentIndex = 0; remainingSeconds = Number(state.timerSec || 0); document.getElementById("timerReadout").classList.remove("expired"); saveState(); render(); }));
     document.getElementById("participantName").addEventListener("input", (e) => { state.name = e.target.value; activeAttemptId = null; saveState(); render(); });
     document.getElementById("langBtn").addEventListener("click", () => { state.lang = state.lang === "id" ? "en" : "id"; saveState(); render(); });
-    document.getElementById("prevBtn").addEventListener("click", () => { if (state.currentIndex > 0) { state.currentIndex -= 1; remainingSeconds = Number(state.timerSec || 0); document.getElementById("timerReadout").classList.remove("expired"); saveState(); render(); } });
-    document.getElementById("nextBtn").addEventListener("click", () => { const list = getFilteredQuestions(); if (state.currentIndex < list.length - 1) { state.currentIndex += 1; remainingSeconds = Number(state.timerSec || 0); document.getElementById("timerReadout").classList.remove("expired"); saveState(); render(); } });
     document.getElementById("finishBtn").addEventListener("click", () => document.getElementById("resultSheet").scrollIntoView({ behavior: "smooth" }));
     document.getElementById("openPreviewBtn").addEventListener("click", () => { document.getElementById("previewCardMount").innerHTML = `<div class="result-sheet">${buildCardHtml()}</div>`; document.getElementById("previewModal").classList.add("open"); });
     document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("previewModal").classList.remove("open"));
