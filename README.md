@@ -1,3 +1,6 @@
 # belajar lagu-lagu
-- Pengembangan = Journal dari histori percobaan untuk melihat tren ("Percobaan 1 ke 2 naik 10 poin karena membaca soal lebih teliti"). kalimat di custom sebanyak 5
-- Pengembangan = bank soal menjadi 3 pos kecil: Bahasa/Komunikasi, Aturan & Keamanan Digital, dan Kebersamaan/Tradisi Komunitas.
+- Pengembangan = ada fitur pendampingan pembina saat mode kelas/kelompok
+- Pengembangan = ada fitur peringatan privasi (izin foto, anti-phishing, etika komentar)
+- Pengembangan = journal dan histori di taruh menjadi tombol, baru bisa di lihat jika di klik, journal bisa di gunakan langsung untuk menambah histori atas nama tersebut
+- Pengembangan = tambahkan pencarian modern untuk  40 Kartu Ucapan Acak untuk Teman
+- Pengembangan = angka 1-40 rata tengah atau masing-masing pos tetap rata tengah, modern dan minimalis, berikut, sebelum dan hasil akhir, modern dan minimalis
