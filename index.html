@@ -103,7 +103,7 @@
       align-items: center;
     }
 
-    button, input, select {
+    button, input, select, textarea {
       font: inherit;
       border-radius: 11px;
       border: 1px solid var(--border);
@@ -705,10 +705,70 @@
       color: #fde047;
     }
 
+    .trend-banner {
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: 14px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #d1fae5;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .journal-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid rgba(234, 179, 8, 0.25);
+    }
+
+    .journal-box-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .journal-box-head strong {
+      color: #fde047;
+      font-size: 0.95rem;
+    }
+
+    .journal-custom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px;
+    }
+
+    .journal-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .journal-row span {
+      font-size: 0.78rem;
+      color: var(--gold);
+      font-weight: 700;
+      min-width: 24px;
+    }
+
+    .journal-row input {
+      width: 100%;
+      padding: 8px 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.86rem;
+    }
+
     .history-list {
       display: grid;
       gap: 10px;
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .history-item {
@@ -868,11 +928,12 @@
       <div class="group-grid" id="groupGrid"></div>
     </section>
 
+    <!-- 3 Pos Kecil Bank Soal -->
     <div class="category-tabs" id="categoryTabs">
       <button type="button" class="tab-btn active" data-cat="ALL" id="tabAll"></button>
-      <button type="button" class="tab-btn" data-cat="EN" id="tabEn"></button>
-      <button type="button" class="tab-btn" data-cat="ZH" id="tabZh"></button>
-      <button type="button" class="tab-btn" data-cat="ID_TRAD" id="tabIdTrad"></button>
+      <button type="button" class="tab-btn" data-cat="POS_LANG" id="tabPosLang"></button>
+      <button type="button" class="tab-btn" data-cat="POS_DIGI" id="tabPosDigi"></button>
+      <button type="button" class="tab-btn" data-cat="POS_COMM" id="tabPosComm"></button>
     </div>
 
     <section class="meta-bar">
@@ -952,6 +1013,17 @@
             <button type="button" id="exportJsonBtn"></button>
           </div>
         </div>
+
+        <div class="trend-banner" id="trendBanner"></div>
+
+        <div class="journal-box">
+          <div class="journal-box-head">
+            <strong id="journalCustomTitle"></strong>
+            <button type="button" id="resetJournalQuotesBtn"></button>
+          </div>
+          <div class="journal-custom-grid" id="journalCustomGrid"></div>
+        </div>
+
         <div id="historyList" class="history-list"></div>
       </section>
     </div>
@@ -976,11 +1048,19 @@
   <script>
     const PTS = 2.5; // 40 questions x 2.5 = 100
 
+    const DEFAULT_JOURNAL_QUOTES = [
+      "Percobaan 1 ke 2 naik 10 poin karena membaca soal lebih teliti.",
+      "Saat berdiskusi di pos kecil, aku lebih ingat arti ucapan Natal dan damai.",
+      "Menjaga sopan santun di komentar online membuat ruang belajar komunitas tetap hangat.",
+      "Berbagi tugas dan saling menyemangati teman membuat skor kelompok makin stabil.",
+      "Mengulang catatan singkat sebelum timer habis membantu mengurangi salah klik."
+    ];
+
     const I18N = {
       id: {
-        docTitle: "Kuis Lagu & Tradisi Natal",
-        appTitle: "🎄 Kuis Lagu & Tradisi Natal (40 Soal)",
-        appSubtitle: "10 Bahasa Inggris • 10 Mandarin • 20 Tradisi Natal Indonesia • Nilai Maks 100",
+        docTitle: "Kuis Natal Komunitas Kristen (3 Pos)",
+        appTitle: "🎄 Kuis Natal Komunitas Kristen (40 Soal • 3 Pos)",
+        appSubtitle: "Pos 1: Bahasa/Komunikasi (10) • Pos 2: Aturan & Keamanan Digital (10) • Pos 3: Kebersamaan/Tradisi Komunitas (20)",
         snowOn: "❄️ Salju: ON",
         snowOff: "❄️ Salju: OFF",
         langBtn: "🌐 EN / ID",
@@ -1003,10 +1083,10 @@
         nextTurnBtn: "↻ Giliran Berikutnya",
         exportCsvBtn: "📊 Ekspor CSV Kelas",
         exportJsonBtn: "💾 Ekspor JSON",
-        tabAll: "Semua (40)",
-        tabEn: "🇬🇧 Bahasa Inggris (10)",
-        tabZh: "🇨🇳 Mandarin (10)",
-        tabIdTrad: "🇮🇩 Tradisi Natal Indonesia (20)",
+        tabAll: "Semua Pos (40)",
+        tabPosLang: "💬 Pos 1: Bahasa/Komunikasi (10)",
+        tabPosDigi: "🛡️ Pos 2: Aturan & Keamanan Digital (10)",
+        tabPosComm: "🤝 Pos 3: Kebersamaan/Tradisi Komunitas (20)",
         nameLabel: "Nama Peserta / Kelas (Wajib)",
         namePlaceholder: "Masukkan nama lengkap atau nama kelas",
         nameVerified: "Nama terverifikasi.",
@@ -1020,10 +1100,12 @@
         prevBtn: "← Sebelumnya",
         nextBtn: "Berikutnya →",
         finishBtn: "✓ Hasil Akhir",
-        historyTitle: "🕒 Histori Pengerjaan (IP + Nama)",
-        historyNeedName: "Isi nama terlebih dahulu untuk melihat histori.",
+        historyTitle: "🕒 Journal & Histori Percobaan (IP + Nama)",
+        historyNeedName: "Isi nama terlebih dahulu untuk melihat histori & tren.",
         historyNoIdentity: "Belum ada identitas aktif.",
         historyEmpty: "Belum ada histori tersimpan.",
+        journalCustomTitle: "✍️ 5 Kalimat Kustom Journal Tren (Bisa Diedit)",
+        resetJournalQuotesBtn: "↺ Pulihkan 5 Kalimat",
         greetingTitle: "🎁 40 Kartu Ucapan Acak untuk Teman",
         greetingSubtitle: "Klik kartu atau centang untuk memilih. Hanya kartu terpilih yang bisa dicetak.",
         shuffleCardsBtn: "🔀 Acak 40 Kartu",
@@ -1038,16 +1120,16 @@
         closeModalBtn: "✕ Tutup",
         questionBadge: "Soal",
         ptsBadge: "poin",
-        resultHeading: "✨ Rekap Hasil Kuis (Mengikuti Tombol Soal Terpilih)",
+        resultHeading: "✨ Rekap Hasil Kuis (Mengikuti Pos & Soal Terpilih)",
         colNum: "#",
-        colCat: "Kategori",
+        colCat: "Pos",
         colTopic: "Topik",
         colAnswer: "Jawaban",
         colStatus: "Status",
         colScore: "Skor",
         correct: "✅ Benar",
         wrong: "❌ Salah",
-        emptyResult: "Belum ada soal yang dijawab pada filter/soal terpilih.",
+        emptyResult: "Belum ada soal yang dijawab pada pos/soal terpilih.",
         sumParticipant: "Peserta",
         sumScore: "Skor",
         sumGrade: "Grade",
@@ -1064,6 +1146,7 @@
         toastTimeUp: "Waktu habis! Navigasi soal dikunci.",
         toastShuffled: "40 kartu ucapan berhasil diacak.",
         toastAutoNext: "Terjawab! Otomatis lanjut ke soal berikutnya...",
+        toastJournalReset: "5 kalimat kustom journal dipulihkan.",
         confirmReset: "Reset sesi aktif dan histori IP + Nama ini?",
         turnLabel: "Giliran",
         activeGroupBadge: "Aktif",
@@ -1073,12 +1156,18 @@
         defaultGroupPrefix: "Kelompok",
         maxGroupsToast: "Maksimal 8 kelompok.",
         fromLabel: "Dari",
-        selectCardLabel: "Pilih"
+        selectCardLabel: "Pilih",
+        trendNeedTwo: "Butuh minimal 2 percobaan untuk membandingkan tren skor.",
+        trendSummary: (prevNo, currNo, delta, quote) => {
+          const sign = delta > 0 ? `+${delta}` : `${delta}`;
+          const dir = delta > 0 ? "naik" : delta < 0 ? "turun" : "stabil";
+          return `📈 Tren Percobaan #${prevNo} ke #${currNo}: ${dir} ${sign} poin. Catatan: "${quote}"`;
+        }
       },
       en: {
-        docTitle: "Christmas Songs & Traditions Quiz",
-        appTitle: "🎄 Christmas Songs & Traditions Quiz (40 Questions)",
-        appSubtitle: "10 English • 10 Mandarin • 20 Indonesian Traditions • Max Score 100",
+        docTitle: "Christian Community Christmas Quiz (3 Stations)",
+        appTitle: "🎄 Christian Community Christmas Quiz (40 Qs • 3 Stations)",
+        appSubtitle: "Station 1: Language/Communication (10) • Station 2: Digital Rules & Safety (10) • Station 3: Fellowship/Traditions (20)",
         snowOn: "❄️ Snow: ON",
         snowOff: "❄️ Snow: OFF",
         langBtn: "🌐 ID / EN",
@@ -1101,10 +1190,10 @@
         nextTurnBtn: "↻ Next Turn",
         exportCsvBtn: "📊 Export Class CSV",
         exportJsonBtn: "💾 Export JSON",
-        tabAll: "All (40)",
-        tabEn: "🇬🇧 English (10)",
-        tabZh: "🇨🇳 Mandarin (10)",
-        tabIdTrad: "🇮🇩 Indonesian Traditions (20)",
+        tabAll: "All Stations (40)",
+        tabPosLang: "💬 Station 1: Language/Comms (10)",
+        tabPosDigi: "🛡️ Station 2: Digital Safety (10)",
+        tabPosComm: "🤝 Station 3: Fellowship/Traditions (20)",
         nameLabel: "Participant / Class Name (Required)",
         namePlaceholder: "Enter your full name or class name",
         nameVerified: "Name verified.",
@@ -1118,10 +1207,12 @@
         prevBtn: "← Previous",
         nextBtn: "Next →",
         finishBtn: "✓ Final Result",
-        historyTitle: "🕒 Attempt History (IP + Name)",
-        historyNeedName: "Enter a name first to view history.",
+        historyTitle: "🕒 Attempt Journal & History (IP + Name)",
+        historyNeedName: "Enter a name first to view history & trends.",
         historyNoIdentity: "No active identity yet.",
         historyEmpty: "No saved attempts yet.",
+        journalCustomTitle: "✍️ 5 Custom Trend Journal Sentences (Editable)",
+        resetJournalQuotesBtn: "↺ Restore 5 Sentences",
         greetingTitle: "🎁 40 Random Greeting Cards for Friends",
         greetingSubtitle: "Click or check cards to select. Only selected cards can be printed.",
         shuffleCardsBtn: "🔀 Shuffle 40 Cards",
@@ -1136,16 +1227,16 @@
         closeModalBtn: "✕ Close",
         questionBadge: "Question",
         ptsBadge: "pts",
-        resultHeading: "✨ Quiz Summary Card (Matches Selected Question Filter)",
+        resultHeading: "✨ Quiz Summary Card (Matches Selected Station & Question)",
         colNum: "#",
-        colCat: "Category",
+        colCat: "Station",
         colTopic: "Topic",
         colAnswer: "Answer",
         colStatus: "Status",
         colScore: "Score",
         correct: "✅ Correct",
         wrong: "❌ Wrong",
-        emptyResult: "No questions answered for the selected filter/question.",
+        emptyResult: "No questions answered for the selected station/question.",
         sumParticipant: "Participant",
         sumScore: "Score",
         sumGrade: "Grade",
@@ -1162,6 +1253,7 @@
         toastTimeUp: "Time is up! Question navigation locked.",
         toastShuffled: "40 greeting cards shuffled.",
         toastAutoNext: "Answered! Auto-advancing to next question...",
+        toastJournalReset: "5 custom journal sentences restored.",
         confirmReset: "Reset active session and history for this IP + Name?",
         turnLabel: "Turn",
         activeGroupBadge: "Active",
@@ -1171,84 +1263,96 @@
         defaultGroupPrefix: "Group",
         maxGroupsToast: "Maximum 8 groups.",
         fromLabel: "From",
-        selectCardLabel: "Select"
+        selectCardLabel: "Select",
+        trendNeedTwo: "At least 2 attempts are needed to compare score trends.",
+        trendSummary: (prevNo, currNo, delta, quote) => {
+          const sign = delta > 0 ? `+${delta}` : `${delta}`;
+          const dir = delta > 0 ? "up" : delta < 0 ? "down" : "steady";
+          return `📈 Attempt #${prevNo} to #${currNo}: ${dir} ${sign} pts. Note: "${quote}"`;
+        }
       }
     };
 
     const CAT_LABELS = {
-      EN: { id: "Bahasa Inggris", en: "English" },
-      ZH: { id: "Mandarin (中文)", en: "Mandarin (中文)" },
-      ID_TRAD: { id: "Tradisi Natal ID", en: "ID Traditions" }
+      POS_LANG: { id: "Pos 1: Bahasa/Komunikasi", en: "Station 1: Language/Comms" },
+      POS_DIGI: { id: "Pos 2: Aturan & Keamanan Digital", en: "Station 2: Digital Safety" },
+      POS_COMM: { id: "Pos 3: Kebersamaan/Tradisi Komunitas", en: "Station 3: Fellowship/Traditions" }
     };
 
     const GREETING_TEMPLATES = [
-      { id: "Selamat Natal & Tahun Baru! Semoga damai menyertai langkahmu.", en: "Merry Christmas & Happy New Year! May peace guide your steps." },
+      { id: "Selamat Natal & Tahun Baru! Terang kasih Kristus menyertai langkahmu.", en: "Merry Christmas & Happy New Year! May Christ's light guide your steps." },
       { id: "Semoga sukacita Natal memenuhi rumah dan hatimu.", en: "May Christmas joy fill your home and heart." },
-      { id: "Terima kasih sudah jadi teman terbaik sepanjang tahun ini!", en: "Thank you for being such a great friend all year!" },
+      { id: "Terima kasih sudah jadi teman Sekolah Minggu / komunitas yang baik!", en: "Thank you for being such a kind friend in our community!" },
       { id: "祝你圣诞快乐！愿平安与喜乐常伴。", en: "祝你圣诞快乐！愿平安与喜乐常伴。" },
-      { id: "Hangatnya lilin Natal semoga membawa harapan baru.", en: "May warm Christmas candles bring fresh hope." },
-      { id: "Selamat berlibur dan merayakan kebersamaan keluarga.", en: "Enjoy the holidays and cherish time with family." },
-      { id: "Semoga tahun depan penuh kesehatan dan keberhasilan.", en: "Wishing you health and success in the coming year." },
-      { id: "Satu kartu kecil untuk pengingat: kamu sangat berarti.", en: "A small card to remind you: you truly matter." },
+      { id: "Hangatnya lilin Natal membawa harapan dan damai baru.", en: "Warm Christmas candles bring fresh hope and peace." },
+      { id: "Selamat merayakan kasih Natal bersama keluarga.", en: "Enjoy celebrating Christmas love with your family." },
+      { id: "Semoga tahun baru penuh kesehatan, hikmat, dan sukacita.", en: "Wishing you health, wisdom, and joy in the new year." },
+      { id: "Satu kartu kecil: kamu berharga di mata Tuhan dan teman-teman.", en: "A small note: you are precious to God and your friends." },
       { id: "Damai Natal untukmu dan orang-orang terkasih.", en: "Christmas peace to you and your loved ones." },
-      { id: "Semoga setiap doa baikmu terjawab indah.", en: "May all your kind prayers be answered." },
-      { id: "Tetap bersinar seperti bintang di malam Natal!", en: "Keep shining like a star on Christmas night!" },
-      { id: "Salam hangat dari kuis Natal — sampai jumpa lagi!", en: "Warm greetings from the Christmas quiz — see you soon!" },
-      { id: "Semoga meja Natalmu penuh tawa dan kue lezat.", en: "May your table be full of laughter and treats." },
+      { id: "Semoga doa syukurmu berbuah kebaikan.", en: "May your prayers of gratitude bear good fruit." },
+      { id: "Tetap bersinar seperti bintang Betlehem!", en: "Keep shining like the Bethlehem star!" },
+      { id: "Salam hangat dari kuis Natal komunitas — sampai jumpa!", en: "Warm greetings from our Christmas quiz — see you soon!" },
+      { id: "Semoga meja Natalmu penuh tawa dan berkat.", en: "May your Christmas table be full of laughter and blessings." },
       { id: "Terima kasih atas tawa, cerita, dan dukunganmu.", en: "Thank you for the laughs, stories, and support." },
       { id: "平安夜快乐！愿你一夜好眠与顺心。", en: "平安夜快乐！愿你一夜好眠与顺心。" },
-      { id: "Semoga langkahmu selalu dimudahkan di tahun baru.", en: "May every step be smoother in the new year." },
+      { id: "Semoga langkah belajarmu selalu diberkati.", en: "May your learning journey always be blessed." },
       { id: "Hadiah terbaik adalah persahabatan yang tulus.", en: "The best gift is genuine friendship." },
-      { id: "Selamat Natal! Jangan lupa istirahat yang cukup.", en: "Merry Christmas! Don't forget to rest well." },
-      { id: "Semoga kasih dan toleransi terus tumbuh di sekitar kita.", en: "May love and tolerance keep growing around us." },
-      { id: "Dari jauh kukirimkan peluk hangat Natal untukmu.", en: "Sending a warm Christmas hug from afar." }
+      { id: "Selamat Natal! Jangan lupa beristirahat dan bersyukur.", en: "Merry Christmas! Remember to rest and give thanks." },
+      { id: "Semoga kasih dan toleransi terus bertumbuh di sekitar kita.", en: "May love and tolerance keep growing around us." },
+      { id: "Dari jauh kukirimkan salam damai Natal untukmu.", en: "Sending Christmas peace greetings from afar." }
     ];
 
     const QUESTIONS = [
-      { id: 1, cat: "EN", points: PTS, topic: { id: "All I Want for Christmas Is You", en: "All I Want for Christmas Is You" }, prompt: { en: "Who originally released the 1994 hit 'All I Want for Christmas Is You'?", id: "Siapa penyanyi yang merilis lagu hit tahun 1994 'All I Want for Christmas Is You'?" }, options: ["Mariah Carey", "Whitney Houston", "Celine Dion", "Ariana Grande"], answerIndex: 0, explanation: { en: "Mariah Carey released it on Merry Christmas (1994).", id: "Mariah Carey merilisnya di album Merry Christmas (1994)." } },
-      { id: 2, cat: "EN", points: PTS, topic: { id: "Last Christmas", en: "Last Christmas" }, prompt: { en: "Which British pop duo released 'Last Christmas' in 1984?", id: "Duo pop Inggris mana yang merilis 'Last Christmas' pada tahun 1984?" }, options: ["Eurythmics", "Wham!", "Pet Shop Boys", "Tears for Fears"], answerIndex: 1, explanation: { en: "Wham! released 'Last Christmas' in December 1984.", id: "Wham! merilis 'Last Christmas' pada Desember 1984." } },
-      { id: 3, cat: "EN", points: PTS, topic: { id: "Jingle Bell Rock", en: "Jingle Bell Rock" }, prompt: { en: "In 'Jingle Bell Rock', what time is the song riding in?", id: "Dalam lagu 'Jingle Bell Rock', suasana waktu apa yang dinyanyikan?" }, options: [{ id: "Waktu lonceng Natal", en: "Jingle bell time" }, { id: "Waktu kereta tengah malam", en: "Midnight train time" }, { id: "Waktu angin musim panas", en: "Summer breeze time" }, { id: "Waktu bulan panen", en: "Harvest moon time" }], answerIndex: 0, explanation: { en: "Lyrics: 'Jingle bells chime in jingle bell time.'", id: "Lirik: 'Jingle bells chime in jingle bell time.'" } },
-      { id: 4, cat: "EN", points: PTS, topic: { id: "Santa Tell Me", en: "Santa Tell Me" }, prompt: { en: "Which artist recorded 'Santa Tell Me' (2014)?", id: "Penyanyi mana yang membawakan 'Santa Tell Me' (2014)?" }, options: ["Taylor Swift", "Sabrina Carpenter", "Ariana Grande", "Dua Lipa"], answerIndex: 2, explanation: { en: "Ariana Grande released it on Christmas Kisses EP.", id: "Ariana Grande merilisnya di EP Christmas Kisses." } },
-      { id: 5, cat: "EN", points: PTS, topic: { id: "Silent Night", en: "Silent Night" }, prompt: { en: "What central atmosphere is depicted in 'Silent Night'?", id: "Suasana utama apa yang digambarkan dalam 'Silent Night'?" }, options: [{ id: "Kedamaian yang tenang & kudus", en: "Calm and holy peace" }, { id: "Lonceng pawai yang ramai", en: "Loud parade bells" }, { id: "Jamuan panen musim dingin", en: "Winter harvest feast" }, { id: "Kembang api Tahun Baru", en: "New Year fireworks" }], answerIndex: 0, explanation: { en: "'All is calm, all is bright.'", id: "'All is calm, all is bright.'" } },
-      { id: 6, cat: "EN", points: PTS, topic: { id: "Rockin' Around the Christmas Tree", en: "Rockin' Around the Christmas Tree" }, prompt: { en: "Who sang the classic 'Rockin' Around the Christmas Tree' (1958)?", id: "Siapa penyanyi lagu klasik 'Rockin' Around the Christmas Tree' (1958)?" }, options: ["Brenda Lee", "Dolly Parton", "Cher", "Madonna"], answerIndex: 0, explanation: { en: "Brenda Lee recorded it in 1958.", id: "Brenda Lee merekamnya pada tahun 1958." } },
-      { id: 7, cat: "EN", points: PTS, topic: { id: "Feliz Navidad", en: "Feliz Navidad" }, prompt: { en: "Which singer-songwriter wrote 'Feliz Navidad' (1970)?", id: "Penulis lagu mana yang menciptakan 'Feliz Navidad' (1970)?" }, options: ["José Feliciano", "Ricky Martin", "Marc Anthony", "Carlos Santana"], answerIndex: 0, explanation: { en: "José Feliciano released it in 1970.", id: "José Feliciano merilisnya pada tahun 1970." } },
-      { id: 8, cat: "EN", points: PTS, topic: { id: "White Christmas", en: "White Christmas" }, prompt: { en: "Who has the best-selling version of 'White Christmas'?", id: "Siapa penyanyi versi terlaris dari 'White Christmas'?" }, options: ["Bing Crosby", "Frank Sinatra", "Dean Martin", "Nat King Cole"], answerIndex: 0, explanation: { en: "Bing Crosby's 1942 recording is iconic.", id: "Rekaman Bing Crosby tahun 1942 sangat ikonik." } },
-      { id: 9, cat: "EN", points: PTS, topic: { id: "Underneath the Tree", en: "Underneath the Tree" }, prompt: { en: "Which artist released 'Underneath the Tree' (2013)?", id: "Artis mana yang merilis 'Underneath the Tree' (2013)?" }, options: ["Kelly Clarkson", "Adele", "Katy Perry", "P!nk"], answerIndex: 0, explanation: { en: "Kelly Clarkson released it on Wrapped in Red.", id: "Kelly Clarkson merilisnya di album Wrapped in Red." } },
-      { id: 10, cat: "EN", points: PTS, topic: { id: "Deck the Halls", en: "Deck the Halls" }, prompt: { en: "What traditional syllable refrain appears in 'Deck the Halls'?", id: "Refrain tradisional apa yang muncul dalam 'Deck the Halls'?" }, options: ["Fa-la-la-la-la", "La-di-da-di", "Sha-boom-boom", "Doo-wop-hey"], answerIndex: 0, explanation: { en: "'Deck the halls with boughs of holly, fa-la-la-la-la...'", id: "'Deck the halls with boughs of holly, fa-la-la-la-la...'" } },
-      { id: 11, cat: "ZH", points: PTS, topic: { id: "圣诞结 (Shèngdàn Jié)", en: "圣诞结 (Shèngdàn Jié)" }, prompt: { en: "Who is famous for the Mandopop ballad '圣诞结'?", id: "Siapa penyanyi Mandopop yang terkenal dengan balada Natal '圣诞结'?" }, options: ["Eason Chan (陈奕迅)", "Jay Chou (周杰伦)", "JJ Lin (林俊杰)", "Wang Leehom (王力宏)"], answerIndex: 0, explanation: { en: "Eason Chan popularized '圣诞结'.", id: "Eason Chan (陈奕迅) mempopulerkan '圣诞结'." } },
-      { id: 12, cat: "ZH", points: PTS, topic: { id: "铃儿响叮当", en: "铃儿响叮当" }, prompt: { en: "What classic song is '铃儿响叮当'?", id: "Lagu klasik apa yang dimaksud '铃儿响叮当'?" }, options: ["Jingle Bells", "White Christmas", "O Holy Night", "Deck the Halls"], answerIndex: 0, explanation: { en: "Mandarin adaptation of Jingle Bells.", id: "Adaptasi bahasa Mandarin untuk Jingle Bells." } },
-      { id: 13, cat: "ZH", points: PTS, topic: { id: "平安夜 (Píng'ān Yè)", en: "平安夜 (Píng'ān Yè)" }, prompt: { en: "Which carol corresponds to '平安夜'?", id: "Lagu Natal mana yang sepadan dengan '平安夜'?" }, options: ["Silent Night", "Joy to the World", "Frosty the Snowman", "Feliz Navidad"], answerIndex: 0, explanation: { en: "Literally 'Peaceful Night', matching Silent Night.", id: "Secara harfiah 'Malam yang Damai', sepadan dengan Silent Night." } },
-      { id: 14, cat: "ZH", points: PTS, topic: { id: "祝你圣诞快乐", en: "祝你圣诞快乐" }, prompt: { en: "What does '祝你圣诞快乐' mean?", id: "Apa arti ucapan '祝你圣诞快乐'?" }, options: [{ id: "Semoga kamu Selamat Natal", en: "Wish you a Merry Christmas" }, { id: "Selamat Festival Lentera", en: "Happy Lantern Festival" }, { id: "Semoga sukses ujian", en: "Good luck on exam" }, { id: "Selamat jalan pulang", en: "Safe travels home" }], answerIndex: 0, explanation: { en: "祝你 (wish you) + 圣诞快乐 (Merry Christmas).", id: "祝你 (semoga kamu) + 圣诞快乐 (Selamat Natal)." } },
-      { id: 15, cat: "ZH", points: PTS, topic: { id: "冬日情歌 / 耶诞夜", en: "冬日情歌 / 耶诞夜" }, prompt: { en: "Which Mandopop artist is celebrated for soulful winter/holiday works?", id: "Artis Mandopop mana yang dikenal dengan karya R&B/soul musim dingin?" }, options: ["Khalil Fong (方大同)", "A-Mei (张惠妹)", "Stefanie Sun (孙燕姿)", "David Tao (陶喆)"], answerIndex: 0, explanation: { en: "Khalil Fong (方大同) is known for soulful releases.", id: "Khalil Fong (方大同) dikenal dengan rilisan bernuansa soul." } },
-      { id: 16, cat: "ZH", points: PTS, topic: { id: "圣诞老人进城来", en: "圣诞老人进城来" }, prompt: { en: "'圣诞老人进城来' is the Mandarin title of which song?", id: "'圣诞老人进城来' adalah judul Mandarin untuk lagu apa?" }, options: ["Santa Claus Is Comin' to Town", "Rudolph the Red-Nosed Reindeer", "Winter Wonderland", "Silver Bells"], answerIndex: 0, explanation: { en: "Means 'Santa Claus Comes to Town'.", id: "Artinya 'Sinterklas Datang ke Kota'." } },
-      { id: 17, cat: "ZH", points: PTS, topic: { id: "白色圣诞节", en: "白色圣诞节" }, prompt: { en: "What does '白色圣诞节' translate to?", id: "Apa terjemahan dari '白色圣诞节'?" }, options: ["White Christmas", "Blue Christmas", "Golden Eve", "Snowy New Year"], answerIndex: 0, explanation: { en: "白色 (white) + 圣诞节 (Christmas).", id: "白色 (putih) + 圣诞节 (Natal)." } },
-      { id: 18, cat: "ZH", points: PTS, topic: { id: "平安果 (Píng'ān Guǒ)", en: "平安果 (Píng'ān Guǒ)" }, prompt: { en: "Why is an apple called '平安果' on Christmas Eve in Chinese culture?", id: "Mengapa apel disebut '平安果' pada malam Natal di budaya Tionghoa?" }, options: [{ id: "Permainan bunyi dengan 'damai' (平)", en: "Wordplay with 'peace' (平)" }, { id: "Hanya tumbuh saat musim dingin", en: "It grows in winter only" }, { id: "Menggantikan pohon pinus", en: "It replaces pine trees" }, { id: "Menandai Tahun Baru", en: "It marks New Year" }], answerIndex: 0, explanation: { en: "Píngguǒ (apple) sounds similar to píng'ān (peace).", id: "Bunyi píngguǒ (apel) mirip dengan píng'ān (damai/selamat)." } },
-      { id: 19, cat: "ZH", points: PTS, topic: { id: "雪花 (Xuěhuā)", en: "雪花 (Xuěhuā)" }, prompt: { en: "What does '雪花' mean?", id: "Apa arti kata '雪花'?" }, options: [{ id: "Keping salju", en: "Snowflake" }, { id: "Lonceng", en: "Bell" }, { id: "Lilin", en: "Candle" }, { id: "Kotak hadiah", en: "Gift box" }], answerIndex: 0, explanation: { en: "雪 (snow) + 花 (flower/flake).", id: "雪 (salju) + 花 (bunga/keping)." } },
-      { id: 20, cat: "ZH", points: PTS, topic: { id: "圣诞树 (Shèngdàn Shù)", en: "圣诞树 (Shèngdàn Shù)" }, prompt: { en: "What does '圣诞树' refer to?", id: "Apa yang dimaksud dengan '圣诞树'?" }, options: [{ id: "Pohon Natal", en: "Christmas tree" }, { id: "Kartu Natal", en: "Christmas card" }, { id: "Kereta luncur", en: "Sleigh" }, { id: "Kaus kaki Natal", en: "Stocking" }], answerIndex: 0, explanation: { en: "树 means tree.", id: "树 berarti pohon." } },
-      { id: 21, cat: "ID_TRAD", points: PTS, topic: { id: "Pawai Lilin Ambon", en: "Ambon Candle Parade" }, prompt: { en: "What is the famous Christmas Eve torch/candle procession in Ambon?", id: "Apa nama pawai obor/lilin malam Natal yang terkenal di Ambon?" }, options: ["Pawai Lilin", "Sekaten", "Tabuik", "Grebeh"], answerIndex: 0, explanation: { en: "Pawai Lilin unites interfaith residents in Maluku.", id: "Pawai Lilin menyatukan warga lintas iman di Maluku." } },
-      { id: 22, cat: "ID_TRAD", points: PTS, topic: { id: "Kunci Taon Manado", en: "Manado Kunci Taon" }, prompt: { en: "In Manado (North Sulawesi), what is 'Kunci Taon'?", id: "Di Manado (Sulawesi Utara), apa itu tradisi 'Kunci Taon'?" }, options: [{ id: "Karnaval penutup akhir tahun", en: "Year-end closing carnival" }, { id: "Penebangan pohon bambu", en: "Bamboo tree cutting" }, { id: "Tari panen padi", en: "Rice harvest dance" }, { id: "Sesajen laut", en: "Sea offering" }], answerIndex: 0, explanation: { en: "Kunci Taon concludes Christmas & New Year festivities.", id: "Kunci Taon menutup rangkaian Natal dan Tahun Baru." } },
-      { id: 23, cat: "ID_TRAD", points: PTS, topic: { id: "Marbinda Batak", en: "Batak Marbinda" }, prompt: { en: "What is 'Marbinda' in Batak Christmas tradition?", id: "Apa itu 'Marbinda' dalam tradisi Natal masyarakat Batak?" }, options: [{ id: "Gotong royong penyembelihan hewan", en: "Collective livestock slaughtering" }, { id: "Mengukir bintang kayu", en: "Carving wooden stars" }, { id: "Lomba perahu", en: "Boat racing" }, { id: "Pawai lampion", en: "Lantern parade" }], answerIndex: 0, explanation: { en: "Collective buying & slaughtering for Christmas feasts.", id: "Gotong royong membeli dan menyembelih hewan untuk jamuan Natal." } },
-      { id: 24, cat: "ID_TRAD", points: PTS, topic: { id: "Ngejot Bali", en: "Bali Ngejot" }, prompt: { en: "What is the spirit of 'Ngejot' during Christmas in Bali?", id: "Apa makna tradisi 'Ngejot' saat Natal di Bali?" }, options: [{ id: "Berbagi makanan ke tetangga", en: "Sharing food with neighbors" }, { id: "Menyalakan petasan", en: "Lighting firecrackers" }, { id: "Puasa di laut", en: "Ocean fasting" }, { id: "Teater topeng", en: "Mask theater" }], answerIndex: 0, explanation: { en: "Sharing traditional food as a sign of tolerance.", id: "Berbagi makanan khas antarwarga sebagai wujud toleransi." } },
-      { id: 25, cat: "ID_TRAD", points: PTS, topic: { id: "Lagu daerah Natal", en: "Regional Christmas Choirs" }, prompt: { en: "Which region is famous for strong church Christmas choir traditions?", id: "Daerah mana yang lekat dengan tradisi paduan suara Natal gerejawi?" }, options: [{ id: "NTT & Maluku", en: "NTT & Maluku" }, "Aceh", "Banten", "Gorontalo"], answerIndex: 0, explanation: { en: "NTT and Maluku have vibrant Christmas choir traditions.", id: "NTT dan Maluku memiliki tradisi koor Natal yang kuat." } },
-      { id: 26, cat: "ID_TRAD", points: PTS, topic: { id: "Bakar Batu Papua", en: "Papua Bakar Batu" }, prompt: { en: "What communal feast tradition is used in Papua celebrations?", id: "Tradisi masak bersama apa yang dikenal di Papua saat perayaan?" }, options: ["Bakar Batu", "Tumpengan", "Megibung", "Kenduri Laut"], answerIndex: 0, explanation: { en: "Bakar Batu strengthens customary brotherhood.", id: "Bakar Batu mempererat persaudaraan adat." } },
-      { id: 27, cat: "ID_TRAD", points: PTS, topic: { id: "Rabo-Rabo Tugu", en: "Tugu Rabo-Rabo" }, prompt: { en: "Which heritage community in North Jakarta celebrates Christmas with Keroncong Tugu?", id: "Komunitas bersejarah di Jakarta Utara yang merayakan Natal dengan Keroncong Tugu?" }, options: [{ id: "Masyarakat Tugu", en: "Tugu Community" }, "Baduy", "Osing", "Samin"], answerIndex: 0, explanation: { en: "Rabo-Rabo tradition and Keroncong Tugu music.", id: "Tradisi Rabo-Rabo dan musik Keroncong Tugu." } },
-      { id: 28, cat: "ID_TRAD", points: PTS, topic: { id: "Pohon Kasuari", en: "Kasuari Tree" }, prompt: { en: "In Papua, what natural element often substitutes for a pine Christmas tree?", id: "Di Papua, elemen apa yang sering menggantikan pohon cemara Natal?" }, options: [{ id: "Kayu/ranting kasuari lokal", en: "Kasuari / local wood" }, { id: "Kaktus", en: "Cactus" }, { id: "Daun palem saja", en: "Palm fronds only" }, { id: "Pagar bambu", en: "Bamboo fence" }], answerIndex: 0, explanation: { en: "Local kasuari branches decorated in regional style.", id: "Ranting atau kayu kasuari dihias dengan nuansa lokal." } },
-      { id: 29, cat: "ID_TRAD", points: PTS, topic: { id: "Wayang Wahyu", en: "Wayang Wahyu" }, prompt: { en: "Which Javanese art form has been used to tell Nativity stories?", id: "Seni pertunjukan Jawa mana yang digunakan untuk kisah Kelahiran?" }, options: ["Wayang Wahyu", "Reog", "Ludruk", "Ketoprak"], answerIndex: 0, explanation: { en: "Wayang Wahyu blends Javanese puppetry with Scripture stories.", id: "Wayang Wahyu memadukan pakem wayang dengan kisah Kitab Suci." } },
-      { id: 30, cat: "ID_TRAD", points: PTS, topic: { id: "Open House", en: "Open House" }, prompt: { en: "What is a common Indonesian Christmas hospitality custom?", id: "Kebiasaan silaturahmi Natal yang umum di Indonesia?" }, options: [{ id: "Open house & kue kering", en: "Open house & cookies" }, { id: "Retret sunyi saja", en: "Silent retreat only" }, { id: "Menutup semua rumah", en: "Closing all homes" }, { id: "Melarang tamu", en: "No visitors allowed" }], answerIndex: 0, explanation: { en: "Welcoming guests, family, and neighbors with treats.", id: "Menerima tamu, keluarga, dan tetangga dengan hidangan." } },
-      { id: 31, cat: "ID_TRAD", points: PTS, topic: { id: "Kue Natal", en: "Christmas Cookies" }, prompt: { en: "Which cookies are classic staples on Indonesian Christmas tables?", id: "Kue kering apa yang menjadi sajian khas meja Natal di Indonesia?" }, options: ["Nastar & Kastengel", { id: "Bakpia basah", en: "Wet bakpia" }, "Klepon", "Pempek"], answerIndex: 0, explanation: { en: "Nastar, kastengel, and putri salju are very common.", id: "Nastar, kastengel, dan putri salju sangat umum." } },
-      { id: 32, cat: "ID_TRAD", points: PTS, topic: { id: "Penjor Natal", en: "Christmas Penjor" }, prompt: { en: "In Bali, what bamboo decoration is adapted for festive occasions?", id: "Di Bali, hiasan bambu apa yang diadaptasi untuk suasana meriah?" }, options: ["Penjor", "Gapura", "Banten", "Udeng"], answerIndex: 0, explanation: { en: "Arched penjor decorated for celebrations.", id: "Penjor melengkung dihias bernuansa perayaan." } },
-      { id: 33, cat: "ID_TRAD", points: PTS, topic: { id: "Baju Baru", en: "New Clothes" }, prompt: { en: "Why do many Indonesian families wear new clothes on Christmas?", id: "Mengapa banyak keluarga di Indonesia mengenakan baju baru saat Natal?" }, options: [{ id: "Simbol sukacita & pembaruan", en: "Symbol of renewal & joy" }, { id: "Aturan hukum ketat", en: "Strict dress code law" }, { id: "Pelindung hujan", en: "Rain protection" }, { id: "Seragam sekolah", en: "School uniform" }], answerIndex: 0, explanation: { en: "Symbolizes joy and renewal.", id: "Melambangkan sukacita dan pembaruan." } },
-      { id: 34, cat: "ID_TRAD", points: PTS, topic: { id: "Meriam Bambu", en: "Bamboo Cannons" }, prompt: { en: "In Flores/NTT, what traditional sound accompanies festive nights?", id: "Di Flores/NTT, bunyi tradisional apa yang meramaikan malam perayaan?" }, options: [{ id: "Meriam bambu / gong", en: "Bamboo cannons / gong" }, { id: "Sirene", en: "Sirens" }, { id: "Terompet kapal", en: "Ship horns" }, { id: "Bedug masjid", en: "Mosque drum" }], answerIndex: 0, explanation: { en: "Traditional music and sounds enliven villages.", id: "Musik dan bunyi tradisional meramaikan kampung." } },
-      { id: 35, cat: "ID_TRAD", points: PTS, topic: { id: "Ibadah Oikumene", en: "Ecumenical Service" }, prompt: { en: "What is 'Natal Oikumene' in Indonesia?", id: "Apa yang dimaksud dengan 'Natal Oikumene' di Indonesia?" }, options: [{ id: "Ibadah bersama lintas gereja", en: "Joint inter-church service" }, { id: "Turnamen olahraga", en: "Sports tournament" }, { id: "Festival pasar", en: "Market festival" }, { id: "Penghargaan film", en: "Film award" }], answerIndex: 0, explanation: { en: "Joint celebration across church denominations.", id: "Perayaan bersama lintas denominasi gereja." } },
-      { id: 36, cat: "ID_TRAD", points: PTS, topic: { id: "Bakti Sosial", en: "Charity Drives" }, prompt: { en: "What community activity often accompanies Christmas committees?", id: "Kegiatan sosial apa yang sering menyertai kepanitiaan Natal?" }, options: [{ id: "Sembako & donor darah", en: "Food aid & blood drives" }, { id: "Lelang tanah", en: "Land auction" }, { id: "Pajak daerah", en: "Local tax" }, { id: "Sensus", en: "Census" }], answerIndex: 0, explanation: { en: "Sharing staple packages and social care.", id: "Berbagi paket sembako dan kepedulian sosial." } },
-      { id: 37, cat: "ID_TRAD", points: PTS, topic: { id: "Kandang Natal Lokal", en: "Local Nativity" }, prompt: { en: "How do some Indonesian parishes localize the Nativity scene?", id: "Bagaimana beberapa paroki melokalkan adegan Kandang Natal?" }, options: [{ id: "Busana adat & rumah lokal", en: "Local attire & houses" }, { id: "Menghapus tokoh", en: "Removing figures" }, { id: "Hanya lampu neon", en: "Using only neon" }, { id: "Tanpa bintang Betlehem", en: "No Bethlehem star" }], answerIndex: 0, explanation: { en: "Using traditional attire and Nusantara architecture.", id: "Memakai busana adat dan arsitektur Nusantara." } },
-      { id: 38, cat: "ID_TRAD", points: PTS, topic: { id: "Ucapan Toleransi", en: "Community Tolerance" }, prompt: { en: "What is the role of neighborhood youth during Christmas in many areas?", id: "Apa peran pemuda setempat saat Natal di banyak daerah?" }, options: [{ id: "Bantu keamanan & parkir", en: "Security & parking help" }, { id: "Menutup jalan selamanya", en: "Closing roads forever" }, { id: "Membatalkan ibadah", en: "Canceling services" }, { id: "Menarik pajak", en: "Tax collection" }], answerIndex: 0, explanation: { en: "Helping ensure safety and smooth services.", id: "Membantu pengamanan dan kelancaran ibadah." } },
-      { id: 39, cat: "ID_TRAD", points: PTS, topic: { id: "Lagu Natal Nusantara", en: "Nusantara Carols" }, prompt: { en: "What characterizes 'Lagu Natal Nusantara'?", id: "Apa ciri khas 'Lagu Natal Nusantara'?" }, options: [{ id: "Melodi & bahasa daerah", en: "Regional melodies & languages" }, { id: "Hanya nyanyian Latin", en: "Only Latin chants" }, { id: "Tanpa instrumen", en: "No instruments" }, { id: "Hanya drum rock", en: "Only rock drums" }], answerIndex: 0, explanation: { en: "Blends Indonesian regional melodies and languages.", id: "Memadukan melodi dan bahasa daerah Indonesia." } },
-      { id: 40, cat: "ID_TRAD", points: PTS, topic: { id: "Silaturahmi Keluarga", en: "Family Homecoming" }, prompt: { en: "What is the core value of 'Pulang Kampung' for Christmas?", id: "Apa nilai utama tradisi 'Pulang Kampung' saat Natal?" }, options: [{ id: "Mempersatukan keluarga besar", en: "Reuniting extended family" }, { id: "Menghindari kerabat", en: "Avoiding relatives" }, { id: "Pindah permanen", en: "Moving permanently" }, { id: "Melewatkan ibadah", en: "Skipping church" }], answerIndex: 0, explanation: { en: "Strengthening extended family bonds.", id: "Mempererat ikatan keluarga besar." } }
+      // POS 1: Bahasa/Komunikasi (10 soal)
+      { id: 1, cat: "POS_LANG", points: PTS, topic: { id: "Ucapan Natal Bahasa Inggris", en: "English Christmas Greeting" }, prompt: { id: "Bagaimana cara menyapa teman dengan sopan dalam bahasa Inggris saat Natal?", en: "How do you warmly greet a friend in English at Christmas?" }, options: ["Merry Christmas and God bless!", "No entry today", "Turn off the light", "Wrong number"], answerIndex: 0, explanation: { id: "Ucapan ramah dan penuh berkat untuk teman.", en: "A warm, blessing-filled greeting for friends." } },
+      { id: 2, cat: "POS_LANG", points: PTS, topic: { id: "Lirik Silent Night", en: "Silent Night Lyric" }, prompt: { id: "Apa arti 'Silent Night, Holy Night' dalam bahasa Indonesia?", en: "What does 'Silent Night, Holy Night' mean?" }, options: ["Malam sunyi, malam kudus", "Pesta kembang api", "Lomba lari pagi", "Pasar malam"], answerIndex: 0, explanation: { id: "Menggambarkan suasana hening dan penuh damai.", en: "Describes a quiet and peaceful night." } },
+      { id: 3, cat: "POS_LANG", points: PTS, topic: { id: "祝你圣诞快乐", en: "Zhù nǐ Shèngdàn kuàilè" }, prompt: { id: "Apa makna kalimat Mandarin '祝你圣诞快乐'?", en: "What does '祝你圣诞快乐' mean?" }, options: ["Semoga kamu Selamat Natal", "Silakan duduk", "Hujan sangat deras", "Sampai jumpa besok"], answerIndex: 0, explanation: { id: "祝你 (semoga kamu) + 圣诞快乐 (Selamat Natal).", en: "祝你 (wish you) + 圣诞快乐 (Merry Christmas)." } },
+      { id: 4, cat: "POS_LANG", points: PTS, topic: { id: "平安夜 (Píng'ān Yè)", en: "Peaceful Night" }, prompt: { id: "Kata '平安' (píng'ān) dalam lagu Natal Mandarin berarti...", en: "In Mandarin carols, '平安' (píng'ān) means..." }, options: ["Damai / sejahtera", "Cepat sekali", "Terlalu mahal", "Gelap gulita"], answerIndex: 0, explanation: { id: "Menunjukkan damai sejahtera malam Natal.", en: "Represents Christmas Eve peace." } },
+      { id: 5, cat: "POS_LANG", points: PTS, topic: { id: "Permintaan Maaf", en: "Apology & Grace" }, prompt: { id: "Jika tidak sengaja menyenggol teman saat latihan paduan suara, komunikasi terbaik adalah...", en: "If you bump a friend during choir practice, the best response is..." }, options: ["Meminta maaf dengan tulus", "Menyalahkan kursi", "Diam dan pergi", "Berteriak"], answerIndex: 0, explanation: { id: "Komunikasi jujur dan rendah hati menjaga persahabatan.", en: "Honest, humble communication protects friendships." } },
+      { id: 6, cat: "POS_LANG", points: PTS, topic: { id: "Joy to the World", en: "Joy to the World" }, prompt: { id: "Pesan utama lagu 'Joy to the World' adalah...", en: "What is the main message of 'Joy to the World'?" }, options: ["Sukacita bagi seluruh dunia", "Larangan bernyanyi", "Rahasia tertutup", "Keluhan cuaca"], answerIndex: 0, explanation: { id: "Mengajak semua orang bersukacita.", en: "Invites everyone to rejoice." } },
+      { id: 7, cat: "POS_LANG", points: PTS, topic: { id: "Kartu Ucapan", en: "Thank-You Card" }, prompt: { id: "Kalimat penutup yang tepat di kartu ucapan untuk kakak pembina adalah...", en: "An appropriate closing on a card for a youth leader is..." }, options: ["Terima kasih atas bimbingannya", "Cepat selesaikan tugasnya", "Jangan lupa bayar", "Sampai kapan pun tidak"], answerIndex: 0, explanation: { id: "Ungkapan terima kasih membangun relasi positif.", en: "Gratitude builds healthy relationships." } },
+      { id: 8, cat: "POS_LANG", points: PTS, topic: { id: "Mendengarkan Aktif", en: "Active Listening" }, prompt: { id: "Saat teman membacakan ayat atau puisi Natal, sikap menghargai adalah...", en: "When a friend reads a Christmas verse or poem, respectful listening means..." }, options: ["Menyimak sampai selesai", "Mengajak ngobrol keras", "Menertawakan lafalnya", "Memotong kalimatnya"], answerIndex: 0, explanation: { id: "Menyimak adalah bagian penting dari kasih.", en: "Listening attentively is part of care." } },
+      { id: 9, cat: "POS_LANG", points: PTS, topic: { id: "Bahasa Daerah", en: "Regional Carols" }, prompt: { id: "Mengapa lagu Natal daerah penting dinyanyikan di komunitas?", en: "Why sing regional Christmas carols in community?" }, options: ["Merawat budaya & kebersamaan", "Menghapus bahasa Indonesia", "Mempersulit latihan", "Membatasi teman"], answerIndex: 0, explanation: { id: "Bahasa daerah memperkaya ibadah dan persaudaraan.", en: "Local languages enrich worship and unity." } },
+      { id: 10, cat: "POS_LANG", points: PTS, topic: { id: "Pesan Damai", en: "Peaceful Words" }, prompt: { id: "Saat menulis pesan Natal di grup kelas, pilihan kata yang baik adalah...", en: "When posting a Christmas note in a class chat, good wording is..." }, options: ["Singkat, sopan, & membangun", "Huruf kapital semua & kasar", "Menyindir teman", "Penuh spam"], answerIndex: 0, explanation: { id: "Kata-kata yang membangun mencerminkan terang Natal.", en: "Encouraging words reflect Christmas light." } },
+
+      // POS 2: Aturan & Keamanan Digital (10 soal)
+      { id: 11, cat: "POS_DIGI", points: PTS, topic: { id: "Privasi Foto Ibadah", en: "Church Photo Privacy" }, prompt: { id: "Sebelum mengunggah foto teman saat perayaan Natal ke media sosial, kamu harus...", en: "Before posting friends' photos from a Christmas event online, you should..." }, options: ["Meminta izin mereka dulu", "Langsung unggah tanpa tanya", "Menambahkan alamat rumah", "Menyembunyikan wajah sendiri saja"], answerIndex: 0, explanation: { id: "Menghargai privasi dan keamanan data teman.", en: "Respecting privacy and consent keeps peers safe." } },
+      { id: 12, cat: "POS_DIGI", points: PTS, topic: { id: "Tautan Hadiah Palsu", en: "Phishing Gift Links" }, prompt: { id: "Ada pesan 'Klik hadiah Natal gratis + PIN akunmu'. Tindakan aman adalah...", en: "You get 'Click for free Christmas gift + your PIN'. The safe move is..." }, options: ["Jangan klik & lapor pembina", "Kirim kode OTP segera", "Bagikan ke semua grup", "Simpan di status"], answerIndex: 0, explanation: { id: "Jangan pernah membagikan sandi atau kode OTP.", en: "Never share passwords or OTP codes." } },
+      { id: 13, cat: "POS_DIGI", points: PTS, topic: { id: "Etika Komentar", en: "Comment Etiquette" }, prompt: { id: "Di siaran langsung Natal gereja, komentar yang bijak adalah...", en: "During a Christmas livestream, a wise comment is..." }, options: ["Salam damai & doa singkat", "Ejekan ke penampil", "Tautan mencurigakan", "Spam emoji berlebihan"], answerIndex: 0, explanation: { id: "Menjaga ruang digital tetap aman dan sopan.", en: "Keeps digital spaces respectful and safe." } },
+      { id: 14, cat: "POS_DIGI", points: PTS, topic: { id: "Hak Cipta Musik", en: "Music & Media Rules" }, prompt: { id: "Saat membuat video ucapan Natal bersama tim, aturan media yang baik adalah...", en: "When making a Christmas greeting video with your team, good media practice is..." }, options: ["Mencantumkan sumber/izin", "Mengklaim karya orang lain", "Menghapus kredit pembuat", "Mengunggah ulang tanpa cek"], answerIndex: 0, explanation: { id: "Jujur dan menghargai karya orang lain.", en: "Honesty respects creators' work." } },
+      { id: 15, cat: "POS_DIGI", points: PTS, topic: { id: "Lokasi Real-Time", en: "Live Location" }, prompt: { id: "Mengapa sebaiknya tidak membagikan lokasi rumah secara publik saat liburan?", en: "Why avoid sharing home live-location publicly during holidays?" }, options: ["Menjaga keamanan fisik & rumah", "Agar baterai cepat habis", "Supaya kuota bertambah", "Tidak ada alasannya"], answerIndex: 0, explanation: { id: "Keamanan digital berkaitan dengan keselamatan nyata.", en: "Digital safety protects real-world safety." } },
+      { id: 16, cat: "POS_DIGI", points: PTS, topic: { id: "Sandi Kuat", en: "Strong Passwords" }, prompt: { id: "Contoh kebiasaan sandi akun belajar yang aman adalah...", en: "A good password habit for learning accounts is..." }, options: ["Kombinasi panjang & unik", "Tanggal lahir sendiri", "Kata '123456'", "Dibagikan ke semua orang"], answerIndex: 0, explanation: { id: "Sandi kuat melindungi akun dari peretasan.", en: "Strong passwords protect accounts from takeover." } },
+      { id: 17, cat: "POS_DIGI", points: PTS, topic: { id: "Cek Fakta Hoaks", en: "Checking Rumors" }, prompt: { id: "Jika melihat berita aneh tentang jadwal ibadah Natal di chat, langkah tepat adalah...", en: "If you see a weird rumor about service times in chat, do this first:" }, options: ["Cek pengumuman resmi gereja", "Langsung sebar ke RT", "Buat judul sensasional", "Hapus semua kontak"], answerIndex: 0, explanation: { id: "Verifikasi mencegah kebingungan komunitas.", en: "Verifying prevents community confusion." } },
+      { id: 18, cat: "POS_DIGI", points: PTS, topic: { id: "Batas Waktu Layar", en: "Screen Balance" }, prompt: { id: "Saat malam Natal bersama keluarga, kebiasaan digital yang sehat adalah...", en: "On Christmas Eve with family, healthy screen habits mean..." }, options: ["Mode hening & fokus hadir", "Main gim terus-menerus", "Merekam semua orang diam-diam", "Mengabaikan percakapan"], answerIndex: 0, explanation: { id: "Hadir utuh memperkuat relasi nyata.", en: "Being present strengthens real relationships." } },
+      { id: 19, cat: "POS_DIGI", points: PTS, topic: { id: "Anti-Perundungan", en: "Anti-Bullying" }, prompt: { id: "Jika teman diejek di kolom komentar foto Natal, sikap kita adalah...", en: "If a friend is mocked in Christmas photo comments, we should..." }, options: ["Dukung teman & laporkan", "Ikut menertawakan", "Membalas dengan makian", "Membiarkannya viral"], answerIndex: 0, explanation: { id: "Membela dengan santun mencegah cyberbullying.", en: "Standing up kindly prevents cyberbullying." } },
+      { id: 20, cat: "POS_DIGI", points: PTS, topic: { id: "Aturan Kuis Kelas", en: "Quiz Integrity" }, prompt: { id: "Mengapa mengisi nama asli dan menjawab jujur penting di kuis pos?", en: "Why are honest names and answers important in station quizzes?" }, options: ["Agar tren belajar akurat", "Untuk pamer ke semua orang", "Supaya timer berhenti", "Agar tidak perlu membaca"], answerIndex: 0, explanation: { id: "Jurnal tren hanya bermakna jika datanya jujur.", en: "Trend journals work best with honest records." } },
+
+      // POS 3: Kebersamaan/Tradisi Komunitas (20 soal)
+      { id: 21, cat: "POS_COMM", points: PTS, topic: { id: "Pawai Lilin Ambon", en: "Ambon Candle Parade" }, prompt: { id: "Apa nama pawai obor/lilin malam Natal yang terkenal di Ambon?", en: "What is the famous Christmas Eve candle/torch parade in Ambon?" }, options: ["Pawai Lilin", "Sekaten", "Tabuik", "Grebeh"], answerIndex: 0, explanation: { id: "Pawai Lilin mempererat persaudaraan warga di Maluku.", en: "Pawai Lilin unites neighbors in Maluku." } },
+      { id: 22, cat: "POS_COMM", points: PTS, topic: { id: "Kunci Taon Manado", en: "Manado Kunci Taon" }, prompt: { id: "Di Manado (Sulawesi Utara), apa itu tradisi 'Kunci Taon'?", en: "In Manado, what is the 'Kunci Taon' tradition?" }, options: ["Karnaval penutup akhir tahun", "Penebangan pohon bambu", "Tari panen padi", "Sesajen laut"], answerIndex: 0, explanation: { id: "Kunci Taon menutup rangkaian Natal dan Tahun Baru.", en: "Kunci Taon concludes holiday festivities." } },
+      { id: 23, cat: "POS_COMM", points: PTS, topic: { id: "Marbinda Batak", en: "Batak Marbinda" }, prompt: { id: "Apa makna 'Marbinda' dalam tradisi Natal masyarakat Batak?", en: "What is 'Marbinda' in Batak Christmas tradition?" }, options: ["Gotong royong jamuan Natal", "Mengukir bintang kayu", "Lomba perahu", "Pawai lampion"], answerIndex: 0, explanation: { id: "Gotong royong menyiapkan jamuan bersama.", en: "Collective preparation for Christmas feasts." } },
+      { id: 24, cat: "POS_COMM", points: PTS, topic: { id: "Ngejot Bali", en: "Bali Ngejot" }, prompt: { id: "Apa semangat utama tradisi 'Ngejot' saat Natal di Bali?", en: "What is the spirit of 'Ngejot' at Christmas in Bali?" }, options: ["Berbagi makanan ke tetangga", "Menyalakan petasan", "Puasa di laut", "Teater topeng"], answerIndex: 0, explanation: { id: "Berbagi makanan sebagai wujud toleransi.", en: "Sharing food as a sign of harmony." } },
+      { id: 25, cat: "POS_COMM", points: PTS, topic: { id: "Paduan Suara Daerah", en: "Regional Choirs" }, prompt: { id: "Daerah mana yang lekat dengan tradisi paduan suara Natal gerejawi?", en: "Which regions are well known for vibrant Christmas choirs?" }, options: ["NTT & Maluku", "Aceh", "Banten", "Gorontalo"], answerIndex: 0, explanation: { id: "NTT dan Maluku memiliki tradisi koor Natal yang kuat.", en: "NTT and Maluku have strong choir traditions." } },
+      { id: 26, cat: "POS_COMM", points: PTS, topic: { id: "Bakar Batu Papua", en: "Papua Bakar Batu" }, prompt: { id: "Tradisi masak bersama apa yang dikenal di Papua saat perayaan?", en: "Which communal cooking tradition is known in Papua?" }, options: ["Bakar Batu", "Tumpengan", "Megibung", "Kenduri Laut"], answerIndex: 0, explanation: { id: "Bakar Batu mempererat persaudaraan adat.", en: "Bakar Batu strengthens community bonds." } },
+      { id: 27, cat: "POS_COMM", points: PTS, topic: { id: "Rabo-Rabo Tugu", en: "Tugu Rabo-Rabo" }, prompt: { id: "Komunitas bersejarah di Jakarta Utara yang merayakan Natal dengan Keroncong Tugu?", en: "Which North Jakarta community celebrates with Keroncong Tugu?" }, options: ["Masyarakat Tugu", "Baduy", "Osing", "Samin"], answerIndex: 0, explanation: { id: "Tradisi Rabo-Rabo dan musik Keroncong Tugu.", en: "Rabo-Rabo tradition and Keroncong Tugu music." } },
+      { id: 28, cat: "POS_COMM", points: PTS, topic: { id: "Pohon Kasuari", en: "Kasuari Tree" }, prompt: { id: "Di Papua, elemen apa yang sering menggantikan pohon cemara Natal?", en: "In Papua, what often substitutes for a pine Christmas tree?" }, options: ["Ranting/kayu kasuari lokal", "Kaktus", "Daun palem saja", "Pagar bambu"], answerIndex: 0, explanation: { id: "Ranting atau kayu kasuari dihias bernuansa lokal.", en: "Local kasuari wood decorated in regional style." } },
+      { id: 29, cat: "POS_COMM", points: PTS, topic: { id: "Wayang Wahyu", en: "Wayang Wahyu" }, prompt: { id: "Seni pertunjukan Jawa mana yang digunakan untuk kisah Kelahiran?", en: "Which Javanese art form tells Nativity stories?" }, options: ["Wayang Wahyu", "Reog", "Ludruk", "Ketoprak"], answerIndex: 0, explanation: { id: "Wayang Wahyu memadukan pakem wayang dengan kisah Kitab Suci.", en: "Blends Javanese puppetry with Scripture stories." } },
+      { id: 30, cat: "POS_COMM", points: PTS, topic: { id: "Open House", en: "Open House" }, prompt: { id: "Kebiasaan silaturahmi Natal yang umum di Indonesia?", en: "A common Indonesian Christmas hospitality custom?" }, options: ["Open house & kue kering", "Retret sunyi saja", "Menutup semua rumah", "Melarang tamu"], answerIndex: 0, explanation: { id: "Menerima tamu, keluarga, dan tetangga dengan hangat.", en: "Welcoming guests and neighbors with treats." } },
+      { id: 31, cat: "POS_COMM", points: PTS, topic: { id: "Kue Natal", en: "Christmas Cookies" }, prompt: { id: "Kue kering apa yang menjadi sajian khas meja Natal di Indonesia?", en: "Classic cookies on Indonesian Christmas tables?" }, options: ["Nastar & Kastengel", "Bakpia basah", "Klepon", "Pempek"], answerIndex: 0, explanation: { id: "Nastar, kastengel, dan putri salju sangat umum.", en: "Nastar, kastengel, and snow crescents are classics." } },
+      { id: 32, cat: "POS_COMM", points: PTS, topic: { id: "Penjor Natal", en: "Christmas Penjor" }, prompt: { id: "Di Bali, hiasan bambu apa yang diadaptasi untuk suasana meriah?", en: "In Bali, which bamboo decoration is adapted for festivities?" }, options: ["Penjor", "Gapura", "Banten", "Udeng"], answerIndex: 0, explanation: { id: "Penjor melengkung dihias bernuansa perayaan.", en: "Arched penjor decorated for celebrations." } },
+      { id: 33, cat: "POS_COMM", points: PTS, topic: { id: "Baju Baru", en: "New Clothes" }, prompt: { id: "Mengapa banyak keluarga di Indonesia mengenakan baju baru saat Natal?", en: "Why do many families wear new clothes at Christmas?" }, options: ["Simbol sukacita & pembaruan", "Aturan hukum ketat", "Pelindung hujan", "Seragam sekolah"], answerIndex: 0, explanation: { id: "Melambangkan sukacita dan pembaruan.", en: "Symbolizes joy and renewal." } },
+      { id: 34, cat: "POS_COMM", points: PTS, topic: { id: "Meriam Bambu", en: "Bamboo Cannons" }, prompt: { id: "Di Flores/NTT, bunyi tradisional apa yang meramaikan malam perayaan?", en: "In Flores/NTT, traditional sounds enlivening nights?" }, options: ["Meriam bambu / gong", "Sirene", "Terompet kapal", "Bedug masjid"], answerIndex: 0, explanation: { id: "Musik dan bunyi tradisional meramaikan kampung.", en: "Traditional music and sounds enliven villages." } },
+      { id: 35, cat: "POS_COMM", points: PTS, topic: { id: "Ibadah Oikumene", en: "Ecumenical Service" }, prompt: { id: "Apa yang dimaksud dengan 'Natal Oikumene' di Indonesia?", en: "What is 'Natal Oikumene' in Indonesia?" }, options: ["Ibadah bersama lintas gereja", "Turnamen olahraga", "Festival pasar", "Penghargaan film"], answerIndex: 0, explanation: { id: "Perayaan bersama lintas denominasi gereja.", en: "Joint celebration across church denominations." } },
+      { id: 36, cat: "POS_COMM", points: PTS, topic: { id: "Bakti Sosial", en: "Charity Drives" }, prompt: { id: "Kegiatan sosial apa yang sering menyertai kepanitiaan Natal?", en: "Community acts often paired with Christmas committees?" }, options: ["Sembako & donor darah", "Lelang tanah", "Pajak daerah", "Sensus"], answerIndex: 0, explanation: { id: "Berbagi paket sembako dan kepedulian sosial.", en: "Sharing staple packages and care." } },
+      { id: 37, cat: "POS_COMM", points: PTS, topic: { id: "Kandang Natal Lokal", en: "Local Nativity" }, prompt: { id: "Bagaimana beberapa paroki melokalkan adegan Kandang Natal?", en: "How do some parishes localize the Nativity scene?" }, options: ["Busana adat & rumah lokal", "Menghapus tokoh", "Hanya lampu neon", "Tanpa bintang Betlehem"], answerIndex: 0, explanation: { id: "Memakai busana adat dan arsitektur Nusantara.", en: "Using traditional attire and local architecture." } },
+      { id: 38, cat: "POS_COMM", points: PTS, topic: { id: "Ucapan Toleransi", en: "Community Tolerance" }, prompt: { id: "Apa peran pemuda setempat saat Natal di banyak daerah?", en: "Role of neighborhood youth during Christmas in many areas?" }, options: ["Bantu keamanan & parkir", "Menutup jalan selamanya", "Membatalkan ibadah", "Menarik pajak"], answerIndex: 0, explanation: { id: "Membantu pengamanan dan kelancaran ibadah.", en: "Helping keep services safe and orderly." } },
+      { id: 39, cat: "POS_COMM", points: PTS, topic: { id: "Lagu Natal Nusantara", en: "Nusantara Carols" }, prompt: { id: "Apa ciri khas 'Lagu Natal Nusantara'?", en: "What characterizes 'Lagu Natal Nusantara'?" }, options: ["Melodi & bahasa daerah", "Hanya nyanyian Latin", "Tanpa instrumen", "Hanya drum rock"], answerIndex: 0, explanation: { id: "Memadukan melodi dan bahasa daerah Indonesia.", en: "Blends Indonesian regional melodies and languages." } },
+      { id: 40, cat: "POS_COMM", points: PTS, topic: { id: "Silaturahmi Keluarga", en: "Family Homecoming" }, prompt: { id: "Apa nilai utama tradisi 'Pulang Kampung' saat Natal?", en: "Core value of 'Pulang Kampung' at Christmas?" }, options: ["Mempersatukan keluarga besar", "Menghindari kerabat", "Pindah permanen", "Melewatkan ibadah"], answerIndex: 0, explanation: { id: "Mempererat ikatan keluarga besar.", en: "Strengthening extended family bonds." } }
     ];
 
-    const STATE_KEY = "xmas_quiz_40_state_v4";
-    const HISTORY_KEY = "xmas_quiz_40_history_v3";
+    const STATE_KEY = "xmas_quiz_40_state_v5";
+    const HISTORY_KEY = "xmas_quiz_40_history_v4";
+    const JOURNAL_QUOTES_KEY = "xmas_quiz_40_journal_quotes_v1";
 
     const DEFAULT_GROUPS = [
       { id: "g1", name: "Kelompok A", score: 0 },
@@ -1280,8 +1384,24 @@
       return copy;
     }
 
+    function loadJournalQuotes() {
+      try {
+        const raw = localStorage.getItem(JOURNAL_QUOTES_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(parsed) && parsed.length === 5) {
+          return parsed.map((q, i) => String(q || DEFAULT_JOURNAL_QUOTES[i]));
+        }
+      } catch (_) {}
+      return DEFAULT_JOURNAL_QUOTES.slice();
+    }
+
+    function saveJournalQuotes() {
+      try { localStorage.setItem(JOURNAL_QUOTES_KEY, JSON.stringify(journalQuotes)); } catch (_) {}
+    }
+
     let state = loadState();
     let historyStore = loadHistory();
+    let journalQuotes = loadJournalQuotes();
     let activeAttemptId = null;
     let timerInterval = null;
     let remainingSeconds = 0;
@@ -1309,6 +1429,7 @@
           const selectedIds = Array.isArray(parsed.selectedGreetingIds)
             ? parsed.selectedGreetingIds.filter((id) => validIds.has(id))
             : [];
+          const validCats = new Set(["ALL", "POS_LANG", "POS_DIGI", "POS_COMM"]);
           return {
             lang: "id",
             mode: "SOLO",
@@ -1323,6 +1444,7 @@
             activeGroupIdx: 0,
             groups: DEFAULT_GROUPS.map((g) => ({ ...g })),
             ...parsed,
+            category: validCats.has(parsed.category) ? parsed.category : "ALL",
             greetingDeck: deck,
             selectedGreetingIds: selectedIds
           };
@@ -1697,19 +1819,65 @@
       });
     }
 
+    function renderJournalCustomInputs() {
+      const tr = t();
+      document.getElementById("journalCustomTitle").textContent = tr.journalCustomTitle;
+      document.getElementById("resetJournalQuotesBtn").textContent = tr.resetJournalQuotesBtn;
+
+      const grid = document.getElementById("journalCustomGrid");
+      grid.innerHTML = journalQuotes.map((quote, idx) => `
+        <label class="journal-row">
+          <span>#${idx + 1}</span>
+          <input type="text" data-jquote="${idx}" value="${quote.replace(/"/g, "&quot;")}" />
+        </label>
+      `).join("");
+
+      grid.querySelectorAll("input[data-jquote]").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const i = Number(e.target.dataset.jquote);
+          journalQuotes[i] = e.target.value;
+          saveJournalQuotes();
+          updateTrendBannerOnly();
+        });
+      });
+    }
+
+    function computeTrendText(matches) {
+      const tr = t();
+      if (!state.name.trim()) return tr.historyNeedName;
+      if (matches.length < 2) return tr.trendNeedTwo;
+      const ordered = matches.slice().sort((a, b) => a.timestamp - b.timestamp);
+      const prev = ordered[ordered.length - 2];
+      const curr = ordered[ordered.length - 1];
+      const delta = Number((curr.totalScore - prev.totalScore).toFixed(1));
+      const quoteIdx = Math.min(4, Math.max(0, ordered.length - 2));
+      const quote = journalQuotes[quoteIdx] || DEFAULT_JOURNAL_QUOTES[quoteIdx];
+      return tr.trendSummary(ordered.length - 1, ordered.length, delta, quote);
+    }
+
+    function updateTrendBannerOnly() {
+      const matches = getMatchingHistory();
+      document.getElementById("trendBanner").textContent = computeTrendText(matches);
+    }
+
     function renderHistory() {
       const tr = t();
       const locale = state.lang === "en" ? "en-US" : "id-ID";
       const listEl = document.getElementById("historyList");
       const subEl = document.getElementById("historySubtitle");
 
+      renderJournalCustomInputs();
+
       if (!state.name.trim()) {
         subEl.textContent = tr.historyNeedName;
+        document.getElementById("trendBanner").textContent = tr.historyNeedName;
         listEl.innerHTML = `<div class="empty-result">${tr.historyNoIdentity}</div>`;
         return;
       }
       subEl.textContent = `${state.ip || "LOCAL-DEVICE"} | ${state.name.trim()}`;
       const matches = getMatchingHistory();
+      document.getElementById("trendBanner").textContent = computeTrendText(matches);
+
       if (!matches.length) {
         listEl.innerHTML = `<div class="empty-result">${tr.historyEmpty}</div>`;
         return;
@@ -1763,9 +1931,9 @@
       document.getElementById("retryTimerBtn").textContent = tr.retryTimerBtn;
 
       document.getElementById("tabAll").textContent = tr.tabAll;
-      document.getElementById("tabEn").textContent = tr.tabEn;
-      document.getElementById("tabZh").textContent = tr.tabZh;
-      document.getElementById("tabIdTrad").textContent = tr.tabIdTrad;
+      document.getElementById("tabPosLang").textContent = tr.tabPosLang;
+      document.getElementById("tabPosDigi").textContent = tr.tabPosDigi;
+      document.getElementById("tabPosComm").textContent = tr.tabPosComm;
 
       document.getElementById("nameLabel").textContent = tr.nameLabel;
       document.getElementById("participantName").placeholder = tr.namePlaceholder;
@@ -2029,12 +2197,23 @@
     });
 
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(historyStore, null, 2)], { type: "application/json" });
+      const payload = {
+        history: historyStore,
+        journalQuotes
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "quiz-history.json";
+      a.download = "quiz-history-journal.json";
       a.click();
       showToast(t().toastJson);
+    });
+
+    document.getElementById("resetJournalQuotesBtn").addEventListener("click", () => {
+      journalQuotes = DEFAULT_JOURNAL_QUOTES.slice();
+      saveJournalQuotes();
+      renderHistory();
+      showToast(t().toastJournalReset);
     });
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
